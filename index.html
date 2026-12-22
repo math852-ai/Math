@@ -2796,7 +2796,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   function renderLive(force) {
     var list = liveMatches();
-    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock; }).join('|');
+    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + (m.live.ht ? 'h' : ''); }).join('|');
     var dot = $('liveDot'); if (dot) dot.hidden = !list.length;
     if ($('viewLive').hidden) return;
     if (!force && sig === liveSig) return;
@@ -2978,7 +2978,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var els = document.querySelectorAll('.lv');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], x = liveFind(el.getAttribute('data-h'), el.getAttribute('data-a')), t = '';
-      if (x && x.state === 'in') t = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + esc(x.clock) + '</span>' + goalsLine(x) + '<small>Cotes d’avant-match</small>';
+      if (x && x.state === 'in') t = '<b class="lv-in">' + (x.ht ? 'MI-TEMPS' : 'EN DIRECT') + '</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + (x.ht ? '' : esc(x.clock)) + '</span>' + goalsLine(x) + '<small>Cotes d’avant-match</small>';
       else if (x && x.state === 'post') t = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span>' + goalsLine(x);
       if (el.innerHTML !== t) el.innerHTML = t;
     }
@@ -3332,7 +3332,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:46';
+  var BUILD = '2026-12-22T20:47';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
