@@ -385,6 +385,9 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .f5r { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; }
 .f5n { width: 78px; font-weight: 500; overflow-wrap: anywhere; }
 .f5t { width: 78px; text-align: right; color: var(--muted); font-size: 13px; letter-spacing: .08em; }
+.cp-sub { display: block; font-size: 11.5px; line-height: 1.3; }
+.cp-sub.dn { color: #D23F45; } .cp-sub.up { color: #1E9E5A; }
+.pt-so { position: absolute; top: -9px; left: -12px; background: #D23F45; color: #fff; border-radius: 8px; padding: 0 4px; font: 700 9px/14px var(--font-num); }
 .ldot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: ldp 1.6s infinite; }
 @keyframes ldp { 70% { box-shadow: 0 0 0 7px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
 @media (prefers-reduced-motion: reduce) { .ldot { animation: none; } }
@@ -3188,7 +3191,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         var f = li / (n - 1), y = ti === 0 ? 92 - f * 34 : 8 + f * 34;
         ln.forEach(function (p, pj) {
           var x = (pj + 1) / (ln.length + 1) * 100, nm = String(p.name || '').split(' ').slice(-1)[0];
-          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><i>' + esc(p.num || '') + '</i><span>' + esc(nm) + '</span>' + ballHtml(p.g) + '</div>';
+          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><i>' + esc(p.num || '') + '</i><span>' + esc(nm) + '</span>' + ballHtml(p.g) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
         });
       });
     });
@@ -3216,15 +3219,38 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     } catch (e) {}
     return m;
   }
+  // Remplacements : { nom: { out: 'remplaçant', m: "62'" } } pour le sortant, { nom: { inn: 'sortant', m } } pour l'entrant.
+  function subMap(j) {
+    var m = {};
+    try {
+      ((j && j.keyEvents) || []).forEach(function (e) {
+        var tx = String((e.type && e.type.text) || '').toLowerCase();
+        if (tx.indexOf('substitution') < 0) return;
+        var min = (e.clock && e.clock.displayValue) || '', on = '', off = '';
+        var t = String(e.text || e.shortText || ''), r = /\.\s*(.+?)\s+replaces\s+(.+?)(?:\s+because|\.|$)/i.exec(t);
+        if (r) { on = r[1]; off = r[2]; }
+        else if (e.participants && e.participants.length >= 2) {
+          var a0 = e.participants[0].athlete, a1 = e.participants[1].athlete;
+          on = a0 && (a0.displayName || a0.shortName); off = a1 && (a1.displayName || a1.shortName);
+        }
+        if (on && off) { m[off] = { out: on, m: min }; m[on] = { inn: off, m: min }; }
+      });
+    } catch (e) {}
+    return m;
+  }
+  function subHtml(x) {
+    if (!x) return '';
+    return x.out ? '<small class="cp-sub dn">↓ ' + esc(x.m) + ' remplacé par ' + esc(x.out) + '</small>' : '<small class="cp-sub up">↑ ' + esc(x.m) + ' entre pour ' + esc(x.inn) + '</small>';
+  }
   function ballHtml(n) { return n ? '<em class="pt-g" title="But">⚽' + (n > 1 ? '<small>' + n + '</small>' : '') + '</em>' : ''; }
   function lineupHtml(j) {
-    var SM = scorerMap(j);
+    var SM = scorerMap(j), SB = subMap(j);
     var ro = (j && j.rosters) || [];
     var cols = ro.map(function (r) {
       var all = r.roster || [], st = all.filter(function (p) { return p.starter; }), sub = all.filter(function (p) { return !p.starter; });
       if (!st.length) return '';
       st.sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + ballHtml(SM[n]) + (ps ? ' <small>' + ps + '</small>' : '') + '</li>'; };
+      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + ballHtml(SM[n]) + (ps ? ' <small>' + ps + '</small>' : '') + subHtml(SB[n]) + '</li>'; };
       return '<div class="cp-c"><div class="cp-t">' + esc((r.team && r.team.displayName) || (r.homeAway === 'home' ? 'Domicile' : 'Extérieur')) + (r.formation ? '<small>' + esc(r.formation) + '</small>' : '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul>' +
         (sub.length ? '<details class="cp-s"><summary>Remplaçants (' + sub.length + ')</summary><ul class="cp-l">' + sub.map(li).join('') + '</ul></details>' : '') + '</div>';
     }).filter(Boolean);
@@ -3233,7 +3259,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     try {
       var tm = ro.slice().sort(function (a, b) { return (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1); }).map(function (r) {
         var st = (r.roster || []).filter(function (p) { return p.starter; }).sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)] }; }) };
+        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)], so: (SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)] || {}).m && SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].out ? SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].m : '' }; }) };
       });
       if (tm.length === 2) pt = pitchHtml(tm);
     } catch (e) {}
@@ -3353,7 +3379,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T21:03';
+  var BUILD = '2026-12-22T21:28';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
