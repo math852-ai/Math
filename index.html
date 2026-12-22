@@ -3090,7 +3090,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:47';
+  var BUILD = '2026-12-22T19:49';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3918,6 +3918,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function fmtDay(t) { try { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
   function pct1(x) { return (Math.round(x * 10) / 10).toLocaleString('fr-FR') + ' %'; }
 
+  var bkEditing = false;
   function renderBank() {
     var c = bkCalc(), started = !!c.st;
     $('bkSetupBox').hidden = started;
@@ -3933,6 +3934,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     else if (stop > 0 && lossPct >= stop * 0.8) al = '<div class="strip-al warn" role="status">Tu approches de ta limite de perte (' + pct1(stop) + ' de ta bankroll de départ).</div>';
     $('bkTop').innerHTML = '<div class="trk-eyebrow">Ma bankroll</div><div class="trk-net ' + (c.bank >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank)) + '</div>' +
       '<div class="trk-netlabel">Départ ' + esc(money(c.start)) + (c.moves ? ' · dépôts et retraits ' + esc(signed(c.moves)) : '') + '</div>' +
+      (bkEditing ? '<form id="bkEditForm" class="betform" autocomplete="off"><div class="field"><label for="bkEditAmt">Ma bankroll de départ (€)</label><input id="bkEditAmt" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtIn(c.start)) + '"></div><div class="bk-act"><button type="submit" class="bk-b w">Enregistrer</button><button type="button" class="bk-b" id="bkEditCancel">Annuler</button></div><p class="hint">Ça change le montant de départ. Tes paris et tes dépôts restent, et la bankroll se recalcule.</p></form>' : '<button type="button" class="bk-b" id="bkEditBtn" style="margin-top:8px">Modifier ma bankroll de départ</button>') +
       '<div class="tiles">' +
       '<div class="tile ' + (c.net >= 0 ? 't-win' : 't-pend') + '"><div class="tv">' + esc(signed(c.net)) + '</div><div class="tl">Bénéfice net' + (c.staked > 0 ? ' · ' + esc(pct1(roi)) : '') + '</div></div>' +
       '<div class="tile t-cyan"><div class="tv">' + (wr === null ? '–' : Math.round(wr) + ' %') + '</div><div class="tl">Réussite (' + c.w + ' sur ' + (c.w + c.l) + ')</div></div>' +
@@ -3977,6 +3979,22 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     h += '<p class="hint">ROI = bénéfice net divisé par les mises clôturées.</p>';
     $('bkStats').innerHTML = h;
   }
+  $('bkTop').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('button') : null;
+    if (!t) return;
+    if (t.id === 'bkEditBtn') { bkEditing = true; renderBank(); var i = $('bkEditAmt'); if (i) { i.focus(); i.select(); } }
+    else if (t.id === 'bkEditCancel') { bkEditing = false; renderBank(); }
+  });
+  $('bkTop').addEventListener('submit', function (e) {
+    if (!e.target || e.target.id !== 'bkEditForm') return;
+    e.preventDefault();
+    var v = num($('bkEditAmt').value);
+    if (!(v > 0)) { bkFail('Entre un montant supérieur à 0, par exemple 200.'); return; }
+    $('bkErr').hidden = true;
+    bkEditing = false;
+    bkUpdate('bank', { start: v });
+    renderBank();
+  });
   $('bkSetup').addEventListener('submit', function (e) {
     e.preventDefault();
     var v = num($('bkStart').value);
