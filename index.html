@@ -441,6 +441,9 @@ details.adv[open] { padding-bottom: 14px; }
 .cp-s { margin-top: 8px; }
 .cp-s summary { font: 600 13px var(--font-body); min-height: 36px; cursor: pointer; }
 
+.priv-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/1.45 var(--font-body); color: var(--muted); }
+.priv-note b { color: var(--ink); }
+
 /* ---------- Page d'un match ---------- */
 .back { font: 600 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; margin-bottom: 12px; }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -877,6 +880,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     <button type="button" class="sub" id="mpMont" aria-pressed="false">Montante</button>
   </div>
   <div id="viewBank" hidden>
+    <p class="priv-note"></p>
     <section class="tracker" id="bkTop" aria-label="Ma bankroll"></section>
     <section class="tracker" id="bkSetupBox" hidden>
       <div class="trk-eyebrow">Pour commencer</div>
@@ -921,6 +925,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   </div>
 
   <div id="viewMontante">
+  <p class="priv-note"></p>
   <section class="tracker" aria-label="Suivi de mes paris">
     <div class="mlist" id="mList" role="group" aria-label="Mes montantes"></div>
     <div id="pendBox"></div>
@@ -3014,7 +3019,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:21';
+  var BUILD = '2026-12-22T19:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3412,6 +3417,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   var SITE = true; // true dans la version site (GitHub Pages) : chacun choisit ses équipes
   var PKEY = 'montante-prefs';
   var firstRun = false;
+  (function () {
+    var tx = SITE ? '<b>Tes paris sont privés.</b> Personne d’autre ne peut les voir : ils sont enregistrés uniquement sur ton téléphone (dans ce navigateur), et chaque personne qui utilise le site a ses propres données. Si tu changes de téléphone ou si tu effaces les données du navigateur, tes paris sont perdus.' : '<b>Tes paris sont privés.</b> Ils sont enregistrés dans ton compte et personne d’autre ne les voit.';
+    var ns = document.querySelectorAll('.priv-note');
+    for (var i = 0; i < ns.length; i++) ns[i].innerHTML = tx;
+  })();
   try { firstRun = SITE && !localStorage.getItem('montante-prefs'); } catch (e) {}
   var prefs = { favs: SITE ? [] : ['Lyon'], hid: [], fmin: '', fmax: '', ftonight: false, ffav: false, simple: true };
   function mergePrefs(o) {
