@@ -854,7 +854,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   <header>
     <h1>Coup d’envoi</h1>
     <div class="eyebrow">Actus, matchs, cotes et simulateur de paris sportifs</div>
-    <div class="hbtns"><button type="button" class="modebtn" id="refBtn">↻ Actualiser</button><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button></div>
+    <div class="hbtns"><button type="button" class="modebtn" id="refBtn">↻ Actualiser</button><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button><button type="button" class="modebtn" id="infoBtn" aria-pressed="false">Info</button></div>
     <div class="upd" id="updTxt"></div>
   </header>
 
@@ -867,7 +867,6 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
     <button type="button" class="tab" role="tab" id="tabFavs" data-view="favs" aria-selected="false">Favoris</button>
     <button type="button" class="tab" role="tab" id="tabSim" data-view="sim" aria-selected="false">Simulateur</button>
-    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
@@ -3229,7 +3228,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:23';
+  var BUILD = '2026-12-22T20:26';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4597,7 +4596,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     $('tabSim').setAttribute('aria-selected', v === 'sim' ? 'true' : 'false');
     $('tabActus').setAttribute('aria-selected', v === 'actus' ? 'true' : 'false');
     if (v === 'actus') renderActus();
-    $('tabInfo').setAttribute('aria-selected', v === 'info' ? 'true' : 'false');
+    $('infoBtn').setAttribute('aria-pressed', v === 'info' ? 'true' : 'false');
     if (v === 'info') renderInfo();
     $('tabRank').setAttribute('aria-selected', v === 'rank' ? 'true' : 'false');
     if (v === 'rank') renderRank();
@@ -4636,6 +4635,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var v = b.getAttribute('data-view');
     showView(v === 'matchs' ? lastSub : v);
   });
+  $('infoBtn').addEventListener('click', function () { showView('info'); window.scrollTo(0, 0); });
   $('subBar').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (b) showView(b.getAttribute('data-view'));
