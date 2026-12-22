@@ -1884,6 +1884,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       ["2027-01-17T15:45:00Z", "Cambuur", "Willem II", [52.1, 24.9, 23.0]]
     ] },
     { id: 'pt', name: 'Primeira Liga', color: '#4DD4C0', m: [
+      ["2026-12-22T18:45:00Z", "Braga", "Viseu", [41.0, 27.0, 32.0]],
+      ["2026-12-22T20:45:00Z", "Sporting", "Estoril", [82.0, 12.0, 6.0]],
       ["2027-01-02T20:30:00Z", "Sporting", "Santa Clara", [42.4, 26.2, 31.4]],
       ["2027-01-03T15:30:00Z", "Moreirense", "Viseu", [33.9, 26.3, 39.7]],
       ["2027-01-03T20:30:00Z", "Guimarães", "Rio Ave", [43.7, 26.1, 30.2]],
@@ -3037,7 +3039,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:36';
+  var BUILD = '2026-12-22T19:40';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
