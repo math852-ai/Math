@@ -2637,7 +2637,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T17:50';
+  var BUILD = '2026-12-22T18:05';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3567,14 +3567,27 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (as3.length) h += '<h4 class="mk-t">Les meilleurs passeurs en jeu</h4>' + as3.map(function (x) { return line(x.it, esc(x.n) + ' (' + x.v + ' passes)'); }).join('');
     return h + '<p class="hint">Sur les 2 prochains jours de matchs. Cotes estimées. Appuie sur une ligne pour ouvrir le match.</p></section>';
   }
+  var BIGC = ['PSG','Marseille','Lyon','Monaco','Real Madrid','Barcelone','Atlético','Man City','Liverpool','Arsenal','Man United','Chelsea','Tottenham','Bayern','Dortmund','Leverkusen','Inter','Milan','Juventus','Naples','Roma','Lazio'];
+  var CLASSICS = [['Lyon','Marseille'],['PSG','Marseille'],['Real Madrid','Atlético'],['Real Madrid','Barcelone'],['Man United','Man City'],['Liverpool','Everton'],['Inter','Milan'],['Milan','Juventus'],['Inter','Juventus'],['Roma','Lazio'],['Arsenal','Tottenham'],['Bayern','Dortmund'],['Man United','Liverpool'],['Arsenal','Chelsea']];
+  function affiche(it) {
+    var st = [], v = 0;
+    ['l1', 'pl', 'll', 'sa', 'bl'].forEach(function (k) { if (it.l.id === k || !STAND[it.l.id]) st = st.concat((STAND[k] || []).filter(function (x) { return x[1] === it.h || x[1] === it.a; })); });
+    if (STAND[it.l.id] && !st.length) st = STAND[it.l.id];
+    [it.h, it.a].forEach(function (n) {
+      var r = 99; st.forEach(function (x) { if (x[1] === n) r = x[0]; });
+      v += (r <= 3 ? 2 : r <= 6 ? 1.3 : r <= 10 ? 0.6 : 0) + (BIGC.indexOf(n) >= 0 ? 1.2 : 0);
+    });
+    CLASSICS.forEach(function (c) { if ((c[0] === it.h && c[1] === it.a) || (c[1] === it.h && c[0] === it.a)) v += 4; });
+    return v;
+  }
   var UNE_W = { cl: 5, pl: 4, ll: 4, sa: 4, l1: 4, bl: 3.5, el: 3 };
   function laUne(items, days) {
     var now = Date.now(), fi = items.filter(function (it) { return it.k === 'f' && it.p && it.t > now; }), ds = [];
-    var near = fi.filter(function (it) { return it.t < now + 172800000; });
+    var near = fi.filter(function (it) { return it.t < now + 691200000; });
     if (near.length) fi = near;
     fi.forEach(function (it) { var k = dfKey.format(new Date(it.t)); if (ds.indexOf(k) < 0 && ds.length < 2) ds.push(k); });
     var c = fi.filter(function (it) { return ds.indexOf(dfKey.format(new Date(it.t))) >= 0; }).map(function (it) {
-      var sc = (UNE_W[it.l.id] || 2) + (isFav(it.h) || isFav(it.a) ? 6 : 0) + 2 * (1 - Math.abs(it.p[0] - it.p[2]) / 100);
+      var sc = (UNE_W[it.l.id] || 2) + affiche(it) * 1.5 + (isFav(it.h) || isFav(it.a) ? 6 : 0) + 1 * (1 - Math.abs(it.p[0] - it.p[2]) / 100);
       return { it: it, sc: sc };
     }).sort(function (x, y) { return y.sc - x.sc; }).slice(0, 3);
     if (!c.length) return '';
