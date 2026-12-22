@@ -718,6 +718,17 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .gate .info-cta:disabled { opacity: .4; }
 .foot-l { margin: 24px 0 0; }
 .foot-link { background: none; border: 0; padding: 8px 0; font: 600 14px var(--font-body); color: var(--ink); text-decoration: underline; }
+
+/* Direct */
+.lv:empty { display: none; }
+.lv { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, #C0262D 12%, var(--surface)); font-size: 14px; color: var(--ink); }
+.lv-d { background: rgba(255,255,255,.1); color: #fff; margin-top: 12px; }
+.lv-in { background: #C0262D; color: #fff; border-radius: 6px; padding: 2px 7px; font: 700 11px var(--font-body); letter-spacing: .08em; }
+.lv-end { background: #475467; color: #fff; border-radius: 6px; padding: 2px 7px; font: 700 11px var(--font-body); letter-spacing: .08em; }
+.lv-sc { font: 700 18px var(--font-num); }
+.lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
+.lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
+.lv small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -977,7 +988,6 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 
   </div>
 
-  <p class="foot-l"><button type="button" class="foot-link" id="footInfo">À propos de ce site et jeu responsable</button></p>
   <p class="foot">Simulation à titre indicatif, calculée avec la probabilité déduite de la cote. Elle ne prédit aucun résultat. Réservé aux majeurs, ne mise que ce que tu peux perdre. En cas de difficulté avec le jeu, Joueurs Info Service : 09 74 75 13 13.</p>
 </div>
 
@@ -2161,6 +2171,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     var fav = o ? o.indexOf(Math.min.apply(null, o)) : -1;
     var html = '<article class="mcard" data-open="' + m.id + '" style="--lc:' + m.l.color + '">' +
       '<div class="mc-head"><span>' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + flag(m.l.id) + esc(m.l.name) + '</span></div>' +
+      '<div class="lv" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>' +
       '<div class="mc-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
       '<span class="vs">vs</span>' +
       '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>';
@@ -2504,6 +2515,75 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     var note = ASSIST_FULL[lid] ? 'Meilleurs passeurs du championnat (passes décisives en championnat). Les sources peuvent différer d’une passe.' : 'Je n’ai que les 10 premiers passeurs d’Europe pour ce championnat, donc la liste est incomplète.';
     return '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Passeurs du moment</h3><p class="dsec-s">' + note + '</p><div class="sc-cols">' + asList(lid, m.h, 'var(--c-cyan)') + asList(lid, m.a, 'var(--c-pend)') + '</div></section>';
   }
+  // Scores et statistiques en direct (site seulement) : source ESPN non officielle, peut avoir du retard ou s'interrompre.
+  var detLive = null;
+  var LIVE = {}, LIVE_CODES = { l1: 'fra.1', pl: 'eng.1', ll: 'esp.1', sa: 'ita.1', bl: 'ger.1', cl: 'uefa.champions', el: 'uefa.europa' };
+  var LIVE_ALIAS = { 'PSG': 'paris saint germain', 'Man United': 'manchester united', 'Man City': 'manchester city', 'Atlético': 'atletico madrid', 'Gladbach': 'monchengladbach', 'Barcelone': 'barcelona', 'Séville': 'sevilla', 'Bologne': 'bologna', 'Naples': 'napoli', 'Brême': 'werder bremen', 'Eintracht Francfort': 'eintracht frankfurt', 'Fribourg': 'freiburg', 'Cologne': 'koln', 'Parme': 'parma', 'Leverkusen': 'bayer leverkusen', 'Leipzig': 'rb leipzig', 'Inter': 'inter', 'Milan': 'ac milan', 'Roma': 'as roma', 'Betis': 'real betis', 'Sporting': 'sporting cp', 'Newcastle': 'newcastle united', 'Tottenham': 'tottenham hotspur', 'Wolves': 'wolverhampton', 'Nottingham Forest': 'nottingham forest', 'Celta Vigo': 'celta vigo', 'Dortmund': 'borussia dortmund', 'Bayern': 'bayern munich', 'Lille': 'lille', 'Marseille': 'marseille', 'Lyon': 'lyon', 'Monaco': 'monaco' };
+  function liveNorm(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(fc|cf|afc|sc|ac|as|ss|us|rc|ud|cd|sd|calcio|club)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function liveSame(app, espn) {
+    var a = liveNorm(LIVE_ALIAS[app] || app), e = liveNorm(espn);
+    return !!a && !!e && (a === e || (e.length >= 4 && a.indexOf(e) >= 0) || (a.length >= 4 && e.indexOf(a) >= 0));
+  }
+  function liveFind(h, a) {
+    for (var k in LIVE) { var x = LIVE[k]; if (liveSame(h, x.h) && liveSame(a, x.a)) return x; }
+    return null;
+  }
+  function livePaint() {
+    var els = document.querySelectorAll('.lv');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], x = liveFind(el.getAttribute('data-h'), el.getAttribute('data-a')), t = '';
+      if (x && x.state === 'in') t = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + esc(x.clock) + '</span><small>Cotes d’avant-match</small>';
+      else if (x && x.state === 'post') t = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span>';
+      if (el.innerHTML !== t) el.innerHTML = t;
+    }
+    var ls = $('liveStats');
+    if (ls && detLive) {
+      var y = liveFind(detLive.h, detLive.a);
+      if (y && (y.state === 'in' || y.state === 'post') && y.id) liveStats(y, ls);
+      else ls.innerHTML = '';
+    }
+  }
+  var liveStatKey = '';
+  function liveStats(y, el) {
+    var key = y.id + y.sh + y.sa + y.clock;
+    if (liveStatKey === key && el.innerHTML) return;
+    liveStatKey = key;
+    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + y.code + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
+      var teams = (j && j.boxscore && j.boxscore.teams) || [];
+      var by = {};
+      teams.forEach(function (t) { var d = {}; (t.statistics || []).forEach(function (s) { d[s.name] = s.displayValue; }); by[t.homeAway || ''] = d; });
+      var H = by.home, A = by.away;
+      if (!H || !A) { el.innerHTML = ''; return; }
+      var rows = [['Possession', 'possessionPct', '%'], ['Tirs', 'totalShots', ''], ['Tirs cadrés', 'shotsOnTarget', ''], ['Corners', 'wonCorners', ''], ['Fautes', 'foulsCommitted', ''], ['Cartons jaunes', 'yellowCards', ''], ['Cartons rouges', 'redCards', '']].filter(function (r) { return H[r[1]] !== undefined && A[r[1]] !== undefined; });
+      if (!rows.length) { el.innerHTML = ''; return; }
+      el.innerHTML = '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="cmp">' +
+        rows.map(function (r) { return cmpRow(r[0], '<b>' + esc(H[r[1]]) + r[2] + '</b>', '<b>' + esc(A[r[1]]) + r[2] + '</b>'); }).join('') +
+        '</div><p class="hint">Données en direct d’une source non officielle : elles peuvent avoir quelques minutes de retard.</p></section>';
+    }).catch(function () { el.innerHTML = ''; });
+  }
+  function livePoll() {
+    if (!SITE || document.visibilityState === 'hidden' || typeof fetch !== 'function') return;
+    var now = Date.now(), need = {};
+    LEAGUES.forEach(function (l) {
+      if (!LIVE_CODES[l.id]) return;
+      l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 1800000 && now - t < 11400000) need[l.id] = 1; });
+    });
+    Object.keys(need).forEach(function (id) {
+      var code = LIVE_CODES[id];
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/scoreboard').then(function (r) { return r.json(); }).then(function (j) {
+        (j.events || []).forEach(function (ev) {
+          try {
+            var c = ev.competitions[0], h = null, a = null;
+            c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
+            if (!h || !a) return;
+            var st = ev.status && ev.status.type ? ev.status.type.state : '';
+            LIVE[code + ':' + ev.id] = { id: ev.id, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+          } catch (e) {}
+        });
+        livePaint();
+      }).catch(function () {});
+    });
+  }
   var shareM = null;
   var SITE_URL = 'https://math852-ai.github.io/Math/';
   document.addEventListener('click', function (e) {
@@ -2527,6 +2607,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
       '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '<span class="rk">' + (a ? ord(a.rank) + ' du classement' : '') + '</span></div></div>';
     detMarkets = [];
     mkMatch = m.h + ' - ' + m.a;
+    detLive = m;
     shareM = m;
     var mk = null;
     if (m.p) {
@@ -2535,7 +2616,8 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
         '<i class="pb-h" style="width:' + (m.p[0] / tot * 100).toFixed(1) + '%"></i><i class="pb-d" style="width:' + (m.p[1] / tot * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (m.p[2] / tot * 100).toFixed(1) + '%"></i></div>' +
         '<div class="det-leg"><span class="l-h">' + Math.round(m.p[0]) + ' %</span><span class="l-d">Nul ' + Math.round(m.p[1]) + ' %</span><span class="l-a">' + Math.round(m.p[2]) + ' %</span></div>';
     }
-    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section>';
+    html += '<div class="lv lv-d" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>';
+    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section><div id="liveStats"></div>';
 
     if (m.p) {
       mk = marketGroups(m);
@@ -3641,7 +3723,6 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
       '<div class="info-go"><button type="button" class="info-cta" data-go="' + (SITE ? 'ol' : 'matchs') + '">' + (SITE ? 'Choisir mes équipes' : 'Voir les matchs') + ' →</button><button type="button" class="info-cta alt" data-go="today">Voir les matchs du jour</button></div>';
   }
   // Message d'accueil (site) : à valider à la première visite, puis plus affiché si la case est cochée.
-  $('footInfo').addEventListener('click', function () { showView('info'); window.scrollTo(0, 0); });
   function gateNeeded() {
     if (!SITE) return false;
     try { if (localStorage.getItem('montante-gate') === '1' || sessionStorage.getItem('montante-gate-s') === '1') return false; } catch (e) {}
@@ -3716,6 +3797,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     if (v === 'ol') renderOL();
     if (v === 'today') renderToday();
     if (v === 'matchs') { if (det) renderDetail(det); else renderMatches(); }
+    try { livePaint(); } catch (e) {}
     var target = ndet ? 'nhl-' + ndet.i : det ? 'match-' + det.id : v;
     curKey = target; postView(v);
     applySearch(v, det, ndet);
@@ -3737,7 +3819,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     if (/^(ol|today|matchs|nhl|rank|info|actus|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
-  if (SITE) { try { $('tabInfo').hidden = true; } catch (e) {} }
+  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); }
   if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun ? 'ol' : location.hash.slice(1));
 
   startDb();
