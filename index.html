@@ -2696,7 +2696,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     for (var k in LIVE) { var x = LIVE[k]; if (liveSame(h, x.h) && liveSame(a, x.a)) return x; }
     return null;
   }
-  function liveLeg() { return '<div class="zleg"><span class="zl"><i class="ldot" style="animation:none"></i>Match en direct</span></div>'; }
+  function liveLeg() { return '<div class="zleg"><span class="zl"><i class="ldot"></i>Match en direct</span></div>'; }
   function liveDot(name) {
     var on = false, k, x, p, ab;
     try {
@@ -3214,7 +3214,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:13';
+  var BUILD = '2026-12-22T20:14';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
