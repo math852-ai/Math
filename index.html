@@ -507,6 +507,7 @@ body {
 .modebtn { border-color: var(--c-violet); }
 .rr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0;font-size:13px}.rr-d{font:600 12px var(--font-num);color:var(--muted);min-width:42px}.refresh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:12.5px;color:var(--muted)}.refresh button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--font-body)}.refmsg{flex-basis:100%}
 .mw-l{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 0;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);font:600 13.5px var(--font-body);text-align:left}.mw-l b{font:700 13px var(--font-num);white-space:nowrap;color:var(--c-win)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tchips .fchip{font-size:12.5px}
 </style>
 
 <div class="wrap">
@@ -2185,7 +2186,54 @@ body {
     { d: '12 déc.', tag: 'Club', c: 't-club', t: 'Louis-Jean : pas obligé de vendre en janvier', x: 'Le directeur sportif juge l’effectif un peu court en attaque et dit que le club pourrait même recruter. Il a été suspendu quatre matchs par la LFP le 10 décembre pour ses propos sur l’arbitrage après Monaco.', s: 'Ouest-France', u: 'https://www.ouest-france.fr/sport/football/olympique-lyonnais/ligue-1-un-peu-court-sur-les-attaquants-lol-na-pas-besoin-de-vendre-cet-hiver-et-pourrait-meme-recruter-4ffa1936-f640-11f1-b219-3f5f3696a494' }
   ];
   var olList = [];
+  // ===== Mon équipe (version site) =====
+  var PICK_LG = [['l1', 'Ligue 1'], ['pl', 'Premier League'], ['ll', 'Liga'], ['sa', 'Serie A'], ['bl', 'Bundesliga'], ['pt', 'Primeira Liga'], ['ed', 'Eredivisie'], ['be', 'Pro League belge'], ['sp', 'Premiership écossaise'], ['tr', 'Süper Lig'], ['ch', 'Championship'], ['l2', 'Ligue 2']];
+  var pickOpen = null;
+  function teamLeagueId(n) {
+    for (var i = 0; i < PICK_LG.length; i++) if ((STAND[PICK_LG[i][0]] || []).some(function (r) { return r[1] === n; })) return PICK_LG[i][0];
+    return null;
+  }
+  function renderMyTeams() {
+    if (pickOpen === null) pickOpen = prefs.favs.length === 0;
+    var html = '<section class="tracker"><div class="mh-top"><div><div class="trk-eyebrow">Mon équipe</div><h2 class="mh-title">Mes équipes</h2></div><div class="mh-note">Choisis les équipes que tu suis. Leurs matchs passent en premier dans toute la page.</div></div></section>';
+    html += '<details class="hlbox" id="pickBox"' + (pickOpen ? ' open' : '') + '><summary>Choisir mes équipes' + (prefs.favs.length ? ' (' + prefs.favs.length + ')' : '') + '</summary>' + PICK_LG.map(function (lg) {
+      var teams = (STAND[lg[0]] || []).map(function (r) { return r[1]; }).sort();
+      return '<h4 class="mk-t">' + esc(lg[1]) + '</h4><div class="tchips">' + teams.map(function (n) {
+        var on = isFav(n);
+        return '<button type="button" class="fchip' + (on ? ' on' : '') + '" data-fav="' + esc(n) + '" aria-pressed="' + on + '">' + (on ? '★ ' : '') + esc(n) + '</button>';
+      }).join('') + '</div>';
+    }).join('') + '</details>';
+    olList = [];
+    var now = Date.now();
+    if (!prefs.favs.length) html += '<p class="ol-empty">Choisis au moins une équipe pour voir ses prochains matchs ici.</p>';
+    prefs.favs.forEach(function (name) {
+      var lid = teamLeagueId(name), t = lid ? teamInfo(lid, name) : null, mine = [];
+      LEAGUES.forEach(function (l) {
+        l.m.forEach(function (m, mi) {
+          if ((m[1] === name || m[2] === name) && Date.parse(m[0]) > now) mine.push({ t: Date.parse(m[0]), l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
+        });
+      });
+      mine.sort(function (x, y) { return x.t - y.t; });
+      mine = mine.slice(0, 3);
+      html += '<section class="tracker ol-hero"><div class="ol-top">' + badge(name) + '<div><div class="ol-name">' + esc(name) + '</div><div class="ol-sub">' + (t ? esc(PICK_LG.filter(function (x) { return x[0] === lid; })[0][1]) + ' · ' + ord(t.rank) + ' du classement' : 'Pas de classement dans mes données') + '</div></div></div>';
+      if (t) html += '<div class="ol-tiles"><div class="ol-tile"><b>' + ord(t.rank) + '</b><span>Classement</span></div><div class="ol-tile"><b>' + t.pts + '</b><span>Points</span></div><div class="ol-tile"><b>' + t.w + '-' + t.d + '-' + t.l + '</b><span>V - N - D</span></div></div>' + recBar(t);
+      html += '</section><h3 class="ol-h">Prochains matchs de ' + esc(name) + '</h3>';
+      if (mine.length) {
+        html += '<div class="mgrid">' + mine.map(function (m) { olList.push(m); return cardHtml(m, olList.length - 1); }).join('') + '</div>';
+      } else html += '<p class="ol-empty">Aucun match programmé dans mes données.</p>';
+      if (name === 'Lyon') {
+        html += '<h3 class="ol-h">Actualités de Lyon</h3><div class="news-list">' + OL_NEWS.slice(0, 4).map(function (n) {
+          return '<article class="news"><div class="news-meta"><span class="news-d">' + esc(n.d) + '</span><span class="news-tag ' + n.c + '">' + esc(n.tag) + '</span></div><h4>' + esc(n.t) + '</h4><p>' + esc(n.x) + '</p></article>';
+        }).join('') + '</div>';
+      } else html += '<p class="hint">Pas d’actualités pour cette équipe dans mes données.</p>';
+    });
+    html += '<p class="hint m-foot">Tes équipes sont gardées sur cet appareil. Cotes estimées, à comparer avec celles de ton bookmaker.</p>';
+    $('viewOL').innerHTML = html;
+    var pb = $('pickBox');
+    if (pb) pb.addEventListener('toggle', function () { pickOpen = pb.open; });
+  }
   function renderOL() {
+    if (SITE) { renderMyTeams(); return; }
     var t = teamInfo('l1', 'Lyon');
     var hh = haInfo('l1', 'Lyon', 'h'), aa = haInfo('l1', 'Lyon', 'a');
     olList = [];
@@ -2371,8 +2419,11 @@ body {
   });
 
   // ===== Préférences : favoris, filtres, championnats masqués =====
+  var SITE = true; // true dans la version site (GitHub Pages) : chacun choisit ses équipes
   var PKEY = 'montante-prefs';
-  var prefs = { favs: ['Lyon'], hid: [], fmin: '', fmax: '', ftonight: false, ffav: false, simple: true };
+  var firstRun = false;
+  try { firstRun = SITE && !localStorage.getItem('montante-prefs'); } catch (e) {}
+  var prefs = { favs: SITE ? [] : ['Lyon'], hid: [], fmin: '', fmax: '', ftonight: false, ffav: false, simple: true };
   function mergePrefs(o) {
     if (Array.isArray(o.favs)) prefs.favs = o.favs.map(String);
     if (Array.isArray(o.hid)) prefs.hid = o.hid.map(String);
@@ -2949,7 +3000,8 @@ body {
     var v = location.hash.slice(1);
     if (/^(ol|today|matchs|nhl|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
-  showView(location.hash.slice(1));
+  if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
+  showView(firstRun ? 'ol' : location.hash.slice(1));
 
   startDb();
 })();
