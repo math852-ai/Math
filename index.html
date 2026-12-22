@@ -2637,7 +2637,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T17:40';
+  var BUILD = '2026-12-22T17:50';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3570,6 +3570,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   var UNE_W = { cl: 5, pl: 4, ll: 4, sa: 4, l1: 4, bl: 3.5, el: 3 };
   function laUne(items, days) {
     var now = Date.now(), fi = items.filter(function (it) { return it.k === 'f' && it.p && it.t > now; }), ds = [];
+    var near = fi.filter(function (it) { return it.t < now + 172800000; });
+    if (near.length) fi = near;
     fi.forEach(function (it) { var k = dfKey.format(new Date(it.t)); if (ds.indexOf(k) < 0 && ds.length < 2) ds.push(k); });
     var c = fi.filter(function (it) { return ds.indexOf(dfKey.format(new Date(it.t))) >= 0; }).map(function (it) {
       var sc = (UNE_W[it.l.id] || 2) + (isFav(it.h) || isFav(it.a) ? 6 : 0) + 2 * (1 - Math.abs(it.p[0] - it.p[2]) / 100);
