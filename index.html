@@ -2517,8 +2517,8 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
   }
   // Scores et statistiques en direct (site seulement) : source ESPN non officielle, peut avoir du retard ou s'interrompre.
   var detLive = null;
-  var LIVE = {}, LIVE_CODES = { l1: 'fra.1', pl: 'eng.1', ll: 'esp.1', sa: 'ita.1', bl: 'ger.1', cl: 'uefa.champions', el: 'uefa.europa' };
-  var LIVE_ALIAS = { 'PSG': 'paris saint germain', 'Man United': 'manchester united', 'Man City': 'manchester city', 'Atlético': 'atletico madrid', 'Gladbach': 'monchengladbach', 'Barcelone': 'barcelona', 'Séville': 'sevilla', 'Bologne': 'bologna', 'Naples': 'napoli', 'Brême': 'werder bremen', 'Eintracht Francfort': 'eintracht frankfurt', 'Fribourg': 'freiburg', 'Cologne': 'koln', 'Parme': 'parma', 'Leverkusen': 'bayer leverkusen', 'Leipzig': 'rb leipzig', 'Inter': 'inter', 'Milan': 'ac milan', 'Roma': 'as roma', 'Betis': 'real betis', 'Sporting': 'sporting cp', 'Newcastle': 'newcastle united', 'Tottenham': 'tottenham hotspur', 'Wolves': 'wolverhampton', 'Nottingham Forest': 'nottingham forest', 'Celta Vigo': 'celta vigo', 'Dortmund': 'borussia dortmund', 'Bayern': 'bayern munich', 'Lille': 'lille', 'Marseille': 'marseille', 'Lyon': 'lyon', 'Monaco': 'monaco' };
+  var LIVE = {}, LIVE_CODES = { l1: 'fra.1', l2: 'fra.2', pl: 'eng.1', ch: 'eng.2', ll: 'esp.1', sa: 'ita.1', bl: 'ger.1', ed: 'ned.1', pt: 'por.1', tr: 'tur.1', sp: 'sco.1', be: 'bel.1', cl: 'uefa.champions', el: 'uefa.europa', cf: 'fra.coupe_de_france', fa: 'eng.fa', cc: 'eng.league_cup', cr: 'esp.copa_del_rey', ci: 'ita.coppa_italia', dp: 'ger.dfb_pokal', sc: 'ita.super_cup', tp: 'por.taca.portugal' };
+  var LIVE_ALIAS = { 'PSG': 'paris saint germain', 'Man United': 'manchester united', 'Man City': 'manchester city', 'Atlético': 'atletico madrid', 'Gladbach': 'monchengladbach', 'Barcelone': 'barcelona', 'Séville': 'sevilla', 'Bologne': 'bologna', 'Naples': 'napoli', 'Brême': 'werder bremen', 'Eintracht Francfort': 'eintracht frankfurt', 'Fribourg': 'freiburg', 'Cologne': 'koln', 'Hambourg': 'hamburger', 'Lyon': 'lyon', 'Bruges': 'club brugge', 'Parme': 'parma', 'Leverkusen': 'bayer leverkusen', 'Leipzig': 'rb leipzig', 'Inter': 'inter', 'Milan': 'ac milan', 'Roma': 'as roma', 'Betis': 'real betis', 'Sporting': 'sporting cp', 'Newcastle': 'newcastle united', 'Tottenham': 'tottenham hotspur', 'Wolves': 'wolverhampton', 'Nottingham Forest': 'nottingham forest', 'Celta Vigo': 'celta vigo', 'Dortmund': 'borussia dortmund', 'Bayern': 'bayern munich', 'Lille': 'lille', 'Marseille': 'marseille', 'Lyon': 'lyon', 'Monaco': 'monaco' };
   function liveNorm(n) { return String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(fc|cf|afc|sc|ac|as|ss|us|rc|ud|cd|sd|calcio|club)\b/g, ' ').replace(/\s+/g, ' ').trim(); }
   function liveSame(app, espn) {
     var a = liveNorm(LIVE_ALIAS[app] || app), e = liveNorm(espn);
@@ -2565,11 +2565,11 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     if (!SITE || document.visibilityState === 'hidden' || typeof fetch !== 'function') return;
     var now = Date.now(), need = {};
     LEAGUES.forEach(function (l) {
-      if (!LIVE_CODES[l.id]) return;
-      l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 1800000 && now - t < 11400000) need[l.id] = 1; });
+      l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 1800000 && now - t < 11400000) { need.all = 1; if (LIVE_CODES[l.id]) need[l.id] = 1; } });
     });
-    Object.keys(need).forEach(function (id) {
-      var code = LIVE_CODES[id];
+    var codes = [];
+    Object.keys(need).forEach(function (id) { var c = id === 'all' ? 'all' : LIVE_CODES[id]; if (c && codes.indexOf(c) < 0) codes.push(c); });
+    codes.forEach(function (code) {
       fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/scoreboard').then(function (r) { return r.json(); }).then(function (j) {
         (j.events || []).forEach(function (ev) {
           try {
@@ -2577,7 +2577,8 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
             c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
             if (!h || !a) return;
             var st = ev.status && ev.status.type ? ev.status.type.state : '';
-            LIVE[code + ':' + ev.id] = { id: ev.id, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+            if (code === 'all' && LIVE[ev.id] && LIVE[ev.id].code !== 'all') return;
+            LIVE[ev.id] = { id: ev.id, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
           } catch (e) {}
         });
         livePaint();
