@@ -521,6 +521,25 @@ body {
 .rr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0;font-size:13px}.rr-d{font:600 12px var(--font-num);color:var(--muted);min-width:42px}.refresh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:12.5px;color:var(--muted)}.refresh button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--font-body)}.refmsg{flex-basis:100%}
 .mw-l{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 0;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);font:600 13.5px var(--font-body);text-align:left}.mw-l b{font:700 13px var(--font-num);white-space:nowrap;color:var(--c-win)}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tchips .fchip{font-size:12.5px}
+.bk-row { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; display: grid; gap: 8px; }
+.bk-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.bk-top b { font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
+.bk-top small, .bk-sub { color: var(--muted); font-size: 12.5px; }
+.bk-nums { display: flex; flex-wrap: wrap; gap: 4px 14px; font-family: var(--font-num); font-size: 13.5px; }
+.bk-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bk-b { min-height: 44px; border-radius: 10px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: 600 13.5px var(--font-body); padding: 0 14px; cursor: pointer; }
+.bk-b.w { border-color: var(--win); color: var(--win); } .bk-b.l { border-color: var(--loss); color: var(--loss); }
+.bk-b.x { min-width: 44px; padding: 0; margin-left: auto; color: var(--muted); }
+.bk-pill { font: 700 12px var(--font-body); border-radius: 999px; padding: 4px 10px; background: var(--track); color: var(--ink); }
+.bk-pill.won { background: var(--win); color: #fff; } .bk-pill.lost { background: var(--loss); color: #fff; }
+.bk-st { width: 100%; border-collapse: collapse; font: 13px var(--font-body); min-width: 0; }
+.bk-st td, .bk-st th { padding-inline: 4px; white-space: nowrap; }
+.bk-st th { text-align: right; font: 600 11px var(--font-body); color: var(--muted); padding: 4px 6px; }
+.bk-st td { text-align: right; padding: 6px; border-top: 1px solid var(--line); }
+.bk-st th:first-child, .bk-st td:first-child { text-align: left; }
+.bk-st .pos { color: var(--win); } .bk-st .neg { color: var(--loss); }
+.bk-sec { margin: 14px 0 4px; font: 700 13px var(--font-body); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.bk-curve { width: 100%; height: 120px; display: block; }
 
 /* ---------- Look Ticket : page claire, bandeau encre, cartes en tickets, orange signal ---------- */
 html:root:not([data-theme="none"]) {
@@ -588,7 +607,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 
 <div class="wrap">
   <header>
-    <h1>Montante</h1>
+    <h1>Mes paris</h1>
     <div class="eyebrow">Paris sportifs · Suivi et simulateur</div>
     <button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button>
   </header>
@@ -597,7 +616,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
-    <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Montante</button>
+    <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
@@ -634,6 +653,54 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     <p class="hint m-foot">Appuie sur une cote pour la reprendre dans ton suivi, ou sur un match pour voir plus de cotes et d’infos. La forme est le bilan de la saison, les buteurs viennent des classements du championnat. Les cotes sont des estimations : vérifie toujours la cote réelle chez ton bookmaker avant de parier.</p>
     </div>
     <div id="mDetail" hidden></div>
+  </div>
+
+  <div id="mpSwitch" class="subtabs" role="group" aria-label="Mode" hidden>
+    <button type="button" class="sub" id="mpBank" aria-pressed="true">Bankroll</button>
+    <button type="button" class="sub" id="mpMont" aria-pressed="false">Montante</button>
+  </div>
+  <div id="viewBank" hidden>
+    <section class="tracker" id="bkTop" aria-label="Ma bankroll"></section>
+    <section class="tracker" id="bkSetupBox" hidden>
+      <div class="trk-eyebrow">Pour commencer</div>
+      <form id="bkSetup" class="betform" autocomplete="off">
+        <div class="field"><label for="bkStart">Bankroll de départ (€)</label><input id="bkStart" type="text" inputmode="decimal" autocomplete="off" placeholder="200"></div>
+        <button class="btn" type="submit">Commencer</button>
+      </form>
+      <p class="hint">C’est l’argent que tu mets de côté pour parier. Elle monte et descend à chaque pari que tu clôtures.</p>
+    </section>
+    <section class="tracker" id="bkAddBox" hidden>
+      <div class="trk-eyebrow">Ajouter un pari</div>
+      <form id="bkForm" class="betform" autocomplete="off">
+        <div class="field"><label for="bkOdds">Cote</label><input id="bkOdds" type="text" inputmode="decimal" autocomplete="off" placeholder="1,80"></div>
+        <div class="field"><label for="bkStake">Mise (€)</label><input id="bkStake" type="text" inputmode="decimal" autocomplete="off" placeholder="10"></div>
+        <div class="field wide"><label for="bkLabel">Match (facultatif)</label><input id="bkLabel" type="text" maxlength="60" autocomplete="off" placeholder="PSG - OM"></div>
+        <div class="field"><label for="bkSport">Sport</label><select id="bkSport" class="fld"><option value="">Non précisé</option><option>Foot</option><option>Tennis</option><option>Basket</option><option>Rugby</option><option>Hockey</option><option>Autre</option></select></div>
+        <button class="btn" type="submit">Ajouter ce pari</button>
+      </form>
+      <p class="hint pick" id="bkNote" hidden></p>
+      <p class="hint err" id="bkErr" role="alert" hidden></p>
+    </section>
+    <div id="bkBody" hidden>
+      <h3 class="mday">Mes paris</h3>
+      <div id="bkList"></div>
+      <details class="adv"><summary>Dépôts et retraits</summary>
+        <div class="tracker"><form id="bkMoveForm" class="betform" autocomplete="off">
+          <div class="field"><label for="bkMoveAmt">Montant (€)</label><input id="bkMoveAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="50"></div>
+          <div class="field"><label for="bkMoveType">Type</label><select id="bkMoveType" class="fld"><option value="dep">Dépôt (j’ajoute)</option><option value="ret">Retrait (je sors)</option></select></div>
+          <button class="btn alt" type="submit">Enregistrer</button>
+        </form></div>
+        <div id="bkMoves"></div>
+      </details>
+      <details class="adv"><summary>Bilan et statistiques</summary><div id="bkStats"></div></details>
+      <details class="adv"><summary>Alerte de perte</summary>
+        <div class="tracker"><form id="bkStopForm" class="betform" autocomplete="off">
+          <div class="field"><label for="bkStop">Me prévenir si je perds (% de ma bankroll de départ)</label><input id="bkStop" type="text" inputmode="decimal" autocomplete="off" placeholder="30"></div>
+          <button class="btn alt" type="submit">Enregistrer</button>
+        </form></div>
+        <p class="hint" id="bkStopMsg"></p>
+      </details>
+    </div>
   </div>
 
   <div id="viewMontante">
@@ -950,6 +1017,8 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   function toDoc(e) {
     if (e.kind === 'mont') return { kind: 'mont', name: e.name, at: e.at };
     if (e.kind === 'out') return { kind: 'out', amount: e.amount, at: e.at, mid: e.mid || 'm1' };
+    if (e.kind === 'bank') return { kind: 'bank', start: e.start, stop: e.stop || 0, at: e.at, mid: 'bk' };
+    if (e.kind === 'dep') return { kind: 'dep', amount: e.amount, at: e.at, mid: 'bk' };
     return { odds: e.odds, stake: e.stake, res: e.res, at: e.at, mid: e.mid || 'm1', label: e.label || '', sport: e.sport || '' };
   }
   function newId() { return String(Date.now()) + String(Math.floor(Math.random() * 1000)); }
@@ -1057,6 +1126,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   }
 
   function renderBets() {
+    if (typeof renderBank === 'function') renderBank();
     var ms = derive();
     renderMontantes(ms);
     var s = summary();
@@ -1318,9 +1388,11 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
             var x = d.data() || {};
             if (x.kind === 'mont') return { id: d.id, kind: 'mont', name: String(x.name || 'Montante'), at: x.at };
             if (x.kind === 'out') return { id: d.id, kind: 'out', amount: Number(x.amount) || 0, at: x.at, mid: String(x.mid || 'm1') };
+            if (x.kind === 'bank') return { id: d.id, kind: 'bank', start: Number(x.start) || 0, stop: Number(x.stop) || 0, at: x.at, mid: 'bk' };
+            if (x.kind === 'dep') return { id: d.id, kind: 'dep', amount: Number(x.amount) || 0, at: x.at, mid: 'bk' };
             return {
               id: d.id, odds: Number(x.odds), stake: Number(x.stake),
-              res: x.res === 'won' || x.res === 'lost' ? x.res : 'pending',
+              res: x.res === 'won' || x.res === 'lost' || x.res === 'void' ? x.res : 'pending',
               at: x.at, mid: String(x.mid || 'm1'), label: String(x.label || ''), sport: String(x.sport || '')
             };
           });
@@ -2728,6 +2800,15 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 
   // ===== Bandeau d'état =====
   function renderStrip() {
+    if (bkMode === 'bank' && bkSettings()) {
+      var c = bkCalc(), wr = c.w + c.l > 0 ? Math.round(c.w / (c.w + c.l) * 100) + ' %' : '–';
+      $('strip').innerHTML = '<button type="button" class="strip-in" aria-label="Ouvrir mes paris">' +
+        '<div class="st"><span>Bankroll</span><b>' + esc(money(c.bank)) + '</b></div>' +
+        '<div class="st"><span>Bénéfice net</span><b>' + esc(signed(c.net)) + '</b></div>' +
+        '<div class="st"><span>Engagé</span><b>' + esc(money(c.pend)) + '</b></div>' +
+        '<div class="st"><span>Réussite</span><b>' + wr + '</b></div></button>';
+      return;
+    }
     derive();
     var s = summary(), pend = s.lastBet && s.lastBet.res === 'pending' ? s.lastBet : null, sg = suggestStake(), g = goalState(s.net);
     $('strip').innerHTML = '<button type="button" class="strip-in" aria-label="Ouvrir ma montante">' +
@@ -2778,7 +2859,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 
   // ===== Statistiques de mes paris =====
   function renderStats() {
-    var res = all.filter(function (e) { return e.kind !== 'mont' && e.kind !== 'out' && (e.res === 'won' || e.res === 'lost') && e.odds > 0; });
+    var res = all.filter(function (e) { return e.kind !== 'mont' && e.kind !== 'out' && e.mid !== 'bk' && (e.res === 'won' || e.res === 'lost') && e.odds > 0; });
     var box = $('statBox');
     if (!res.length) {
       box.innerHTML = '<div class="chart-title">Mes statistiques</div><div class="chart-empty">Elles apparaissent dès que tu as un pari gagné ou perdu (toutes montantes confondues).</div>';
@@ -2906,6 +2987,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     $('betSport').value = ks.length === 1 ? ks[0] : 'Autre';
     var st = dec($('slipStake').value);
     if (st > 0) { $('betStake').value = fmtIn(st); touched = true; } else { touched = false; applySuggestion(); }
+    if (bkMode === 'bank' && bkSettings()) { bkFill(o, label, ks.length === 1 ? ks[0] : 'Autre', st > 0 ? st : 0); }
     $('betErr').hidden = true;
     var pn = $('pickNote');
     pn.textContent = n === 1 ? 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.' : 'Combiné de ' + n + ' sélections, cote totale ' + fmtOdd(o) + '. Vérifie les cotes réelles de ton bookmaker.';
@@ -2913,9 +2995,151 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     slip = []; slipOpen = false; $('slipStake').value = '';
     saveSlip(); renderSlip(); markSlip();
     showView('montante');
-    var f = $('betForm');
+    var f = bkMode === 'bank' && bkSettings() ? $('bkForm') : $('betForm');
     if (f.scrollIntoView) f.scrollIntoView({ block: 'center' });
   });
+
+  // ===== Bankroll : gestion pari par pari =====
+  var bkMode = 'bank';
+  try { var qm = localStorage.getItem('montante-mode'); if (qm === 'montante' || qm === 'bank') bkMode = qm; } catch (e) {}
+  function bkSettings() { return all.filter(function (e) { return e.kind === 'bank'; })[0] || null; }
+  function bkBets() { return all.filter(function (e) { return !e.kind && String(e.mid) === 'bk' && e.odds > 0; }); }
+  function bkMoves() { return all.filter(function (e) { return e.kind === 'dep'; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); }); }
+  function bkCalc() {
+    var st = bkSettings(), start = st ? st.start : 0, moves = 0, net = 0, staked = 0, w = 0, l = 0, pend = 0, stakes = 0, bs = bkBets();
+    bkMoves().forEach(function (m) { moves += m.amount; });
+    bs.forEach(function (b) {
+      stakes += b.stake;
+      if (b.res === 'won') { net += b.stake * (b.odds - 1); staked += b.stake; w++; }
+      else if (b.res === 'lost') { net -= b.stake; staked += b.stake; l++; }
+      else if (b.res !== 'void') pend += b.stake;
+    });
+    return { st: st, start: start, moves: moves, net: net, staked: staked, w: w, l: l, pend: pend, n: bs.length, avg: bs.length ? stakes / bs.length : 0, bank: start + moves + net };
+  }
+  function bkPut(entry, after) {
+    if (col) { col.doc(String(entry.id)).set(toDoc(entry)).catch(function () { bkFail("L’enregistrement a échoué. Réessaie dans un instant."); }); return; }
+    all = all.filter(function (e) { return String(e.id) !== String(entry.id); });
+    all.push(entry); save(); renderBets();
+  }
+  function bkUpdate(id, f) {
+    if (col) { col.doc(String(id)).update(f).catch(function () { bkFail("Le changement n’a pas pu être enregistré."); }); return; }
+    all.forEach(function (e) { if (String(e.id) === String(id)) for (var k in f) e[k] = f[k]; });
+    save(); renderBets();
+  }
+  function bkDelete(id) {
+    if (col) { col.doc(String(id)).delete().catch(function () { bkFail("La suppression a échoué."); }); return; }
+    all = all.filter(function (e) { return String(e.id) !== String(id); });
+    save(); renderBets();
+  }
+  function bkFail(t) { var e = $('bkErr'); e.textContent = t; e.hidden = false; }
+  function bkVisible() { return curKey === 'montante' && bkMode === 'bank'; }
+  function fmtDay(t) { try { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  function pct1(x) { return (Math.round(x * 10) / 10).toLocaleString('fr-FR') + ' %'; }
+
+  function renderBank() {
+    var c = bkCalc(), started = !!c.st;
+    $('bkSetupBox').hidden = started;
+    $('bkAddBox').hidden = !started;
+    $('bkBody').hidden = !started;
+    if (!started) {
+      $('bkTop').innerHTML = '<div class="trk-eyebrow">Mes paris</div><h2 class="mh-title">Ma bankroll</h2><p class="hint">Ajoute tes paris un par un. Quand tu les clôtures (gagné, perdu, remboursé), ta bankroll se met à jour toute seule.</p>';
+      return;
+    }
+    var roi = c.staked > 0 ? c.net / c.staked * 100 : 0, wr = c.w + c.l > 0 ? c.w / (c.w + c.l) * 100 : null;
+    var lossPct = c.start > 0 ? -(c.net) / c.start * 100 : 0, stop = c.st.stop || 0, al = '';
+    if (stop > 0 && lossPct >= stop) al = '<div class="strip-al bad" role="status">Tu as perdu ' + pct1(lossPct) + ' de ta bankroll de départ (limite : ' + pct1(stop) + '). Fais une pause.</div>';
+    else if (stop > 0 && lossPct >= stop * 0.8) al = '<div class="strip-al warn" role="status">Tu approches de ta limite de perte (' + pct1(stop) + ' de ta bankroll de départ).</div>';
+    $('bkTop').innerHTML = '<div class="trk-eyebrow">Ma bankroll</div><div class="trk-net ' + (c.bank >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank)) + '</div>' +
+      '<div class="trk-netlabel">Départ ' + esc(money(c.start)) + (c.moves ? ' · dépôts et retraits ' + esc(signed(c.moves)) : '') + '</div>' +
+      '<div class="tiles">' +
+      '<div class="tile ' + (c.net >= 0 ? 't-win' : 't-pend') + '"><div class="tv">' + esc(signed(c.net)) + '</div><div class="tl">Bénéfice net' + (c.staked > 0 ? ' · ' + esc(pct1(roi)) : '') + '</div></div>' +
+      '<div class="tile t-cyan"><div class="tv">' + (wr === null ? '–' : Math.round(wr) + ' %') + '</div><div class="tl">Réussite (' + c.w + ' sur ' + (c.w + c.l) + ')</div></div>' +
+      '<div class="tile t-cyan"><div class="tv">' + (c.n ? esc(money(c.avg)) : '–') + '</div><div class="tl">Mise moyenne</div></div>' +
+      '<div class="tile t-pend"><div class="tv">' + esc(money(c.pend)) + '</div><div class="tl">Engagé en ce moment</div></div></div>' + al;
+    // liste
+    var bs = bkBets().sort(function (a, b) { var pa = a.res === 'pending' ? 0 : 1, pb = b.res === 'pending' ? 0 : 1; return pa - pb || (b.at || 0) - (a.at || 0); });
+    $('bkList').innerHTML = bs.length ? bs.map(function (b) {
+      var gain = b.res === 'won' ? b.stake * (b.odds - 1) : b.res === 'lost' ? -b.stake : 0;
+      var lab = esc(b.label || 'Pari') , head = '<div class="bk-top"><b>' + lab + '</b><small>' + esc(fmtDay(b.at)) + (b.sport ? ' · ' + esc(b.sport) : '') + '</small></div>' +
+        '<div class="bk-nums"><span>Cote ' + esc(fmtOdd(b.odds)) + '</span><span>Mise ' + esc(money(b.stake)) + '</span>' + (b.res === 'pending' ? '<span>Gain possible ' + esc(money(b.stake * (b.odds - 1))) + '</span>' : '') + '</div>';
+      var act;
+      if (b.res === 'pending') act = '<button type="button" class="bk-b w" data-bk-res="won" data-id="' + esc(b.id) + '">Gagné</button><button type="button" class="bk-b l" data-bk-res="lost" data-id="' + esc(b.id) + '">Perdu</button><button type="button" class="bk-b" data-bk-res="void" data-id="' + esc(b.id) + '">Remboursé</button>';
+      else act = '<span class="bk-pill ' + b.res + '">' + (b.res === 'won' ? 'Gagné ' + esc(signed(gain)) : b.res === 'lost' ? 'Perdu ' + esc(signed(gain)) : 'Remboursé') + '</span><button type="button" class="bk-b" data-bk-res="pending" data-id="' + esc(b.id) + '">Rouvrir</button>';
+      return '<div class="bk-row">' + head + '<div class="bk-act">' + act + '<button type="button" class="bk-b x" data-bk-del="' + esc(b.id) + '" aria-label="Supprimer ce pari">×</button></div></div>';
+    }).join('') : '<p class="hint">Aucun pari pour l’instant. Ajoute le premier ci-dessus.</p>';
+    // dépôts / retraits
+    $('bkMoves').innerHTML = bkMoves().map(function (m) {
+      return '<div class="bk-row"><div class="bk-top"><b>' + (m.amount >= 0 ? 'Dépôt ' : 'Retrait ') + esc(money(Math.abs(m.amount))) + '</b><small>' + esc(fmtDay(m.at)) + '</small></div><div class="bk-act"><button type="button" class="bk-b x" data-bk-del="' + esc(m.id) + '" aria-label="Supprimer">×</button></div></div>';
+    }).join('');
+    if (document.activeElement !== $('bkStop')) $('bkStop').value = stop > 0 ? fmtIn(stop) : '';
+    renderBankStats(bs);
+  }
+  function renderBankStats(bs) {
+    var done = bs.filter(function (b) { return b.res === 'won' || b.res === 'lost'; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    if (!done.length) { $('bkStats').innerHTML = '<p class="hint">Les statistiques apparaissent dès que tu as clôturé un pari.</p>'; return; }
+    var c = bkCalc(), pts = [c.start], run = c.start;
+    done.forEach(function (b) { run += b.res === 'won' ? b.stake * (b.odds - 1) : -b.stake; pts.push(run); });
+    var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), rg = mx - mn || 1, W = 320, H = 110;
+    var path = pts.map(function (v, i) { return (i ? 'L' : 'M') + (pts.length > 1 ? (i / (pts.length - 1) * (W - 10) + 5) : 5).toFixed(1) + ' ' + (H - 8 - (v - mn) / rg * (H - 16)).toFixed(1); }).join(' ');
+    var h = '<div class="bk-sec">Évolution de la bankroll (hors dépôts et retraits)</div><svg class="bk-curve" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Courbe de la bankroll"><path d="' + path + '" fill="none" stroke="#FF7A45" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+    function agg(list) { var n = list.length, w = 0, st = 0, net = 0; list.forEach(function (b) { st += b.stake; if (b.res === 'won') { w++; net += b.stake * (b.odds - 1); } else net -= b.stake; }); return { n: n, w: w, st: st, net: net }; }
+    function table(title, groups) {
+      var rows = groups.filter(function (g) { return g[1].length; }).map(function (g) { var a = agg(g[1]); return '<tr><td>' + esc(g[0]) + '</td><td>' + a.n + '</td><td>' + Math.round(a.w / a.n * 100) + ' %</td><td class="' + (a.net >= 0 ? 'pos' : 'neg') + '">' + esc(signed(a.net)) + '</td><td>' + esc(pct1(a.net / a.st * 100)) + '</td></tr>'; }).join('');
+      return '<div class="bk-sec">' + title + '</div><div style="overflow-x:auto"><table class="bk-st"><thead><tr><th></th><th>Paris</th><th>Réussite</th><th>Net</th><th>ROI</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+    var sp = {}, mo = {}, bands = [['Cote moins de 1,50', function (o) { return o < 1.5; }], ['1,50 à 1,99', function (o) { return o >= 1.5 && o < 2; }], ['2,00 à 2,99', function (o) { return o >= 2 && o < 3; }], ['3,00 et plus', function (o) { return o >= 3; }]];
+    done.forEach(function (b) { var k = b.sport || 'Non précisé'; (sp[k] = sp[k] || []).push(b); var d = new Date(b.at), mk = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }); (mo[mk] = mo[mk] || []).push(b); });
+    h += table('Par sport', Object.keys(sp).map(function (k) { return [k, sp[k]]; }));
+    h += table('Par tranche de cote', bands.map(function (bd) { return [bd[0], done.filter(function (b) { return bd[1](b.odds); })]; }));
+    h += table('Par mois', Object.keys(mo).map(function (k) { return [k, mo[k]]; }));
+    h += '<p class="hint">ROI = bénéfice net divisé par les mises clôturées.</p>';
+    $('bkStats').innerHTML = h;
+  }
+  $('bkSetup').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = num($('bkStart').value);
+    if (!(v > 0)) { bkFail('Entre un montant supérieur à 0, par exemple 200.'); $('bkErr').hidden = false; $('bkSetupBox').hidden = false; return; }
+    bkPut({ id: 'bank', kind: 'bank', start: v, stop: 0, at: Date.now(), mid: 'bk' });
+  });
+  $('bkForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var o = num($('bkOdds').value), st = num($('bkStake').value), err = $('bkErr');
+    if (!(o > 1)) { err.textContent = 'Entre une cote supérieure à 1, par exemple 1,80.'; err.hidden = false; return; }
+    if (!(st > 0)) { err.textContent = 'Entre une mise supérieure à 0, par exemple 7,25.'; err.hidden = false; return; }
+    err.hidden = true; $('bkNote').hidden = true;
+    bkPut({ id: newId(), odds: o, stake: st, res: 'pending', at: Date.now(), mid: 'bk', label: $('bkLabel').value.trim().slice(0, 60), sport: $('bkSport').value });
+    $('bkLabel').value = ''; $('bkOdds').value = '';
+  });
+  $('bkMoveForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = num($('bkMoveAmt').value);
+    if (!(v > 0)) { bkFail('Entre un montant supérieur à 0, par exemple 50.'); return; }
+    $('bkErr').hidden = true;
+    bkPut({ id: newId(), kind: 'dep', amount: $('bkMoveType').value === 'ret' ? -v : v, at: Date.now(), mid: 'bk' });
+    $('bkMoveAmt').value = '';
+  });
+  $('bkStopForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var st = bkSettings(); if (!st) return;
+    var v = dec($('bkStop').value); v = isFinite(v) && v > 0 && v <= 100 ? v : 0;
+    bkPut({ id: st.id, kind: 'bank', start: st.start, stop: v, at: st.at, mid: 'bk' });
+    $('bkStopMsg').textContent = v ? 'Alerte enregistrée : à ' + pct1(v) + ' de perte.' : 'Alerte retirée.';
+  });
+  $('viewBank').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    var r = b.getAttribute('data-bk-res'), d = b.getAttribute('data-bk-del');
+    if (r) bkUpdate(b.getAttribute('data-id'), { res: r });
+    else if (d) bkDelete(d);
+  });
+  function setMode(m) { bkMode = m; try { localStorage.setItem('montante-mode', m); } catch (e) {} showView('montante'); }
+  $('mpBank').addEventListener('click', function () { setMode('bank'); });
+  $('mpMont').addEventListener('click', function () { setMode('montante'); });
+  function bkFill(o, label, sport, stake) {
+    $('bkOdds').value = fmtIn(o); $('bkLabel').value = String(label || '').slice(0, 60); $('bkSport').value = sport || '';
+    if (stake > 0) $('bkStake').value = fmtIn(stake);
+    var n = $('bkNote'); n.textContent = 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.'; n.hidden = false;
+  }
   function postView(v) {
     $('strip').hidden = v === 'montante';
     if (v !== 'montante') renderStrip();
@@ -3094,7 +3318,11 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (v === 'nhl') { if (ndet) renderNDetail(ndet); else renderNHL(); }
     curDet = det;
     $('viewMatchs').hidden = v !== 'matchs';
-    $('viewMontante').hidden = v !== 'montante';
+    $('viewMontante').hidden = !(v === 'montante' && bkMode === 'montante');
+    $('viewBank').hidden = !(v === 'montante' && bkMode === 'bank');
+    $('mpSwitch').hidden = v !== 'montante';
+    $('mpBank').setAttribute('aria-pressed', bkMode === 'bank' ? 'true' : 'false');
+    $('mpMont').setAttribute('aria-pressed', bkMode === 'montante' ? 'true' : 'false');
     $('viewOL').hidden = v !== 'ol';
     $('viewNBA').hidden = v !== 'nba';
     $('viewRank').hidden = v !== 'rank';
@@ -3115,6 +3343,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
     $('mListView').hidden = !!det;
     $('mDetail').hidden = !det;
+    if (v === 'montante' && bkMode === 'bank') { curKey = 'montante'; renderBank(); }
     if (v === 'ol') renderOL();
     if (v === 'today') renderToday();
     if (v === 'matchs') { if (det) renderDetail(det); else renderMatches(); }
