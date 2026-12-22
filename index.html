@@ -842,6 +842,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .lv-sc { font: 700 18px var(--font-num); }
 .lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
 .lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
+.lv-d .lv-g { color: #fff; }
 .lv .lv-g, .hero-goals .lv-g { flex-basis: 100%; display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
 .hero-goals { text-align: center; padding: 6px 12px 0; }
 .hero-goals .lv-g { color: inherit; }
@@ -3000,12 +3001,6 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         if (hero) hero.classList.toggle('live', !!isL);
         var vt = isL ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs';
         if (hv.innerHTML !== vt) hv.innerHTML = vt;
-        if (hero) {
-          var gx = hero.querySelector('.hero-goals');
-          if (!gx) { gx = document.createElement('div'); gx.className = 'hero-goals'; hero.appendChild(gx); }
-          var gt = isL ? goalsLine(y) : '';
-          if (gx.innerHTML !== gt) gx.innerHTML = gt;
-        }
       }
     }
   }
@@ -3337,7 +3332,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:42';
+  var BUILD = '2026-12-22T20:46';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
