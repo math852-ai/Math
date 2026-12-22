@@ -2016,11 +2016,14 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     try { navigator.clipboard.writeText(msg).then(function () { done(true); }, function () { done(false); }); } catch (x) { done(false); }
   });
   var PEN_SCORE = 0.77; // part des penaltys transformés
+  // Probabilité d'au moins un penalty marqué, tirée vers la valeur du marché (environ 3 de cote) : le modèle seul donnait des cotes trop extrêmes.
+  function penProb(l) { return 0.4 * (1 - Math.exp(-PEN_SCORE * l)) + 0.198; }
+  function penOddTxt(p) { var o = Math.round(100 / (p * 100) * 2) / 2; return '≈ ' + o.toLocaleString('fr-FR', { minimumFractionDigits: o % 1 ? 1 : 0, maximumFractionDigits: 1 }); }
   function penPill(m) {
     var pm = penModel(m.h, m.a);
     if (!pm) return '';
-    var p = 1 - Math.exp(-PEN_SCORE * pm.l);
-    return '<div class="mc-pen" title="Estimation à partir des penaltys obtenus et concédés cette saison"><span>Une équipe marque sur penalty</span><b>' + Math.round(p * 100) + ' %</b><i>cote ' + fmtOdd(oddOf(p * 100)) + '</i></div>';
+    var p = penProb(pm.l);
+    return '<div class="mc-pen" title="Estimation à partir des penaltys obtenus et concédés cette saison"><span>Une équipe marque sur penalty</span><b>≈ ' + Math.round(p * 100) + ' %</b><i>cote ' + penOddTxt(p) + '</i></div>';
   }
   function penSection(m) {
     var pm = penModel(m.h, m.a);
@@ -2036,7 +2039,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       if (i.c === null) return '<small>non disponible</small>';
       return '<b>' + i.c + '</b> <span class="tf-lb ' + lvl(i.c / i.g, i.avg)[1] + '">' + lvl(i.c / i.g, i.avg)[0] + '</span>';
     }
-    var pAny = 1 - Math.exp(-pm.l), pSc = 1 - Math.exp(-PEN_SCORE * pm.l), pH = 1 - Math.exp(-pm.lh), pA = 1 - Math.exp(-pm.la);
+    var pAny = 1 - Math.exp(-pm.l), pSc = penProb(pm.l), pH = 1 - Math.exp(-pm.lh), pA = 1 - Math.exp(-pm.la);
     var rows = '<div class="cmp-r cmp-h"><div class="ch">' + esc(m.h) + '</div><span></span><div class="ca">' + esc(m.a) + '</div></div>' +
       cmpRow('Penaltys obtenus', cell(pm.ph), cell(pm.pa)) +
       cmpRow('Penaltys concédés', cellC(pm.ph), cellC(pm.pa)) +
@@ -3262,7 +3265,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var ds = days.slice(0, 2);
     var fm = items.filter(function (it) { return it.k === 'f' && ds.indexOf(dfKey.format(new Date(it.t))) >= 0; });
     if (!fm.length) return '';
-    var pen = fm.map(function (it) { var pm = penModel(it.h, it.a); return pm ? { it: it, p: 1 - Math.exp(-PEN_SCORE * pm.l) } : null; }).filter(Boolean).sort(function (x, y) { return y.p - x.p; }).slice(0, 3);
+    var pen = fm.map(function (it) { var pm = penModel(it.h, it.a); return pm ? { it: it, p: penProb(pm.l) } : null; }).filter(Boolean).sort(function (x, y) { return y.p - x.p; }).slice(0, 3);
     var asx = [];
     fm.forEach(function (it) {
       [it.h, it.a].forEach(function (tn) { var l = ASSISTS[tn]; if (l && l[0]) asx.push({ it: it, n: l[0][0], v: l[0][1], tn: tn }); });
@@ -3272,7 +3275,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     asx.forEach(function (x) { if (as3.length < 3 && !seen[x.it.id]) { seen[x.it.id] = 1; as3.push(x); } });
     function line(it, txt) { return '<button type="button" class="mw-l" data-open="' + it.id + '"><span>' + esc(it.h) + ' - ' + esc(it.a) + '</span><b>' + txt + '</b></button>'; }
     var h = '<section class="dsec mw" style="--bar:var(--c-loss)"><h3 class="dsec-t">À ne pas rater</h3>';
-    if (pen.length) h += '<h4 class="mk-t">Où une équipe marque le plus sur penalty</h4>' + pen.map(function (x) { return line(x.it, Math.round(x.p * 100) + ' % · cote ' + fmtOdd(oddOf(x.p * 100))); }).join('');
+    if (pen.length) h += '<h4 class="mk-t">Où une équipe marque le plus sur penalty</h4>' + pen.map(function (x) { return line(x.it, '≈ ' + Math.round(x.p * 100) + ' % · cote ' + penOddTxt(x.p)); }).join('');
     if (as3.length) h += '<h4 class="mk-t">Les meilleurs passeurs en jeu</h4>' + as3.map(function (x) { return line(x.it, esc(x.n) + ' (' + x.v + ' passes)'); }).join('');
     return h + '<p class="hint">Sur les 2 prochains jours de matchs. Cotes estimées. Appuie sur une ligne pour ouvrir le match.</p></section>';
   }
