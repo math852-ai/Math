@@ -607,6 +607,18 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 .tf-lb.ok { background: #1D2939; color: #fff; }
 .tf-lb.mid { background: #FFB547; color: #101828; }
 .tf-lb.low, .tf-lb.lo { background: #C0262D; color: #fff; }
+
+/* Info */
+#viewInfo .info-p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--tk-fg,#E8ECF3)}
+#viewInfo .info-b{margin-top:12px}
+#viewInfo .info-b>summary{font:700 18px/1.2 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#101828;padding:14px 4px 4px}
+#viewInfo .info-b .info-l{color:#101828}
+#viewInfo .info-l{margin:0;padding:10px 16px 14px 34px;font-size:14px;line-height:1.5}
+#viewInfo .info-l li{margin:0 0 8px}
+#viewInfo .info-warn{margin:14px 0 24px;padding:16px;border-radius:14px;background:#FFF1EA;border:1.5px solid #FF7A45;color:#101828;display:flex;gap:14px;align-items:flex-start}
+#viewInfo .info-warn h3{margin:0 0 6px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+#viewInfo .info-warn p{margin:0 0 8px;font-size:14px;line-height:1.5}
+#viewInfo .iw-age{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #101828;display:flex;align-items:center;justify-content:center;font:700 16px 'Barlow Condensed',Inter,sans-serif}
 </style>
 
 <div class="wrap">
@@ -621,6 +633,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
+    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
@@ -640,6 +653,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   <div id="viewNHL" hidden><div id="nListView"></div><div id="nDetail" hidden></div></div>
   <div id="viewNBA" hidden></div>
   <div id="viewRank" hidden></div>
+  <div id="viewInfo" hidden></div>
   <div id="viewMatchs" hidden>
     <div id="mListView">
     <section class="tracker" aria-label="Matchs européens">
@@ -3211,7 +3225,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var n = $('bkNote'); n.textContent = 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.'; n.hidden = false;
   }
   function postView(v) {
-    $('strip').hidden = v === 'montante';
+    $('strip').hidden = v === 'montante' || v === 'info';
     if (v !== 'montante') renderStrip();
     syncSlipUi(); markSlip();
   }
@@ -3374,12 +3388,30 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var hn = NBT[g[1]][0], an = NBT[g[2]][0];
     prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
   });
+  function renderInfo() {
+    $('viewInfo').innerHTML =
+      '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est facultatif.</h2></div></div>' +
+      '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
+      '<details class="hlbox info-b" open><summary>Ce que tu peux faire</summary><ul class="info-l">' +
+      '<li><b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.</li>' +
+      '<li><b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.</li>' +
+      '<li><b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.</li>' +
+      '<li><b>Consulter les classements</b> : mis à jour chaque matin.</li></ul></details>' +
+      '<details class="hlbox info-b" open><summary>Bon à savoir</summary><ul class="info-l">' +
+      '<li>Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.</li>' +
+      '<li>Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.</li>' +
+      '<li>L’appli ne prend aucun pari et n’est liée à aucun bookmaker.</li>' +
+      '<li>Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.</li></ul></details>' +
+      '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
+      '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
+      '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>';
+  }
   function showView(v) {
     var mm = /^match-([a-z0-9]+)-(\d+)$/.exec(v || '');
     var det = mm ? findMatch(mm[1], parseInt(mm[2], 10)) : null;
     var nm = /^nhl-(\d+)$/.exec(v || '');
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
-    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info') v = 'montante';
     curN = ndet;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -3396,6 +3428,9 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     $('viewOL').hidden = v !== 'ol';
     $('viewNBA').hidden = v !== 'nba';
     $('viewRank').hidden = v !== 'rank';
+    $('viewInfo').hidden = v !== 'info';
+    $('tabInfo').setAttribute('aria-selected', v === 'info' ? 'true' : 'false');
+    if (v === 'info') renderInfo();
     $('tabRank').setAttribute('aria-selected', v === 'rank' ? 'true' : 'false');
     if (v === 'rank') renderRank();
     $('tabNBA').setAttribute('aria-pressed', v === 'nba' ? 'true' : 'false');
@@ -3408,7 +3443,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet);
-    $('searchBar').hidden = v === 'montante' || v === 'rank' || !!det || !!ndet;
+    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || !!det || !!ndet;
     if (!det && !ndet) baseV = v;
     $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
     $('mListView').hidden = !!det;
