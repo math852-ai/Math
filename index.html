@@ -859,15 +859,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Pages">
-    <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
     <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false">En direct<span id="liveDot" class="live-dot" hidden></span></button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs &amp; cotes</button>
-    <button type="button" class="tab" role="tab" id="tabFavs" data-view="favs" aria-selected="false">Favoris</button>
-    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
-    <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
-    <button type="button" class="tab" role="tab" id="tabSim" data-view="sim" aria-selected="false">Simulateur</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
+    <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
+    <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
+    <button type="button" class="tab" role="tab" id="tabFavs" data-view="favs" aria-selected="false">Favoris</button>
+    <button type="button" class="tab" role="tab" id="tabSim" data-view="sim" aria-selected="false">Simulateur</button>
+    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
@@ -3229,7 +3229,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:18';
+  var BUILD = '2026-12-22T20:23';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
