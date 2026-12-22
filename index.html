@@ -612,16 +612,16 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 .tf-lb.low, .tf-lb.lo { background: #C0262D; color: #fff; }
 
 /* Info */
-#viewInfo .info-p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--tk-fg,#E8ECF3)}
-#viewInfo .info-b{margin-top:12px}
-#viewInfo .info-b>summary{font:700 18px/1.2 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#101828;padding:14px 4px 4px}
-#viewInfo .info-b .info-l{color:#101828}
-#viewInfo .info-l{margin:0;padding:10px 16px 14px 34px;font-size:14px;line-height:1.5}
-#viewInfo .info-l li{margin:0 0 8px}
-#viewInfo .info-warn{margin:14px 0 24px;padding:16px;border-radius:14px;background:#FFF1EA;border:1.5px solid #FF7A45;color:#101828;display:flex;gap:14px;align-items:flex-start}
-#viewInfo .info-warn h3{margin:0 0 6px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}
-#viewInfo .info-warn p{margin:0 0 8px;font-size:14px;line-height:1.5}
-#viewInfo .iw-age{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #101828;display:flex;align-items:center;justify-content:center;font:700 16px 'Barlow Condensed',Inter,sans-serif}
+:is(#viewInfo, #gate) .info-p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--tk-fg,#E8ECF3)}
+:is(#viewInfo, #gate) .info-b{margin-top:12px}
+:is(#viewInfo, #gate) .info-b>summary{font:700 18px/1.2 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#101828;padding:14px 4px 4px}
+:is(#viewInfo, #gate) .info-b .info-l{color:#101828}
+:is(#viewInfo, #gate) .info-l{margin:0;padding:10px 16px 14px 34px;font-size:14px;line-height:1.5}
+:is(#viewInfo, #gate) .info-l li{margin:0 0 8px}
+:is(#viewInfo, #gate) .info-warn{margin:14px 0 24px;padding:16px;border-radius:14px;background:#FFF1EA;border:1.5px solid #FF7A45;color:#101828;display:flex;gap:14px;align-items:flex-start}
+:is(#viewInfo, #gate) .info-warn h3{margin:0 0 6px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+:is(#viewInfo, #gate) .info-warn p{margin:0 0 8px;font-size:14px;line-height:1.5}
+:is(#viewInfo, #gate) .iw-age{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #101828;display:flex;align-items:center;justify-content:center;font:700 16px 'Barlow Condensed',Inter,sans-serif}
 
 /* Actus */
 #viewActus .news-l{display:flex;flex-direction:column;gap:10px;margin-top:6px}
@@ -637,9 +637,9 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 #viewActus .news-src{font:600 13px Inter,sans-serif;color:#3B4A63}
 #viewActus .m-empty{color:#101828}
 
-#viewInfo .info-go{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
-#viewInfo .info-cta{flex:1 1 180px;min-height:48px;border-radius:12px;border:2px solid #101828;background:#101828;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px}
-#viewInfo .info-cta.alt{background:#fff;color:#101828}
+:is(#viewInfo, #gate) .info-go{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
+:is(#viewInfo, #gate) .info-cta{flex:1 1 180px;min-height:48px;border-radius:12px;border:2px solid #101828;background:#101828;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px}
+:is(#viewInfo, #gate) .info-cta.alt{background:#fff;color:#101828}
 
 /* Intitulé du match : blanc sur noir */
 .mcard { overflow: hidden; }
@@ -648,13 +648,13 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 
 
 /* Info en couleur */
-#viewInfo .info-hl{font-style:normal;color:#FF7A45}
-#viewInfo .info-c{margin-top:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--ic);border-radius:14px;padding:14px 14px 6px;color:var(--ink)}
-#viewInfo .info-c h3{margin:0 0 10px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ic)}
-#viewInfo .info-c .info-l{padding:0;list-style:none;color:var(--ink)}
-#viewInfo .info-c .info-l li{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
-#viewInfo .ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ic) 14%,transparent);color:var(--ic)}
-#viewInfo .info-c .info-l li>span:last-child{min-width:0;padding-top:5px}
+:is(#viewInfo, #gate) .info-hl{font-style:normal;color:#FF7A45}
+:is(#viewInfo, #gate) .info-c{margin-top:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--ic);border-radius:14px;padding:14px 14px 6px;color:var(--ink)}
+:is(#viewInfo, #gate) .info-c h3{margin:0 0 10px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ic)}
+:is(#viewInfo, #gate) .info-c .info-l{padding:0;list-style:none;color:var(--ink)}
+:is(#viewInfo, #gate) .info-c .info-l li{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+:is(#viewInfo, #gate) .ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ic) 14%,transparent);color:var(--ic)}
+:is(#viewInfo, #gate) .info-c .info-l li>span:last-child{min-width:0;padding-top:5px}
 /* À la une */
 .une{margin:16px 0 4px}
 .une-t{margin:0 0 8px;font:700 20px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:#FF7A45}
@@ -678,7 +678,7 @@ html[data-mode="dark"] body { background-color: var(--bg); color: var(--ink); }
 html[data-mode="dark"] .tracker, html[data-mode="dark"] .strip-in { background: #1B2740; border: 1px solid #2C3A57; }
 html[data-mode="dark"] .tabs, html[data-mode="dark"] .sub, html[data-mode="dark"] .lchip, html[data-mode="dark"] .fchip,
 html[data-mode="dark"] .mcard, html[data-mode="dark"] .odd, html[data-mode="dark"] .dsec, html[data-mode="dark"] .hlbox,
-html[data-mode="dark"] .modebtn, html[data-mode="dark"] #viewInfo .info-c, html[data-mode="dark"] #viewActus .news-c,
+html[data-mode="dark"] .modebtn, html[data-mode="dark"] :is(#viewInfo, #gate) .info-c, html[data-mode="dark"] #viewActus .news-c,
 html[data-mode="dark"] #viewActus .news-team { background: var(--surface); color: var(--ink); border-color: var(--line); }
 html[data-mode="dark"] .tracker .lchip, html[data-mode="dark"] .tracker .fchip { background: rgba(255,255,255,.08); color: #fff; }
 html[data-mode="dark"] .tab[aria-selected="true"] { background: #FF7A45; color: #101828; }
@@ -692,8 +692,8 @@ html[data-mode="dark"] #viewActus .news-c, html[data-mode="dark"] #viewActus .ne
 html[data-mode="dark"] #viewActus .news-d, html[data-mode="dark"] #viewActus .news-src { color: var(--muted); }
 html[data-mode="dark"] #viewActus .news-team.on { background: #FF7A45; border-color: #FF7A45; color: #101828; }
 html[data-mode="dark"] #viewActus .news-tag { background: #2C3A57; }
-html[data-mode="dark"] #viewInfo .info-c .info-l, html[data-mode="dark"] #viewInfo .info-c .info-l b { color: var(--ink); }
-html[data-mode="dark"] #viewInfo .info-cta { background: #FF7A45; border-color: #FF7A45; color: #101828; }
+html[data-mode="dark"] :is(#viewInfo, #gate) .info-c .info-l, html[data-mode="dark"] :is(#viewInfo, #gate) .info-c .info-l b { color: var(--ink); }
+html[data-mode="dark"] :is(#viewInfo, #gate) .info-cta { background: #FF7A45; border-color: #FF7A45; color: #101828; }
 html[data-mode="dark"] header h1, html[data-mode="dark"] .modebtn { color: var(--ink); }
 html[data-mode="dark"] .mday, html[data-mode="dark"] .dsec-t { color: var(--muted); }
 html[data-mode="dark"] .mcard .tn, html[data-mode="dark"] .mcard .mc-lg { color: var(--ink); }
@@ -703,11 +703,24 @@ html[data-mode="dark"] .odd.fav small, html[data-mode="dark"] .odd.fav b { color
 html[data-mode="dark"] .mc-form::before, html[data-mode="dark"] .mc-form::after { background: var(--bg); }
 html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea { background: #0F1930; color: var(--ink); border-color: var(--line); }
 html[data-mode="dark"] .m-empty, html[data-mode="dark"] .hint, html[data-mode="dark"] .tf-na { color: var(--muted); }
-html[data-mode="dark"] #viewInfo .info-c h3, html[data-mode="dark"] #viewInfo .ic { color: color-mix(in srgb, var(--ic) 45%, #fff); }
+html[data-mode="dark"] :is(#viewInfo, #gate) .info-c h3, html[data-mode="dark"] :is(#viewInfo, #gate) .ic { color: color-mix(in srgb, var(--ic) 45%, #fff); }
 html[data-mode="dark"] .mw-l b, html[data-mode="dark"] .mw-l span { color: #7EE8B5; }
 html[data-mode="dark"] .mw-l span { color: var(--ink); }
+
+/* Message d'accueil */
+.gate { position: fixed; inset: 0; z-index: 100; overflow: auto; background: var(--bg); color: var(--ink); padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.gate-in { max-width: 720px; margin: 0 auto; }
+.gate-f { display: flex; flex-direction: column; gap: 14px; margin: 18px 0 28px; }
+.gate-ck { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.gate-ck.sm { font-size: 14px; color: var(--muted); }
+.gate-ck input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #FF7A45; }
+.gate .info-cta { flex: none; min-height: 52px; }
+.gate .info-cta:disabled { opacity: .4; }
+.foot-l { margin: 24px 0 0; }
+.foot-link { background: none; border: 0; padding: 8px 0; font: 600 14px var(--font-body); color: var(--ink); text-decoration: underline; }
 </style>
 
+<div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
 <div class="wrap">
   <header>
     <h1>Coup d’envoi</h1>
@@ -964,6 +977,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 
   </div>
 
+  <p class="foot-l"><button type="button" class="foot-link" id="footInfo">À propos de ce site et jeu responsable</button></p>
   <p class="foot">Simulation à titre indicatif, calculée avec la probabilité déduite de la cote. Elle ne prédit aucun résultat. Réservé aux majeurs, ne mise que ce que tu peux perdre. En cas de difficulté avec le jeu, Joueurs Info Service : 09 74 75 13 13.</p>
 </div>
 
@@ -3600,11 +3614,10 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     };
     return '<span class="ic" style="--ic:' + c + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg></span>';
   }
-  function renderInfo() {
+  function infoHtml() {
     var G = '#067647', B = '#2E6BB0', O = '#FF7A45';
     function li(k, c, t) { return '<li>' + ico(k, c) + '<span>' + t + '</span></li>'; }
-    $('viewInfo').innerHTML =
-      '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est <em class="info-hl">facultatif</em>.</h2></div></div>' +
+    return '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est <em class="info-hl">facultatif</em>.</h2></div></div>' +
       '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
       '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
       li('match', G, '<b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.') +
@@ -3621,8 +3634,38 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
       '</ul></section>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
       '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
-      '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>' +
+      '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>';
+  }
+  function renderInfo() {
+    $('viewInfo').innerHTML = infoHtml() +
       '<div class="info-go"><button type="button" class="info-cta" data-go="' + (SITE ? 'ol' : 'matchs') + '">' + (SITE ? 'Choisir mes équipes' : 'Voir les matchs') + ' →</button><button type="button" class="info-cta alt" data-go="today">Voir les matchs du jour</button></div>';
+  }
+  // Message d'accueil (site) : à valider à la première visite, puis plus affiché si la case est cochée.
+  $('footInfo').addEventListener('click', function () { showView('info'); window.scrollTo(0, 0); });
+  function gateNeeded() {
+    if (!SITE) return false;
+    try { if (localStorage.getItem('montante-gate') === '1' || sessionStorage.getItem('montante-gate-s') === '1') return false; } catch (e) {}
+    return true;
+  }
+  function openGate() {
+    var g = $('gate');
+    g.innerHTML = '<div class="gate-in">' + infoHtml() +
+      '<form class="gate-f" id="gateF"><label class="gate-ck"><input type="checkbox" id="gateOk"><span>J’ai 18 ans ou plus et j’ai compris : ce site sert à s’informer, pas à parier ni à miser.</span></label>' +
+      '<button type="submit" class="info-cta" id="gateGo" disabled>OK</button>' +
+      '<label class="gate-ck sm"><input type="checkbox" id="gateNever"><span>Ne plus afficher ce message</span></label></form></div>';
+    g.hidden = false;
+    try { document.querySelector('.wrap').inert = true; } catch (e) {}
+    g.scrollTop = 0;
+    $('gateOk').addEventListener('change', function () { $('gateGo').disabled = !$('gateOk').checked; });
+    $('gateF').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!$('gateOk').checked) return;
+      try { sessionStorage.setItem('montante-gate-s', '1'); if ($('gateNever').checked) localStorage.setItem('montante-gate', '1'); } catch (x) {}
+      g.hidden = true; g.innerHTML = '';
+      try { document.querySelector('.wrap').inert = false; } catch (x) {}
+      showView(firstRun ? 'ol' : location.hash.slice(1));
+      window.scrollTo(0, 0);
+    });
   }
   function showView(v) {
     var mm = /^match-([a-z0-9]+)-(\d+)$/.exec(v || '');
@@ -3694,7 +3737,8 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     if (/^(ol|today|matchs|nhl|rank|info|actus|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
-  showView(firstRun ? 'info' : location.hash.slice(1));
+  if (SITE) { try { $('tabInfo').hidden = true; } catch (e) {} }
+  if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun ? 'ol' : location.hash.slice(1));
 
   startDb();
 })();
