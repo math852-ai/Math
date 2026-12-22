@@ -189,6 +189,11 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .mh-title { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 7vw, 44px); line-height: 1; margin: 4px 0 0; text-transform: uppercase; letter-spacing: .01em; }
 .mh-note { color: var(--tk-muted); font-size: 12.5px; max-width: 38ch; }
 .lchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ltog { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 16px; border-radius: 14px; border: 1px solid var(--tk-line, var(--line)); background: rgba(255,255,255,.08); color: inherit; font: 600 15px var(--font-body); cursor: pointer; text-align: left; }
+.ltog span { flex: 1; min-width: 0; }
+.ltog i { font-style: normal; font-size: 12px; opacity: .8; }
+.lpanel { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.lpanel.shut { display: none; }
 .lchip {
   font: 600 13px var(--font-body); color: var(--tk-ink); background: rgba(255, 255, 255, .06);
   border: 1px solid var(--tk-line); border-bottom: 3px solid var(--lc, var(--c-cyan));
@@ -802,6 +807,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       <div id="fBarM"></div>
     </section>
     <div id="mBody"></div>
+    <div id="mExtra"></div>
     <p class="hint m-foot">Appuie sur une cote pour la reprendre dans ton suivi, ou sur un match pour voir plus de cotes et d’infos. La forme est le bilan de la saison, les buteurs viennent des classements du championnat. Les cotes sont des estimations : vérifie toujours la cote réelle chez ton bookmaker avant de parier.</p>
     </div>
     <div id="mDetail" hidden></div>
@@ -2115,16 +2121,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       return '<h4 class="mk-t">' + esc(t) + '</h4><p class="dsec-s">Pas d’actus dans mes données. Demande-moi de les chercher.</p>';
     }).join('') + '</section>';
   }
-  function stampBtn() {
-    return '<div class="refresh"><span>Données du ' + SNAPSHOT + '</span><button type="button" class="ghost" id="refBtn">Actualiser</button><span class="refmsg" id="refMsg"></span></div>';
-  }
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('#refBtn') : null;
-    if (!b) return;
-    var msg = 'Actualise les matchs, les cotes et les actus';
-    var done = function (ok) { var r = $('refMsg'); if (r) r.textContent = (ok ? 'Phrase copiée : ' : 'Écris à Claude : ') + '« ' + msg + ' ». La page ne peut pas se mettre à jour seule.'; };
-    try { navigator.clipboard.writeText(msg).then(function () { done(true); }, function () { done(false); }); } catch (x) { done(false); }
-  });
+  function stampBtn() { return ''; }
   var PEN_SCORE = 0.77; // part des penaltys transformés
   // Probabilité d'au moins un penalty marqué, tirée vers la valeur du marché (environ 3 de cote) : le modèle seul donnait des cotes trop extrêmes.
   function penProb(l) { return 0.4 * (1 - Math.exp(-PEN_SCORE * l)) + 0.198; }
@@ -2348,14 +2345,17 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     else return;
     renderRank();
   });
+  var lOpen = false;
   function renderMatches() {
     $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + SNAPSHOT + '.';
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
-    $('fBarM').innerHTML = fbar() + hlHtml() + penRank() + favNews() + stampBtn();
+    $('fBarM').innerHTML = fbar();
+    $('mExtra').innerHTML = hlHtml() + penRank() + favNews() + stampBtn();
     var chips = LEAGUES.filter(function (l) { return leagueOn(l.id); }).map(function (l) {
       return '<button type="button" class="lchip' + (curL === l.id ? ' on' : '') + '" style="--lc:' + l.color + '" data-l="' + l.id + '" aria-pressed="' + (curL === l.id) + '">' + flag(l.id) + esc(l.name) + '</button>';
     }).join('') + '<button type="button" class="lchip' + (curL === 'all' ? ' on' : '') + '" data-l="all" aria-pressed="' + (curL === 'all') + '">Tous</button>';
-    $('lChips').innerHTML = chips;
+    var cur = LEAGUES.filter(function (l) { return l.id === curL; })[0];
+    $('lChips').innerHTML = '<button type="button" class="ltog" id="lToggle" aria-expanded="' + lOpen + '">' + (cur ? flag(cur.id) : '') + '<span>Championnat : <b>' + esc(cur ? cur.name : 'Tous') + '</b></span><i aria-hidden="true">' + (lOpen ? '▲' : '▼') + '</i></button><div class="lpanel' + (lOpen ? '' : ' shut') + '">' + chips + '</div>';
 
     var now = Date.now();
     var list = [];
@@ -2389,7 +2389,9 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   $('lChips').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
+    if (b.id === 'lToggle') { lOpen = !lOpen; renderMatches(); return; }
     curL = b.getAttribute('data-l');
+    lOpen = false;
     renderMatches();
   });
 
@@ -2644,7 +2646,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:02';
+  var BUILD = '2026-12-22T18:07';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3041,7 +3043,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   function isFav(n) { return prefs.favs.indexOf(n) >= 0; }
   function leagueOn(id) { return prefs.hid.indexOf(id) < 0; }
-  function filtersOn() { return prefs.ffav || prefs.ftonight || !!prefs.fmin || !!prefs.fmax; }
+  function filtersOn() { return prefs.ffav || prefs.ftonight; }
   function star(n) {
     var on = isFav(n);
     return '<button type="button" class="star' + (on ? ' on' : '') + '" data-fav="' + esc(n) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' + esc(n) + ' de mes équipes' : 'Ajouter ' + esc(n) + ' à mes équipes') + '">★</button>';
@@ -3063,7 +3065,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       var d = new Date(t);
       if (dfKey.format(d) !== dfKey.format(new Date()) || parseInt(dfH24.format(d), 10) < 17) return false;
     }
-    var mn = dec(prefs.fmin), mx = dec(prefs.fmax);
+    var mn = NaN, mx = NaN;
     if (isFinite(mn) || isFinite(mx)) {
       if (!probs) return false;
       var fo = Math.min.apply(null, probs.map(oddOf));
@@ -3074,9 +3076,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   function fbar() {
     return '<div class="fbar"><button type="button" class="fchip' + (prefs.ftonight ? ' on' : '') + '" data-f="ftonight" aria-pressed="' + prefs.ftonight + '">Ce soir</button>' +
-      '<button type="button" class="fchip' + (prefs.ffav ? ' on' : '') + '" data-f="ffav" aria-pressed="' + prefs.ffav + '">★ Mes équipes</button>' +
-      '<span class="frange">Cote du favori de <input class="fin" data-fin="fmin" inputmode="decimal" autocomplete="off" placeholder="1,40" value="' + esc(prefs.fmin) + '" aria-label="Cote minimale du favori"> à ' +
-      '<input class="fin" data-fin="fmax" inputmode="decimal" autocomplete="off" placeholder="1,80" value="' + esc(prefs.fmax) + '" aria-label="Cote maximale du favori"></span></div>';
+      '<button type="button" class="fchip' + (prefs.ffav ? ' on' : '') + '" data-f="ffav" aria-pressed="' + prefs.ffav + '">★ Mes équipes</button>' + '</div>';
   }
   function hlHtml() {
     return '<details class="hlbox" id="hlBox"' + (hlOpen ? ' open' : '') + '><summary>Choisir mes championnats</summary>' + LEAGUES.map(function (l) {
