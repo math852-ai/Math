@@ -742,15 +742,15 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .foot-link { background: none; border: 0; padding: 8px 0; font: 600 14px var(--font-body); color: var(--ink); text-decoration: underline; }
 
 /* Direct */
-.lv:empty { display: none; }
-.lv { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, #C0262D 12%, var(--surface)); font-size: 14px; color: var(--ink); }
+.lv:empty, .lvx:empty { display: none; }
+.lv, .lvx.on { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, #C0262D 12%, var(--surface)); font-size: 14px; color: var(--ink); }
 .lv-d { background: rgba(255,255,255,.1); color: #fff; margin-top: 12px; }
 .lv-in { background: #C0262D; color: #fff; border-radius: 6px; padding: 2px 7px; font: 700 11px var(--font-body); letter-spacing: .08em; }
 .lv-end { background: #475467; color: #fff; border-radius: 6px; padding: 2px 7px; font: 700 11px var(--font-body); letter-spacing: .08em; }
 .lv-sc { font: 700 18px var(--font-num); }
 .lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
 .lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
-.lv small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
+.lv small, .lvx small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
 
 /* Onglets en couleur */
 #tabToday { --tc: #FF7A45; --ti: #101828; }
@@ -2620,6 +2620,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         if (x && x.state === 'in') { var m = findMatch(l.id, idx); if (m) { m.live = x; out.push(m); } }
       });
     });
+    NHL_GAMES.forEach(function (g) { var y = LIVEX['n:' + g.h + '-' + g.a]; if (y && y.state === 'in' && Math.abs(now - g.t) < 14400000) out.push({ x: 'n', g: g, t: g.t, id: 'n' + g.i, live: y }); });
+    NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]), y = LIVEX['b:' + g[1] + '-' + g[2]]; if (y && y.state === 'in' && Math.abs(now - t) < 14400000) out.push({ x: 'b', g: g, i: i, t: t, id: 'b' + i, live: y }); });
     out.sort(function (a, b) { return a.t - b.t; });
     return out;
   }
@@ -2632,23 +2634,65 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     liveSig = sig; liveList = [];
     var html = '<section class="tracker" aria-label="En direct"><div class="mh-top"><div><div class="trk-eyebrow">Matchs en cours</div><h2 class="mh-title">En direct</h2></div><div class="mh-note">' + (SITE ? 'Mis à jour toutes les minutes.' : '') + '</div></div></section>';
     if (!SITE) html += '<p class="m-empty">Le direct fonctionne sur le site, pas dans cette version. Ouvre le site pour voir les matchs en cours.</p>';
-    else if (!list.length) html += '<p class="m-empty">Aucun match de foot en cours pour le moment. Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
-    else html += '<div class="mgrid">' + list.map(function (m) { return cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
-    if (SITE) html += '<p class="hint m-foot">Foot uniquement pour l’instant. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
+    else if (!list.length) html += '<p class="m-empty">Aucun match en cours pour le moment (foot, NHL, NBA). Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
+    else html += '<div class="mgrid">' + list.map(function (m) { return m.x === 'n' ? nCard(m.g) : m.x === 'b' ? nbaCard({ g: m.g, i: m.i, t: m.t }, dayLabel(m.t)) : cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
+    if (SITE) html += '<p class="hint m-foot">Foot, NHL et NBA. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
     $('viewLive').innerHTML = html;
   }
   $('viewLive').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button.odd') : null;
     if (b) {
-      var m = liveList[parseInt(b.getAttribute('data-i'), 10)], k = parseInt(b.getAttribute('data-k'), 10);
+      var k = parseInt(b.getAttribute('data-k'), 10);
+      if (b.getAttribute('data-ni') !== null) { var gn = NHL_GAMES[parseInt(b.getAttribute('data-ni'), 10)]; nPick(gn, NT[k === 0 ? gn.h : gn.a][0] + ' gagne', oddOf((k === 0 ? gn.p : 1 - gn.p) * 100)); return; }
+      if (b.getAttribute('data-nb') !== null) { var gb = NBA_GAMES[parseInt(b.getAttribute('data-nb'), 10)], qb = nbaP(gb), hb = NBT[gb[1]][0], ab = NBT[gb[2]][0]; prefillBet({ h: hb, a: ab }, (k === 0 ? hb : ab) + ' gagne', oddOf((k === 0 ? qb.p : 1 - qb.p) * 100), 'Basket'); return; }
+      var m = liveList[parseInt(b.getAttribute('data-i'), 10)];
       if (m && m.p) prefillBet(m, k === 0 ? m.h + ' gagne' : k === 2 ? m.a + ' gagne' : 'Match nul', oddOf(m.p[k]));
       return;
     }
     var oc = e.target.closest ? e.target.closest('[data-open]') : null;
-    if (oc) openMatch(oc.getAttribute('data-open'), 'live');
+    if (oc) { openMatch(oc.getAttribute('data-open'), 'live'); return; }
+    var nc = e.target.closest ? e.target.closest('[data-nopen]') : null;
+    if (nc) { fromN = 'live'; listScroll = window.pageYOffset || 0; showView('nhl-' + nc.getAttribute('data-nopen')); window.scrollTo(0, 0); return; }
+    var bo = e.target.closest ? e.target.closest('[data-bopen]') : null;
+    if (bo) { fromB = 'live'; listScroll = window.pageYOffset || 0; showView('nba-' + bo.getAttribute('data-bopen')); window.scrollTo(0, 0); }
   });
+  var LIVEX = {};
+  var XAL = { UTAH: 'UTA', TBL: 'TB', NJD: 'NJ', LAK: 'LA', SJS: 'SJ', WAS: 'WSH', NY: 'NYK', GS: 'GSW', SA: 'SAS', NO: 'NOP', PHO: 'PHX', WSH_B: 'WAS' };
+  function xab(sp, ab) {
+    if (sp === 'b') { var m = { NY: 'NYK', GS: 'GSW', SA: 'SAS', NO: 'NOP', UTAH: 'UTA', WSH: 'WAS', PHO: 'PHX' }; return m[ab] || ab; }
+    var n = { UTAH: 'UTA', TBL: 'TB', NJD: 'NJ', LAK: 'LA', SJS: 'SJ', WAS: 'WSH' }; return n[ab] || ab;
+  }
+  var XURL = { n: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard', b: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' };
+  function livePollX() {
+    var now = Date.now(), need = { n: false, b: false };
+    NHL_GAMES.forEach(function (g) { if (g.t - now < 1800000 && now - g.t < 12600000) need.n = true; });
+    NBA_GAMES.forEach(function (g) { var t = Date.parse(g[0]); if (t - now < 1800000 && now - t < 12600000) need.b = true; });
+    ['n', 'b'].forEach(function (sp) {
+      if (!need[sp]) return;
+      fetch(XURL[sp]).then(function (r) { return r.json(); }).then(function (j) {
+        (j.events || []).forEach(function (ev) {
+          try {
+            var c = ev.competitions[0], h = null, a = null;
+            c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
+            if (!h || !a) return;
+            var hk = xab(sp, h.team.abbreviation), ak = xab(sp, a.team.abbreviation);
+            LIVEX[sp + ':' + hk + '-' + ak] = { sp: sp, h: hk, a: ak, sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
+          } catch (e) {}
+        });
+        livePaint();
+      }).catch(function () {});
+    });
+  }
   function livePaint() {
     try { renderLive(false); } catch (e) {}
+    var xs = document.querySelectorAll('.lvx');
+    for (var q = 0; q < xs.length; q++) {
+      var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
+      if (y && y.state === 'in') xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span> <span class="lv-ck">' + esc(y.clock) + '</span><small>Cotes d’avant-match</small>';
+      else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span>';
+      xe.className = xt ? 'lvx on' : 'lvx';
+      if (xe.innerHTML !== xt) xe.innerHTML = xt;
+    }
     var els = document.querySelectorAll('.lv');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], x = liveFind(el.getAttribute('data-h'), el.getAttribute('data-a')), t = '';
@@ -2683,6 +2727,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   function livePoll() {
     if (!SITE || document.visibilityState === 'hidden' || typeof fetch !== 'function') return;
+    livePollX();
     var now = Date.now(), need = {};
     LEAGUES.forEach(function (l) {
       l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 1800000 && now - t < 11400000) { need.all = 1; if (LIVE_CODES[l.id]) need[l.id] = 1; } });
@@ -2742,7 +2787,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:44';
+  var BUILD = '2026-12-22T18:49';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3040,7 +3085,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var ho = oddOf(g.p * 100), ao = oddOf((1 - g.p) * 100), hn = NT[g.h][0], an = NT[g.a][0];
     return '<article class="mcard" data-nopen="' + g.i + '" style="--lc:#7AD7FF">' +
       '<div class="mc-head"><span>' + esc(dfHour.format(new Date(g.t))) + '</span><span class="mc-lg">' + sportIco('n', 'Hockey sur glace') + 'NHL</span></div>' +
-      '<div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
+      '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
       last5Html(g.h, g.a, FORMN) + venueHtml('n', g.h) +
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(g.p * 100) + ' %</i></button>' +
@@ -3825,16 +3870,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var t = NBT[ab];
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[4] + 'e ' + (t[3] === 'O' ? 'Ouest' : 'Est') + '</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div>' + (NBA_TOP[ab] ? '<div class="tf-h">Meilleur marqueur</div><div class="tf-sc"><span>' + esc(NBA_TOP[ab][0]) + '</span><b>' + NBA_TOP[ab][1].toFixed(1).replace('.', ',') + ' pts</b></div>' : '') + '</div>';
   }
-  function renderNBA() {
-    var now = Date.now(), last = null, open = false;
-    var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du 22 déc. 2026. Cotes estimées.</div></div></section>';
-    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000; });
-    if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
-    list.forEach(function (x) {
-      var g = x.g, hn = NBT[g[1]][0], an = NBT[g[2]][0], q = nbaP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100), d = dayLabel(x.t);
-      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
+  function nbaCard(x, d) {
+      var g = x.g, hn = NBT[g[1]][0], an = NBT[g[2]][0], q = nbaP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
+    var html = '';
       html += '<article class="mcard" data-bopen="' + x.i + '" style="--lc:#FF9B54"><div class="mc-head"><span>' + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'NBA</span></div>' +
-        '<div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' +
+        '<div class="lvx" data-sp="b" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' +
         last5Html(g[1], g[2], FORMB) + venueHtml('b', g[1]) +
         '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
         '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
@@ -3842,6 +3882,17 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         (q.est ? '<p class="tf-na" style="margin-top:8px">Cote estimée d’après les bilans (pas de probabilité officielle).</p>' : '') +
         '<div class="mc-form">' + nbaCol(g[1]) + nbaCol(g[2]) + '</div>' +
         '<button type="button" class="mc-more" data-bopen="' + x.i + '">Voir le match : plus de cotes et d’infos <span aria-hidden="true">→</span></button></article>';
+    return html;
+  }
+  function renderNBA() {
+    var now = Date.now(), last = null, open = false;
+    var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du 22 déc. 2026. Cotes estimées.</div></div></section>';
+    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000; });
+    if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
+    list.forEach(function (x) {
+      var d = dayLabel(x.t);
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
+      html += nbaCard(x, d);
     });
     if (open) html += '</div>';
     html += '<p class="hint m-foot">Appuie sur un match pour voir plus de cotes. Les heures sont celles de Paris : beaucoup de matchs tombent la nuit. Vérifie la cote réelle avant de parier.</p>';
