@@ -253,6 +253,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .mc-last5 { display: flex; justify-content: space-around; gap: 12px; margin-top: 6px; }
 .f5 { display: inline-flex; gap: 4px; }
 .f5 i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+.f5-0 { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
 .f5-V { background: #1FBF7F; } .f5-N { background: #F2A93B; } .f5-D { background: #E5484D; }
 .tf-rec { font: 500 11.5px var(--font-num); color: var(--muted); }
 .tf-h { font: 600 10.5px var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
@@ -2218,16 +2219,21 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   // 5 derniers matchs (du plus ancien au plus récent) : V victoire, N nul, D défaite. Premier League au 22 déc. 2026 (footballwebpages.co.uk).
   var FORM5 = {'Leeds':'VDVNV','Newcastle':'VVDVV','Hull':'VNVVD','Aston Villa':'NVNVV','Brentford':'VNNVD','Liverpool':'NVDNV','Arsenal':'NNNVV','Man City':'NVNNV','Nottingham Forest':'VNNNV','Brighton':'DNNVV','Tottenham':'VNNDD','Bournemouth':'VNDDN','Chelsea':'DVVND','Coventry':'DVDDN','Sunderland':'DDVNN','Crystal Palace':'DDNVN','Fulham':'DNNDD','Man United':'DDVDD','Everton':'NDNDD','Ipswich':'NDDDD'};
-  function dots5(name) {
-    var f = FORM5[name];
+  // NHL et NBA (clé = abréviation) : résultats trouvés du 19 au 22 déc. 2026, complétés à chaque mise à jour jusqu'à 5 matchs (V/D, prolongation comptée comme défaite).
+  var FORMN = {ANA:'D',BOS:'DD',BUF:'V',CAR:'D',CBJ:'VV',CGY:'D',CHI:'D',COL:'V',DAL:'DV',DET:'V',EDM:'VV',FLA:'VD',LA:'DD',MIN:'D',MTL:'V',NJ:'VD',NSH:'V',NYI:'V',NYR:'D',OTT:'V',PHI:'VD',SEA:'D',SJ:'V',STL:'VV',TB:'VD',TOR:'DD',UTA:'DD',VAN:'DV',VGK:'V',WPG:'VD',WSH:'DV'};
+  var FORMB = {ATL:'D',BKN:'VV',BOS:'V',CHA:'V',CHI:'D',CLE:'VV',DEN:'V',DET:'D',GSW:'V',HOU:'D',IND:'VD',LAC:'DD',LAL:'V',MEM:'DV',MIA:'VV',MIL:'DD',MIN:'D',NOP:'DD',NYK:'D',OKC:'V',ORL:'V',PHI:'D',PHX:'VV',POR:'D',SAC:'DD',SAS:'VV',TOR:'V',UTA:'D',WAS:'D'};
+  function dots5(name, map) {
+    var f = (map || FORM5)[name];
     if (!f) return '<span></span>';
     var L = {V: 'Victoire', N: 'Match nul', D: 'Défaite'};
+    var nm = name;
     return '<span class="f5" role="img" aria-label="5 derniers matchs de ' + esc(name) + ' : ' + f.split('').map(function (c) { return L[c]; }).join(', ') + '">' +
-      f.split('').map(function (c) { return '<i class="f5-' + c + '"></i>'; }).join('') + '</span>';
+      f.split('').map(function (c) { return '<i class="f5-' + c + '"></i>'; }).join('') + '<i class="f5-0"></i>'.repeat(Math.max(0, 5 - f.length)) + '</span>';
   }
-  function last5Html(h, a) {
-    if (!FORM5[h] && !FORM5[a]) return '';
-    return '<div class="mc-last5">' + dots5(h) + dots5(a) + '</div>';
+  function last5Html(h, a, map) {
+    map = map || FORM5;
+    if (!map[h] && !map[a]) return '';
+    return '<div class="mc-last5">' + dots5(h, map) + dots5(a, map) + '</div>';
   }
   function cardHtml(m, i) {
     var o = m.p ? m.p.map(oddOf) : null;
@@ -2690,7 +2696,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:31';
+  var BUILD = '2026-12-22T18:34';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -2989,7 +2995,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     return '<article class="mcard" data-nopen="' + g.i + '" style="--lc:#7AD7FF">' +
       '<div class="mc-head"><span>' + esc(dfHour.format(new Date(g.t))) + '</span><span class="mc-lg">' + sportIco('n', 'Hockey sur glace') + 'NHL</span></div>' +
       '<div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
-      venueHtml('n', g.h) +
+      last5Html(g.h, g.a, FORMN) + venueHtml('n', g.h) +
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(g.p * 100) + ' %</i></button>' +
       '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - g.p) * 100) + ' %</i></button></div>' +
@@ -3783,7 +3789,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
       html += '<article class="mcard" style="--lc:#FF9B54"><div class="mc-head"><span>' + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'NBA</span></div>' +
         '<div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' +
-        venueHtml('b', g[1]) +
+        last5Html(g[1], g[2], FORMB) + venueHtml('b', g[1]) +
         '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
         '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
         '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - q.p) * 100) + ' %</i></button></div>' +
