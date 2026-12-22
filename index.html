@@ -327,6 +327,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .searchbar button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
 .flag { width: 20px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); flex: none; }
 .mc-lg { display: inline-flex; align-items: center; }
+.sico { width: 21px; height: 21px; margin-right: 8px; flex: none; }
 .stn { display: inline-flex; align-items: center; gap: 8px; }
 .stand-t .badge { width: 22px; height: 22px; font-size: 8.5px; letter-spacing: 0; flex: none; }
 .stand-w { overflow-x: auto; margin-top: 6px; }
@@ -2186,11 +2187,19 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     return h + '</details>';
   }
 
+  var SICO = {
+    f: '<circle cx="12" cy="12" r="10"/><path d="M12 7l4 3-1.5 4.7h-5L8 10z" fill="currentColor"/><path d="M12 7V2.5M16 10l4.5-1.5M14.5 14.7l2.8 3.8M9.5 14.7l-2.8 3.8M8 10 3.5 8.5"/>',
+    n: '<path d="M5 3l9 14.5h6"/><ellipse cx="8.5" cy="20" rx="4.5" ry="2" fill="currentColor"/>',
+    b: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2v20M5 4.5c4 3.5 4 11.5 0 15M19 4.5c-4 3.5-4 11.5 0 15"/>'
+  };
+  function sportIco(k, label) {
+    return '<svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + label + '">' + SICO[k] + '</svg>';
+  }
   function cardHtml(m, i) {
     var o = m.p ? m.p.map(oddOf) : null;
     var fav = o ? o.indexOf(Math.min.apply(null, o)) : -1;
     var html = '<article class="mcard" data-open="' + m.id + '" style="--lc:' + m.l.color + '">' +
-      '<div class="mc-head"><span>' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + flag(m.l.id) + esc(m.l.name) + '</span></div>' +
+      '<div class="mc-head"><span>' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + sportIco('f', 'Football') + flag(m.l.id) + esc(m.l.name) + '</span></div>' +
       '<div class="lv" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>' +
       '<div class="mc-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
       '<span class="vs">vs</span>' +
@@ -2647,7 +2656,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:08';
+  var BUILD = '2026-12-22T18:13';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -2944,7 +2953,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function nCard(g) {
     var ho = oddOf(g.p * 100), ao = oddOf((1 - g.p) * 100), hn = NT[g.h][0], an = NT[g.a][0];
     return '<article class="mcard" data-nopen="' + g.i + '" style="--lc:#7AD7FF">' +
-      '<div class="mc-head"><span>' + esc(dfHour.format(new Date(g.t))) + '</span><span class="mc-lg">NHL</span></div>' +
+      '<div class="mc-head"><span>' + esc(dfHour.format(new Date(g.t))) + '</span><span class="mc-lg">' + sportIco('n', 'Hockey sur glace') + 'NHL</span></div>' +
       '<div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(g.p * 100) + ' %</i></button>' +
@@ -3735,7 +3744,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     list.forEach(function (x) {
       var g = x.g, hn = NBT[g[1]][0], an = NBT[g[2]][0], q = nbaP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100), d = dayLabel(x.t);
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
-      html += '<article class="mcard" style="--lc:#FF9B54"><div class="mc-head"><span>' + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">NBA</span></div>' +
+      html += '<article class="mcard" style="--lc:#FF9B54"><div class="mc-head"><span>' + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'NBA</span></div>' +
         '<div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' +
         '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
         '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
