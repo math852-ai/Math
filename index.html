@@ -3438,7 +3438,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   function renderActus() {
     var fv = prefs.favs || [];
     var list = NEWS.filter(function (n) { return !newsOnlyFav || n.teams.some(function (t) { return fv.indexOf(t) >= 0; }); });
-    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Relevé du ' + esc(NEWS_DATE) + '. Mis à jour chaque matin.</div></div></section>' +
+    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Relevé du ' + esc(NEWS_DATE) + '. Mises à jour deux fois par jour.</div></div></section>' +
       '<div class="lchips" role="group" aria-label="Filtre"><button type="button" class="lchip' + (!newsOnlyFav ? ' on' : '') + '" data-nf="0" aria-pressed="' + (!newsOnlyFav) + '">Toutes</button><button type="button" class="lchip' + (newsOnlyFav ? ' on' : '') + '" data-nf="1" aria-pressed="' + newsOnlyFav + '">★ Mes équipes</button></div>';
     if (newsOnlyFav && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
@@ -3469,7 +3469,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       '<li><b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.</li>' +
       '<li><b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.</li>' +
       '<li><b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.</li>' +
-      '<li><b>Consulter les classements</b> : mis à jour chaque matin.</li>' +
+      '<li><b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.</li>' +
       '<li><b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.</li></ul></details>' +
       '<details class="hlbox info-b" open><summary>Bon à savoir</summary><ul class="info-l">' +
       '<li>Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.</li>' +
