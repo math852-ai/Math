@@ -1763,7 +1763,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   function oddOf(p) { return Math.max(1.01, Math.round(94 / p * 100) / 100); }
   function fmtOdd(o) { return o.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   // Drapeaux des pays (dessinés ici, pas d'image externe)
-  var LCC = { l1: 'fr', l2: 'fr', cf: 'fr', pl: 'en', ch: 'en', fa: 'en', cc: 'en', ll: 'es', cr: 'es', sa: 'it', sc: 'it', ci: 'it', bl: 'de', dp: 'de', ed: 'nl', pt: 'pt', tp: 'pt', be: 'be', tr: 'tr', sp: 'sc', cl: 'eu', el: 'eu' };
+  var LCC = { l1: 'fr', l2: 'fr', cf: 'fr', pl: 'en', ch: 'en', fa: 'en', cc: 'en', ll: 'es', cr: 'es', sa: 'it', sc: 'it', ci: 'it', bl: 'de', dp: 'de', ed: 'nl', pt: 'pt', tp: 'pt', be: 'be', tr: 'tr', sp: 'sc', cl: 'eu', el: 'eu', nba: 'us', nhl: 'us', elite: 'fr', magnus: 'fr' };
   function flag(lid) {
     var cc = LCC[lid]; if (!cc) return '';
     var r = function (x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>'; };
@@ -1778,6 +1778,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     else if (cc === 'en') g = r(0, 0, 30, 20, '#fff') + r(13, 0, 4, 20, '#CE1124') + r(0, 8, 30, 4, '#CE1124');
     else if (cc === 'sc') g = r(0, 0, 30, 20, '#005EB8') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3"/>';
     else if (cc === 'tr') g = r(0, 0, 30, 20, '#E30A17') + '<circle cx="11" cy="10" r="5.2" fill="#fff"/><circle cx="12.5" cy="10" r="4.2" fill="#E30A17"/><circle cx="17.5" cy="10" r="1.7" fill="#fff"/>';
+    else if (cc === 'us') { g = r(0, 0, 30, 20, '#fff'); for (var j = 0; j < 7; j++) g += r(0, j * 20 / 7 * 2 - (j ? 0 : 0), 30, 20 / 13, '#B22234'); g += r(0, 0, 13, 10.8, '#3C3B6E'); }
     else if (cc === 'eu') { g = r(0, 0, 30, 20, '#003399'); for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832; g += '<circle cx="' + (15 + 6 * Math.cos(a)).toFixed(2) + '" cy="' + (10 + 6 * Math.sin(a)).toFixed(2) + '" r="1" fill="#FFCC00"/>'; } }
     return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">' + g + '</svg>';
   }
@@ -2104,21 +2105,68 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
         return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + '</details>';
   }
-  var rankL = null;
+  var rankL = null, rankS = 'foot', rankB = 'nba', rankH = 'nhl';
+  // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
+  var ELITE = [[1,'Paris Basketball',13,12,1],[2,'Le Mans',13,10,3],[3,'Nanterre',13,9,4],[4,'ASVEL',12,8,4],[5,'Dijon',12,8,4],[6,'Roanne',12,8,4],[7,'Strasbourg',13,7,6],[8,'Cholet',13,7,6],[9,'Chalon',12,6,6],[10,'Nancy',12,4,8],[11,'Boulazac',12,4,8],[12,'Bourg-en-Bresse',12,4,8],[13,'Pau-Lacq-Orthez',12,3,9],[14,'Gravelines',12,3,9],[15,'Limoges',12,3,9],[16,'Saint-Quentin',13,3,10]];
+  var NHLS = {
+    est: [[1,'Carolina',33,26,4,3,55],[2,'New Jersey',34,25,9,0,50],[3,'Ottawa',36,22,9,5,49],[4,'Floride',35,20,10,5,45],[5,'Tampa Bay',33,18,11,4,40],[6,'Montréal',35,17,12,6,40],[7,'Boston',33,19,13,1,39],[8,'NY Rangers',35,18,15,2,38],[9,'Buffalo',34,16,13,5,37],[10,'NY Islanders',34,15,12,7,37],[11,'Washington',31,18,13,0,36],[12,'Philadelphie',36,13,17,6,32],[13,'Pittsburgh',34,14,18,2,30],[14,'Toronto',35,12,17,6,30],[15,'Columbus',32,14,17,1,29],[16,'Detroit',33,11,17,5,27]],
+    ouest: [[1,'Minnesota',36,23,7,6,52],[2,'Edmonton',36,24,8,4,52],[3,'Colorado',34,21,9,4,46],[4,'Vegas',34,19,8,7,45],[5,'Dallas',32,20,10,2,42],[6,'Utah',36,19,13,4,42],[7,'Nashville',34,17,10,7,41],[8,'Winnipeg',36,17,14,5,39],[9,'St. Louis',35,17,14,4,38],[10,'Anaheim',36,17,16,3,37],[11,'San Jose',37,16,18,3,35],[12,'Seattle',32,15,13,4,34],[13,'Calgary',35,14,18,3,31],[14,'Los Angeles',31,13,16,2,28],[15,'Chicago',34,12,20,2,26],[16,'Vancouver',37,7,28,2,16]]
+  };
+  var MAGNUS = [[1,'Rouen',23,19,4,53],[2,'Grenoble',21,16,5,52],[3,'Angers',23,12,11,38],[4,'Marseille',22,12,10,36],[5,'Bordeaux',21,12,9,35],[6,'Chamonix',22,10,12,34],[7,'Nice',21,10,11,31],[8,'Cergy-Pontoise',21,9,12,26],[9,'Amiens',21,9,12,25],[10,'Gap',21,9,12,24],[11,'Briançon',21,7,14,22],[12,'Anglet',21,4,17,11]];
+  var Z_BB = [[1,6,'blue','Playoffs'],[7,10,'orange','Play-in']];
+  function pctW(w, l) { return w + l > 0 ? (w / (w + l)).toLocaleString('fr-FR', { minimumFractionDigits: 3, maximumFractionDigits: 3 }) : '–'; }
+  function tblHtml(title, fl, heads, rows, zones, note) {
+    var fv = prefs.favs || [];
+    var zf = function (r) { for (var i = 0; i < (zones || []).length; i++) if (r >= zones[i][0] && r <= zones[i][1]) return zones[i]; return null; };
+    var seen = {}, leg = '';
+    (zones || []).forEach(function (x) { if (!seen[x[3]]) { seen[x[3]] = 1; leg += '<span class="zl"><span class="zd z-' + x[2] + '"></span>' + esc(x[3]) + '</span>'; } });
+    return '<details class="hlbox stand" open><summary>' + fl + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th>' + heads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        var z = zf(r[0]);
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td>' +
+          r.slice(2).map(function (v, i, a) { return '<td>' + (i === a.length - 1 ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>' + (leg ? '<div class="zleg">' + leg + '</div>' : '') + (note ? '<p class="tf-na">' + esc(note) + '</p>' : '') + '</details>';
+  }
+  function nbaRows(conf) {
+    return Object.keys(NBT).filter(function (k) { return NBT[k][3] === conf; }).map(function (k) { return NBT[k]; })
+      .sort(function (a, b) { return a[4] - b[4]; }).map(function (t) { return [t[4], t[0], t[1], t[2], pctW(t[1], t[2])]; });
+  }
+  function chipRow(attr, list, cur) {
+    return '<div class="lchips" role="group">' + list.map(function (x) {
+      return '<button type="button" class="lchip' + (cur === x[0] ? ' on' : '') + '" style="--lc:' + (x[3] || '#FF7A45') + '" ' + attr + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + (x[2] ? flag(x[2]) : '') + esc(x[1]) + '</button>';
+    }).join('') + '</div>';
+  }
   function renderRank() {
-    var ids = Object.keys(STAND).filter(function (id) { return LEAGUES.some(function (l) { return l.id === id; }); });
-    if (!rankL || ids.indexOf(rankL) < 0) rankL = ids.indexOf('l1') >= 0 ? 'l1' : ids[0];
-    var chips = ids.map(function (id) {
-      var l = LEAGUES.filter(function (x) { return x.id === id; })[0];
-      return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + flag(id) + esc(l.name) + '</button>';
-    }).join('');
-    $('viewRank').innerHTML = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">Données du 20 déc. 2026.</div></div></section>' +
-      '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>' + standHtml(rankL, true);
+    var sports = [['foot', 'Foot'], ['basket', 'Basket'], ['hockey', 'Hockey sur glace']];
+    var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? 'Football' : rankS === 'basket' ? 'Basket' : 'Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? 'Données du 20 déc. 2026.' : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
+      '<div class="lchips" role="group" aria-label="Sport">' + sports.map(function (x) { return '<button type="button" class="lchip' + (rankS === x[0] ? ' on' : '') + '" data-rs="' + x[0] + '" aria-pressed="' + (rankS === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    if (rankS === 'foot') {
+      var ids = Object.keys(STAND).filter(function (id) { return LEAGUES.some(function (l) { return l.id === id; }); });
+      if (!rankL || ids.indexOf(rankL) < 0) rankL = ids.indexOf('l1') >= 0 ? 'l1' : ids[0];
+      var chips = ids.map(function (id) {
+        var l = LEAGUES.filter(function (x) { return x.id === id; })[0];
+        return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + flag(id) + esc(l.name) + '</button>';
+      }).join('');
+      h += '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>' + standHtml(rankL, true);
+    } else if (rankS === 'basket') {
+      h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
+      if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', '%'], nbaRows('E'), Z_BB, 'Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
+      else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
+    } else {
+      h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
+      if (rankH === 'nhl') h += tblHtml('NHL : Conférence Est', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.est, null) + tblHtml('NHL : Conférence Ouest', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.ouest, null, 'DP = défaites en prolongation ou aux tirs au but. Classement du 17 déc. 2026 : les équipes ont joué 31 à 37 matchs.');
+      else h += tblHtml('Ligue Magnus', flag('magnus'), ['MJ', 'V', 'D', 'Pts'], MAGNUS, null, 'Classement du 15 déc. 2026. Les équipes n’ont pas toutes joué le même nombre de matchs.');
+    }
+    $('viewRank').innerHTML = h;
   }
   $('viewRank').addEventListener('click', function (e) {
-    var b = e.target.closest ? e.target.closest('button[data-rl]') : null;
+    var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
-    rankL = b.getAttribute('data-rl');
+    if (b.getAttribute('data-rs')) rankS = b.getAttribute('data-rs');
+    else if (b.getAttribute('data-rl')) rankL = b.getAttribute('data-rl');
+    else if (b.getAttribute('data-rb')) rankB = b.getAttribute('data-rb');
+    else if (b.getAttribute('data-rh')) rankH = b.getAttribute('data-rh');
+    else return;
     renderRank();
   });
   function renderMatches() {
