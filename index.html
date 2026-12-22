@@ -887,6 +887,49 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 html .tabs .tab[aria-selected="true"], html[data-mode="dark"] .tabs .tab[aria-selected="true"] { background: var(--tc); color: var(--ti); }
 html[data-mode="dark"] .tabs .tab { background: color-mix(in srgb, var(--tc) 22%, transparent); color: var(--ink); }
 html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
+/* Barre du bas */
+.wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+html body nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 55; border-radius: 0 !important; border: 0; border-top: 1px solid var(--line); background: var(--surface) !important; padding: 6px max(6px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)); gap: 0; overflow: visible; justify-content: space-around; }
+html:root body nav.tabs button.tab { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; padding: 4px 2px; font: 600 12px var(--font-body); background: transparent !important; color: var(--muted) !important; border-radius: 10px; position: relative; white-space: nowrap; }
+html:root body nav.tabs button.tab[aria-selected="true"] { color: var(--ink) !important; background: transparent !important; }
+html:root body nav.tabs button.tab[aria-selected="true"] .ti { color: #fff; background: #FF7A45; border-radius: 12px; padding: 3px 12px; width: 48px; height: 28px; box-sizing: border-box; }
+html:root body nav.tabs button.tab[aria-selected="true"] .ti, html[data-mode="dark"] nav.tabs button.tab[aria-selected="true"] .ti { stroke: #101828; }
+html:root body nav.tabs #tabLive[aria-selected="false"] { color: #E5484D !important; }
+.tabs .tab[aria-selected="true"]::before { content: none !important; }
+nav.tabs .ti { display: block; width: 22px; height: 22px; flex: none; }
+nav.tabs .tl-l { line-height: 1.1; }
+#liveCnt { position: absolute; top: 2px; right: 50%; margin-right: -26px; min-width: 18px; height: 18px; line-height: 18px; border-radius: 999px; background: #E5484D; color: #fff; font-size: 11px; text-align: center; padding: 0 4px; box-sizing: border-box; }
+#liveCnt:empty { display: none; }
+nav.tabs .live-dot { display: none; }
+#favToast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+#moreSheet { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 14, 22, .55); }
+#moreSheet[hidden] { display: none; }
+.mo-box { width: 100%; max-width: 560px; background: var(--surface); color: var(--ink); border-radius: 20px 20px 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 8px; }
+.mo-grip { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 6px; }
+.mo-i { text-align: left; min-height: 56px; border: 1px solid var(--line); border-radius: 14px; background: transparent; color: var(--ink); font: inherit; padding: 10px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.mo-i b { font: 700 16px var(--font-body); }
+.mo-i small { color: var(--muted); font-size: 13px; }
+.mo-i:focus-visible, .mo-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mo-x { min-height: 48px; border: 0; background: transparent; color: var(--muted); font: 600 14px var(--font-body); cursor: pointer; }
+/* Frise du match */
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl li { display: flex; gap: 12px; align-items: flex-start; position: relative; padding-bottom: 14px; }
+.tl li:not(:last-child)::before { content: ""; position: absolute; left: 55px; top: 18px; bottom: -2px; width: 2px; background: var(--line); }
+.tl-m { width: 44px; flex: none; text-align: right; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.tl-d { flex: none; width: 12px; height: 12px; border-radius: 50%; background: #7C8499; margin-top: 3px; position: relative; z-index: 1; }
+.tl-goal .tl-d { background: #1E9E57; width: 14px; height: 14px; margin: 2px -1px 0; }
+.tl-yel .tl-d, .tl-red .tl-d { width: 10px; height: 14px; border-radius: 2px; margin: 2px 1px 0; }
+.tl-yel .tl-d { background: #F2C230; } .tl-red .tl-d { background: #D62839; }
+.tl li > div { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; font-size: 14px; color: var(--ink); }
+.tl li small { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+/* Classement */
+.stand-t .zd { width: 4px; height: 18px; border-radius: 2px; margin-right: 6px; }
+.stand-t th.fm, .stand-t td.fm { width: 52px; text-align: left; }
+.stand-t td.fm .f5 { gap: 2px; } .stand-t td.fm .f5 i { width: 7px; height: 7px; }
+.stand-t.has-f th, .stand-t.has-f td { padding-left: 3px; padding-right: 3px; }
+.stand-t.has-f th:nth-child(n+3):not(.fm), .stand-t.has-f td:nth-child(n+3):not(.fm) { width: 26px; }
+.stand-t.has-f .stn { gap: 5px; } .stand-t.has-f .stn-b { text-align: left; }
+.ts-rk { margin: -6px 0 10px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -899,15 +942,18 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Pages">
-    <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
-    <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false">En direct<span id="liveCnt"></span><span id="liveDot" class="live-dot" hidden></span></button>
-    <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs &amp; cotes</button>
-    <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
-    <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
-    <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
-    <button type="button" class="tab" role="tab" id="tabFavs" data-view="favs" aria-selected="false">Favoris</button>
-    <button type="button" class="tab" role="tab" id="tabSim" data-view="sim" aria-selected="false">Simulateur</button>
+    <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg><span class="tl-l">Aujourd’hui</span></button>
+    <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6 6a8 8 0 000 12M18 6a8 8 0 010 12"/></svg><span class="tl-l">Direct</span><span id="liveCnt"></span><span id="liveDot" class="live-dot" hidden></span></button>
+    <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tl-l">Matchs</span></button>
+    <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/></svg><span class="tl-l">Mes paris</span></button>
+    <button type="button" class="tab" role="tab" id="tabMore" data-view="more" aria-selected="false" aria-haspopup="dialog"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="18" cy="12" r="1.5"/></svg><span class="tl-l">Plus</span></button>
   </nav>
+  <div id="moreSheet" hidden><div class="mo-box" role="dialog" aria-label="Autres rubriques"><div class="mo-grip"></div>
+    <button type="button" class="mo-i" data-view="rank"><b>Classement</b><small>Tableaux, forme, matchs en direct</small></button>
+    <button type="button" class="mo-i" data-view="actus"><b>Actus</b><small>Les nouvelles du sport</small></button>
+    <button type="button" class="mo-i" data-view="favs"><b>Favoris</b><small>Tes matchs en étoile et leurs alertes</small></button>
+    <button type="button" class="mo-i" data-view="sim"><b>Simulateur</b><small>Essaie un pari sans risque</small></button>
+    <button type="button" class="mo-x" id="moClose">Fermer</button><span hidden id="tabRank"></span><span hidden id="tabActus"></span><span hidden id="tabFavs"></span><span hidden id="tabSim"></span></div></div>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
     <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">NHL</button>
@@ -2431,11 +2477,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var rows = STAND[lid];
     if (!rows || (curL === 'all' && !force)) return '';
     var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
-    var fv = prefs.favs || [], pj = liveProj(lid, rows);
-    return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
+    var fv = prefs.favs || [], pj = liveProj(lid, rows), hasF = rows.some(function (r) { return FORM5[r[1]]; });
+    return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t' + (hasF ? ' has-f' : '') + '"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th>' + (hasF ? '<th class="fm">Forme</th>' : '') + '</tr></thead><tbody>' +
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
-        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + liveDot(r[1]) + projHtml(pj, r) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + liveDot(r[1]) + projHtml(pj, r) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '</tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
@@ -2820,7 +2866,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var list = liveMatches();
     var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + (m.live.ht ? 'h' : ''); }).join('|');
     var dot = $('liveDot'); if (dot) dot.hidden = !list.length;
-    var lc = $('liveCnt'); if (lc) lc.textContent = list.length ? ' (' + list.length + ')' : '';
+    var lc = $('liveCnt'); if (lc) lc.textContent = list.length ? String(list.length) : '';
     if ($('viewLive').hidden) return;
     if (!force && sig === liveSig) return;
     liveSig = sig; liveList = [];
@@ -3069,7 +3115,9 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var sh = $('teamSheet');
     sh.hidden = false;
     var head = '<div class="ts-top"><h3>' + esc(name) + '</h3><button type="button" class="ts-x" id="tsClose">Fermer</button></div>';
-    var box = function (inner) { sh.innerHTML = '<div class="ts-box">' + head + upHtml(name) + inner + '</div>'; };
+    var rk = '';
+    try { (STAND[lid] || []).forEach(function (r) { if (r[1] === name) rk = '<div class="ts-rk"><b>' + r[0] + (r[0] === 1 ? 'er' : 'e') + '</b><span>' + r[5] + ' pts</span>' + (FORM5[name] ? dots5(name) : '') + '</div>'; }); } catch (x) {}
+    var box = function (inner) { sh.innerHTML = '<div class="ts-box">' + head + rk + upHtml(name) + inner + '</div>'; };
     box(''); return; // derniers matchs retirés (source peu fiable)
     if (!SITE) { box('<p class="m-empty">Les derniers matchs et leurs statistiques sont disponibles sur le site, pas dans cette version.</p>'); return; }
     var code = domCode(name, lid);
@@ -3265,6 +3313,36 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     } catch (e) {}
     return '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions</h3>' + pt + '<div class="cp-cols">' + cols.join('') + '</div></section>';
   }
+  function timelineHtml(j) {
+    var rows = [];
+    try {
+      ((j && j.keyEvents) || []).forEach(function (e) {
+        var tx = String((e.type && e.type.text) || e.text || '').toLowerCase(), k = '';
+        if (/substitution/.test(tx)) k = 'sub';
+        else if (/red card/.test(tx)) k = 'red';
+        else if (/yellow card/.test(tx)) k = 'yel';
+        else if ((e.scoringPlay || /goal|penalty - scored/.test(tx)) && !/missed|saved|disallowed|no goal|kickoff/.test(tx)) k = 'goal';
+        if (!k) return;
+        var pa = (e.participants || []).map(function (p) { return (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || ''; });
+        var d = '', lab = k === 'goal' ? 'But' : k === 'yel' ? 'Carton jaune' : k === 'red' ? 'Carton rouge' : 'Remplacement';
+        if (k === 'sub') {
+          var t = String(e.text || e.shortText || ''), r = /\.\s*(.+?)\s+replaces\s+(.+?)(?:\s+because|\.|$)/i.exec(t);
+          if (r) d = r[1] + ' entre, ' + r[2] + ' sort'; else if (pa.length >= 2) d = pa[0] + ' entre, ' + pa[1] + ' sort';
+        } else {
+          d = pa[0] || '';
+          if (k === 'goal') { if (/own goal/.test(tx)) lab = 'But contre son camp'; else if (/penalty/.test(tx)) d += ' (pen.)'; }
+        }
+        var tm = (e.team && (e.team.displayName || e.team.name)) || '';
+        rows.push({ k: k, m: (e.clock && e.clock.displayValue) || '', s: (e.clock && parseFloat(e.clock.value)) || 0, lab: lab, sub: [tm, d].filter(Boolean).join(' · ') });
+      });
+    } catch (x) {}
+    if (!rows.length) return '';
+    rows.sort(function (a, b) { return b.s - a.s; });
+    rows.push({ k: 'ko', m: "0'", lab: 'Coup d’envoi', sub: '' });
+    return '<section class="dsec" data-mcg="resume" style="--bar:var(--c-win)"><h3 class="dsec-t">Temps forts</h3><ol class="tl">' + rows.map(function (r) {
+      return '<li class="tl-' + r.k + '"><b class="tl-m">' + esc(r.m) + '</b><i class="tl-d"></i><div><strong>' + esc(r.lab) + '</strong>' + (r.sub ? '<small>' + esc(r.sub) + '</small>' : '') + '</div></li>';
+    }).join('') + '</ol></section>';
+  }
   function liveStats(y, el) {
     var key = y.id + y.sh + y.sa + y.clock + y.state;
     if (liveStatKey === key && el.innerHTML) return;
@@ -3274,6 +3352,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       var by = {};
       teams.forEach(function (t) { var d = {}; (t.statistics || []).forEach(function (s) { d[s.name] = s.displayValue; }); by[t.homeAway || ''] = d; });
       var H = by.home, A = by.away, out = '';
+      if (y.state !== 'pre') out += timelineHtml(j);
       var rows = H && A ? [['Possession', 'possessionPct', '%'], ['Tirs', 'totalShots', ''], ['Tirs cadrés', 'shotsOnTarget', ''], ['Corners', 'wonCorners', ''], ['Fautes', 'foulsCommitted', ''], ['Cartons jaunes', 'yellowCards', ''], ['Cartons rouges', 'redCards', '']].filter(function (r) { return H[r[1]] !== undefined && A[r[1]] !== undefined; }) : [];
       if (rows.length && y.state !== 'pre') out += '<section class="dsec" data-mcg="resume stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="sbs">' +
         rows.map(function (r) { return statBar(r[0], H[r[1]], A[r[1]], r[2]); }).join('') +
@@ -3379,7 +3458,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T23:35';
+  var BUILD = '2026-12-22T23:42';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4759,6 +4838,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     $('viewSim').hidden = v !== 'sim';
     $('viewFavs').hidden = v !== 'favs';
     $('tabFavs').setAttribute('aria-selected', v === 'favs' ? 'true' : 'false');
+    $('tabMore').setAttribute('aria-selected', (v === 'rank' || v === 'actus' || v === 'favs' || v === 'sim') ? 'true' : 'false');
+    $('moreSheet').hidden = true;
     if (v === 'favs') renderFavs();
     $('viewLive').hidden = v !== 'live';
     $('tabLive').setAttribute('aria-selected', v === 'live' ? 'true' : 'false');
@@ -4803,7 +4884,14 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     var v = b.getAttribute('data-view');
+    if (v === 'more') { $('moreSheet').hidden = false; return; }
     showView(v === 'matchs' ? lastSub : v);
+    window.scrollTo(0, 0);
+  });
+  $('moreSheet').addEventListener('click', function (e) {
+    if (e.target === $('moreSheet') || e.target.id === 'moClose') { $('moreSheet').hidden = true; return; }
+    var b = e.target.closest ? e.target.closest('.mo-i') : null;
+    if (b) { showView(b.getAttribute('data-view')); window.scrollTo(0, 0); }
   });
   $('infoBtn').addEventListener('click', function () { showView('info'); window.scrollTo(0, 0); });
   $('subBar').addEventListener('click', function (e) {
@@ -4826,5 +4914,3 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   startDb();
 })();
 </script>
-
-</body></html>
