@@ -2735,8 +2735,14 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function espnTeamId(code, name) {
     if (TEAM_IDS[code]) return Promise.resolve(pickId(TEAM_IDS[code], name));
     return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams').then(function (r) { return r.json(); }).then(function (j) {
-      var list = [];
-      ((j.sports || [{}])[0].leagues || [{}])[0].teams.forEach(function (t) { list.push({ id: t.team.id, n: t.team.displayName, s: t.team.shortDisplayName || '' }); });
+      var list = [], seenT = {};
+      var walk = function (o, d) {
+        if (!o || typeof o !== 'object' || d > 6) return;
+        if (o.team && o.team.id && o.team.displayName && !seenT[o.team.id]) { seenT[o.team.id] = 1; list.push({ id: o.team.id, n: o.team.displayName, s: o.team.shortDisplayName || '' }); }
+        Object.keys(o).forEach(function (k) { walk(o[k], d + 1); });
+      };
+      walk(j, 0);
+      if (!list.length) throw new Error('liste');
       TEAM_IDS[code] = list;
       return pickId(list, name);
     });
@@ -2789,17 +2795,34 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       };
       var base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + code;
       var ymd = function (d) { return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2); };
+      var getJ = function (u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return {}; }); };
       var viaBoard = function () {
-        var to = new Date(), from = new Date(Date.now() - 75 * 86400000);
-        return fetch(base + '/scoreboard?limit=500&dates=' + ymd(from) + '-' + ymd(to)).then(function (r) { return r.json(); }).then(function (j) { return parse(j.events); });
+        var reqs = [], DAY = 86400000;
+        for (var k = 0; k < 11; k++) {
+          var to = new Date(Date.now() - k * 7 * DAY), from = new Date(to.getTime() - 6 * DAY);
+          reqs.push(getJ(base + '/scoreboard?dates=' + ymd(from) + '-' + ymd(to)));
+        }
+        return Promise.all(reqs).then(function (all) {
+          var ev = []; all.forEach(function (j) { ev = ev.concat(j.events || []); });
+          return parse(ev);
+        });
       };
-      return fetch(base + '/teams/' + t.id + '/schedule').then(function (r) { return r.json(); }).then(function (j) { return parse(j.events); }).catch(function () { return []; }).then(function (out) {
+      var yr = new Date().getUTCFullYear();
+      var tries = [base + '/teams/' + t.id + '/schedule', base + '/teams/' + t.id + '/schedule?season=' + yr, base + '/teams/' + t.id + '/schedule?season=' + (yr - 1)];
+      var seq = function (i) {
+        if (i >= tries.length) return Promise.resolve([]);
+        return getJ(tries[i]).then(function (j) { var o = parse(j.events); return o.length ? o : seq(i + 1); });
+      };
+      return seq(0).then(function (out) {
         return out.length ? out : viaBoard();
       }).then(function (out) {
         TEAM_SCHED[code + '|' + name] = out;
         done(out);
       });
-    }).catch(function () { box('<p class="m-empty">Impossible de charger les derniers matchs pour l’instant.</p>'); });
+    }).catch(function (err) {
+      var why = err && err.message === 'id' ? 'Équipe introuvable dans la source (le nom ne correspond pas).' : err && err.message === 'liste' ? 'La liste des équipes de ce championnat est indisponible.' : 'La source ne répond pas.';
+      box('<p class="m-empty">Impossible de charger les derniers matchs pour l’instant.</p><p class="ts-note">' + why + ' (' + esc(code) + ')</p>');
+    });
   }
   function teamMatchStats(i) {
     var sh = $('teamSheet'), m = sh._items && sh._items[i], el = $('tsSt' + i);
@@ -2906,7 +2929,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:54';
+  var BUILD = '2026-12-22T18:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
