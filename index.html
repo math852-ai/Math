@@ -2861,10 +2861,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (lv && st !== 'pre') {
         if (pv) {
           if (pv.st === 'pre' && st === 'in') favNotify('C’est parti', nm);
+          if (st === 'in' && !pv.ht && lv.ht) favNotify('Mi-temps', nm + ' : ' + lv.sh + ' - ' + lv.sa);
+          if (st === 'in' && pv.ht && !lv.ht) favNotify('Ça reprend !', nm + ' : la 2e mi-temps commence (' + lv.sh + ' - ' + lv.sa + ')');
           if (sc !== pv.sc && st !== 'pre') favNotify('But / score', nm + ' : ' + lv.sh + ' - ' + lv.sa + (lv.clock ? ' (' + lv.clock + ')' : ''));
           if (pv.st !== 'post' && st === 'post') favNotify('Match terminé', nm + ' : ' + lv.sh + ' - ' + lv.sa);
         }
-        favSeen[k] = { st: st, sc: sc };
+        favSeen[k] = { st: st, sc: sc, ht: !!lv.ht };
       }
     });
     if (ch) favSave();
@@ -2883,6 +2885,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (curKey === 'favs') renderFavs();
   }, true);
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('#favTestBtn')) { favNotify('Test', 'Si tu vois ceci, les alertes marchent.'); return; }
     var b = e.target.closest ? e.target.closest('#favNotiBtn') : null;
     if (!b) return;
     try { Notification.requestPermission().then(function () { renderFavs(); }); } catch (x) { favToast('Ton navigateur ne permet pas les notifications ici.'); }
@@ -2896,8 +2899,9 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     liveList = [];
     var perm = ''; try { perm = typeof Notification === 'undefined' ? 'none' : Notification.permission; } catch (e) { perm = 'none'; }
     var html = '<section class="tracker" aria-label="Matchs favoris"><div class="mh-top"><div><div class="trk-eyebrow">Mes favoris</div><h2 class="mh-title">Matchs favoris</h2></div><div class="mh-note">Appuie sur ☆ à côté d’un match pour le suivre ici.</div></div></section>';
-    html += '<div class="fav-noti"><b>Alertes</b> : coup d’envoi dans 15 min, buts, fin du match. ' +
-      (perm === 'granted' ? 'Notifications activées.' : perm === 'denied' ? 'Notifications refusées par ton navigateur : tu verras seulement les alertes dans la page.' : perm === 'none' ? 'Ton navigateur ne gère pas les notifications : tu verras les alertes dans la page.' : '<button type="button" class="bk-b" id="favNotiBtn">Activer les notifications</button>') +
+    html += '<div class="fav-noti"><b>Alertes</b> : coup d’envoi dans 15 min, buts, mi-temps, reprise, fin du match. ' +
+      (perm === 'granted' ? 'Notifications activées.' : perm === 'denied' ? 'Notifications refusées par ton navigateur : tu verras seulement les alertes dans la page. Pour les autoriser, ouvre les réglages du site dans ton navigateur.' : perm === 'none' ? 'Ton navigateur n’autorise pas les notifications ici (c’est le cas de Safari sur iPhone dans un onglet normal). Les alertes s’afficheront dans un bandeau en bas de la page. Pour de vraies notifications : Safari → Partager → « Sur l’écran d’accueil », puis ouvre le site depuis cette icône et reviens ici.' : '<button type="button" class="bk-b" id="favNotiBtn">Activer les notifications</button>') +
+      '<br><button type="button" class="bk-b" id="favTestBtn">Tester une alerte</button>' +
       '<br><small>Elles arrivent seulement quand le site est ouvert (onglet ou appli ouverte). Il n’y a pas d’alerte quand le site est fermé.</small></div>';
     if (!list.length) html += '<p class="m-empty">Aucun match en favori pour le moment. Appuie sur l’étoile ☆ en haut d’une carte de match (foot, NHL, NBA) pour l’ajouter ici.</p>';
     else html += '<div class="mgrid">' + list.map(function (f) { return f.kind === 'n' ? nCard(f.g) : f.kind === 'b' ? nbaCard({ g: f.g, i: f.i, t: f.t }, dayLabel(f.t)) : cardHtml(f.m, liveList.push(f.m) - 1); }).join('') + '</div>';
@@ -3251,7 +3255,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
               var pl = dd.athletesInvolved && dd.athletesInvolved[0] ? dd.athletesInvolved[0].displayName : '';
               gl.push({ side: dd.team && String(dd.team.id) === String(h.team.id) ? 'h' : 'a', p: pl, m: (dd.clock && dd.clock.displayValue) || '', og: /own/.test(tx), pen: /penalty/.test(tx) });
             }); } catch (e2) {}
-            LIVE[ev.id] = { id: ev.id, goals: gl, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+            LIVE[ev.id] = { id: ev.id, ht: !!(ev.status && ev.status.type && /halftime/i.test(ev.status.type.name + ' ' + (ev.status.type.description || '') + ' ' + (ev.status.type.detail || ''))), goals: gl, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
           } catch (e) {}
         });
         livePaint();
@@ -3295,7 +3299,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:35';
+  var BUILD = '2026-12-22T20:37';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
