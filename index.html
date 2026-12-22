@@ -742,6 +742,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 #tabRank { --tc: #067647; --ti: #fff; }
 #tabActus { --tc: #7C4DDB; --ti: #fff; }
 #tabMontante { --tc: #D9467A; --ti: #fff; }
+#tabSim { --tc: #B7791F; --ti: #fff; }
 .tabs .tab { background: color-mix(in srgb, var(--tc) 13%, transparent); }
 html .tabs .tab[aria-selected="true"], html[data-mode="dark"] .tabs .tab[aria-selected="true"] { background: var(--tc); color: var(--ti); }
 html[data-mode="dark"] .tabs .tab { background: color-mix(in srgb, var(--tc) 22%, transparent); color: var(--ink); }
@@ -763,6 +764,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
     <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
+    <button type="button" class="tab" role="tab" id="tabSim" data-view="sim" aria-selected="false">Simulateur</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
@@ -934,7 +936,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     <textarea id="copyArea" class="fld" rows="6" readonly hidden style="width:100%;margin-top:8px" aria-label="Historique à copier"></textarea>
   </section>
 
-  <details class="adv"><summary>Simulateur</summary>
+  </div>
+  <div id="viewSim" hidden>
   <div class="grid">
     <section class="panel" aria-label="Paramètres">
       <h2>Simulateur</h2>
@@ -1002,7 +1005,6 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       </div>
     </section>
   </div>
-  </details>
 
   </div>
 
@@ -2640,7 +2642,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:40';
+  var BUILD = '2026-12-22T18:55';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3544,7 +3546,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var n = $('bkNote'); n.textContent = 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.'; n.hidden = false;
   }
   function postView(v) {
-    $('strip').hidden = v === 'montante' || v === 'info' || v === 'actus';
+    $('strip').hidden = v === 'montante' || v === 'info' || v === 'actus' || v === 'sim';
     if (v !== 'montante') renderStrip();
     syncSlipUi(); markSlip();
   }
@@ -3855,7 +3857,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var det = mm ? findMatch(mm[1], parseInt(mm[2], 10)) : null;
     var nm = /^nhl-(\d+)$/.exec(v || '');
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
-    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim') v = 'montante';
     curN = ndet;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -3874,6 +3876,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     $('viewRank').hidden = v !== 'rank';
     $('viewInfo').hidden = v !== 'info';
     $('viewActus').hidden = v !== 'actus';
+    $('viewSim').hidden = v !== 'sim';
+    $('tabSim').setAttribute('aria-selected', v === 'sim' ? 'true' : 'false');
     $('tabActus').setAttribute('aria-selected', v === 'actus' ? 'true' : 'false');
     if (v === 'actus') renderActus();
     $('tabInfo').setAttribute('aria-selected', v === 'info' ? 'true' : 'false');
@@ -3890,7 +3894,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet);
-    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || !!det || !!ndet;
+    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || v === 'sim' || !!det || !!ndet;
     if (!det && !ndet) baseV = v;
     $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
     $('mListView').hidden = !!det;
@@ -3919,7 +3923,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
-    if (/^(ol|today|matchs|nhl|rank|info|actus|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
+    if (/^(ol|today|matchs|nhl|rank|info|actus|sim|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
   if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
