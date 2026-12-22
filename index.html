@@ -2766,22 +2766,36 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (TEAM_SCHED[code + '|' + name]) { done(TEAM_SCHED[code + '|' + name]); return; }
     espnTeamId(code, name).then(function (t) {
       if (!t) throw new Error('id');
-      return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams/' + t.id + '/schedule').then(function (r) { return r.json(); }).then(function (j) {
-        var out = [];
-        (j.events || []).forEach(function (ev) {
+      var parse = function (events) {
+        var out = [], seen = {};
+        (events || []).forEach(function (ev) {
           try {
-            var c = ev.competitions[0];
-            if (!(c.status && c.status.type && c.status.type.completed)) return;
-            var h, a, me = null;
+            var c = ev.competitions[0], h, a;
             c.competitors.forEach(function (x) { if (x.homeAway === 'home') h = x; else a = x; });
+            var tm = Date.parse(ev.date);
+            if (!h || !a || !tm || tm > Date.now() || seen[ev.id]) return;
+            var ids = [String(h.team.id), String(a.team.id)];
+            if (ids.indexOf(String(t.id)) < 0) return;
             var sh = parseInt(scoreOf(h), 10), sa = parseInt(scoreOf(a), 10);
-            var isHome = String(h.team.id) === String(t.id);
+            if (isNaN(sh) || isNaN(sa)) return;
+            var isHome = ids[0] === String(t.id);
             var mine = isHome ? sh : sa, theirs = isHome ? sa : sh;
-            out.push({ id: ev.id, t: Date.parse(ev.date), d: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(ev.date)), comp: (ev.league && ev.league.abbreviation) || (ev.seasonType && ev.seasonType.name) || '', h: h.team.displayName, a: a.team.displayName, sh: sh, sa: sa, res: mine > theirs ? 'V' : mine < theirs ? 'D' : 'N' });
+            seen[ev.id] = 1;
+            out.push({ id: ev.id, t: tm, d: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(ev.date)), comp: (ev.league && ev.league.abbreviation) || '', h: h.team.displayName, a: a.team.displayName, sh: sh, sa: sa, res: mine > theirs ? 'V' : mine < theirs ? 'D' : 'N' });
           } catch (e) {}
         });
         out.sort(function (x, y) { return y.t - x.t; });
-        out = out.slice(0, 6);
+        return out.slice(0, 6);
+      };
+      var base = 'https://site.api.espn.com/apis/site/v2/sports/soccer/' + code;
+      var ymd = function (d) { return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2); };
+      var viaBoard = function () {
+        var to = new Date(), from = new Date(Date.now() - 75 * 86400000);
+        return fetch(base + '/scoreboard?limit=500&dates=' + ymd(from) + '-' + ymd(to)).then(function (r) { return r.json(); }).then(function (j) { return parse(j.events); });
+      };
+      return fetch(base + '/teams/' + t.id + '/schedule').then(function (r) { return r.json(); }).then(function (j) { return parse(j.events); }).catch(function () { return []; }).then(function (out) {
+        return out.length ? out : viaBoard();
+      }).then(function (out) {
         TEAM_SCHED[code + '|' + name] = out;
         done(out);
       });
@@ -2892,7 +2906,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:50';
+  var BUILD = '2026-12-22T18:54';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
