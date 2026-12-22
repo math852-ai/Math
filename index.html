@@ -2053,8 +2053,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       '<span class="tf-lb ' + t.form[1] + '">' + t.form[0] + '</span></div>' + recBar(t) +
       '<div class="tf-rec">' + t.w + 'V · ' + t.d + 'N · ' + t.l + 'D</div>' +
       '<div class="tf-more"><div class="tf-h">Buteurs du moment</div>' + sc +
-      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div>' +
-      '<button type="button" class="tinfo" data-tinfo="' + esc(name) + '" data-lg="' + esc(lid) + '">Info équipe <span aria-hidden="true">›</span></button></div>';
+      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div></div>';
   }
   function asCard(name) {
     var l = (typeof ASSISTS !== 'undefined' && ASSISTS[name]) ? ASSISTS[name].slice(0, 2) : [];
@@ -2929,7 +2928,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:56';
+  var BUILD = '2026-12-22T18:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
