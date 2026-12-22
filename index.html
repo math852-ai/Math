@@ -2862,25 +2862,26 @@ nav.tabs .live-dot { display: none; }
         var t = Date.parse(mm[0]);
         if (Math.abs(now - t) > 14400000) return;
         var x = liveFind(mm[1], mm[2]);
-        if (x && x.state === 'in') { var m = findMatch(l.id, idx); if (m) { m.live = x; out.push(m); } }
+        if (x && (x.state === 'in' || x.state === 'post')) { var m = findMatch(l.id, idx); if (m) { m.live = x; out.push(m); } }
       });
     });
-    NHL_GAMES.forEach(function (g) { var y = LIVEX['n:' + g.h + '-' + g.a]; if (y && y.state === 'in' && Math.abs(now - g.t) < 14400000) out.push({ x: 'n', g: g, t: g.t, id: 'n' + g.i, live: y }); });
-    NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]), y = LIVEX['b:' + g[1] + '-' + g[2]]; if (y && y.state === 'in' && Math.abs(now - t) < 14400000) out.push({ x: 'b', g: g, i: i, t: t, id: 'b' + i, live: y }); });
-    out.sort(function (a, b) { return a.t - b.t; });
+    NHL_GAMES.forEach(function (g) { var y = LIVEX['n:' + g.h + '-' + g.a]; if (y && (y.state === 'in' || y.state === 'post') && Math.abs(now - g.t) < 14400000) out.push({ x: 'n', g: g, t: g.t, id: 'n' + g.i, live: y }); });
+    NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]), y = LIVEX['b:' + g[1] + '-' + g[2]]; if (y && (y.state === 'in' || y.state === 'post') && Math.abs(now - t) < 14400000) out.push({ x: 'b', g: g, i: i, t: t, id: 'b' + i, live: y }); });
+    out.sort(function (a, b) { return (a.live.state === 'post' ? 1 : 0) - (b.live.state === 'post' ? 1 : 0) || a.t - b.t; });
     return out;
   }
   function renderLive(force) {
     var list = liveMatches();
-    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + (m.live.ht ? 'h' : ''); }).join('|');
-    var dot = $('liveDot'); if (dot) dot.hidden = !list.length;
-    var lc = $('liveCnt'); if (lc) lc.textContent = list.length ? String(list.length) : '';
+    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : ''); }).join('|');
+    var nIn = list.filter(function (m) { return m.live.state === 'in'; }).length;
+    var dot = $('liveDot'); if (dot) dot.hidden = !nIn;
+    var lc = $('liveCnt'); if (lc) lc.textContent = nIn ? String(nIn) : '';
     if ($('viewLive').hidden) return;
     if (!force && sig === liveSig) return;
     liveSig = sig; liveList = [];
     var html = '<section class="tracker" aria-label="En direct"><div class="mh-top"><div><div class="trk-eyebrow">Matchs en cours</div><h2 class="mh-title">En direct</h2></div><div class="mh-note">' + (SITE ? 'Mis à jour toutes les minutes.' : '') + '</div></div></section>';
     if (!SITE) html += '<p class="m-empty">Le direct fonctionne sur le site, pas dans cette version. Ouvre le site pour voir les matchs en cours.</p>';
-    else if (!list.length) html += '<p class="m-empty">Aucun match en cours pour le moment (foot, NHL, NBA). Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
+    else if (!list.length) html += '<p class="m-empty">Aucun match en cours pour le moment (foot, NHL, NBA). Un match terminé reste affiché ici avec son score pendant environ deux heures. Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
     else html += '<div class="mgrid">' + list.map(function (m) { return m.x === 'n' ? nCard(m.g) : m.x === 'b' ? nbaCard({ g: m.g, i: m.i, t: m.t }, dayLabel(m.t)) : cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
     if (SITE) html += '<p class="hint m-foot">Foot, NHL et NBA. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
     $('viewLive').innerHTML = html;
@@ -3466,7 +3467,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T23:45';
+  var BUILD = '2026-12-22T23:47';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
