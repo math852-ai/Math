@@ -828,6 +828,9 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .lv-sc { font: 700 18px var(--font-num); }
 .lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
 .lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
+.lv .lv-g, .hero-goals .lv-g { flex-basis: 100%; display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+.hero-goals { text-align: center; padding: 6px 12px 0; }
+.hero-goals .lv-g { color: inherit; }
 .lv small, .lvx small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
 
 /* Onglets en couleur */
@@ -2724,6 +2727,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     } catch (e) {}
     return on ? '<i class="ldot" title="En direct" role="img" aria-label="Match en direct"></i>' : '';
   }
+  function goalsLine(x) {
+    var g = x && x.goals; if (!g || !g.length) return '';
+    var one = function (side) {
+      var l = g.filter(function (q) { return q.side === side; }).map(function (q) { return esc((q.p || 'But') + ' ' + q.m + (q.og ? ' (csc)' : q.pen ? ' (pen.)' : '')); });
+      return l.length ? '<b>' + esc(side === 'h' ? x.h : x.a) + '</b> : ' + l.join(', ') : '';
+    };
+    var parts = [one('h'), one('a')].filter(Boolean);
+    return parts.length ? '<small class="lv-g">⚽ ' + parts.join(' · ') + '</small>' : '';
+  }
   function fdone(h, a) { var x = liveFind(h, a); return !!x && x.state === 'post'; }
   function xdone(sp, h, a) { var y = LIVEX[sp + ':' + h + '-' + a]; return !!y && y.state === 'post'; }
   var liveList = [], liveSig = '';
@@ -2914,8 +2926,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var els = document.querySelectorAll('.lv');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], x = liveFind(el.getAttribute('data-h'), el.getAttribute('data-a')), t = '';
-      if (x && x.state === 'in') t = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + esc(x.clock) + '</span><small>Cotes d’avant-match</small>';
-      else if (x && x.state === 'post') t = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span>';
+      if (x && x.state === 'in') t = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + esc(x.clock) + '</span>' + goalsLine(x) + '<small>Cotes d’avant-match</small>';
+      else if (x && x.state === 'post') t = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span>' + goalsLine(x);
       if (el.innerHTML !== t) el.innerHTML = t;
     }
     var lx = $('liveX');
@@ -2937,6 +2949,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         if (hero) hero.classList.toggle('live', !!isL);
         var vt = isL ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs';
         if (hv.innerHTML !== vt) hv.innerHTML = vt;
+        if (hero) {
+          var gx = hero.querySelector('.hero-goals');
+          if (!gx) { gx = document.createElement('div'); gx.className = 'hero-goals'; hero.appendChild(gx); }
+          var gt = isL ? goalsLine(y) : '';
+          if (gx.innerHTML !== gt) gx.innerHTML = gt;
+        }
       }
     }
   }
@@ -3184,7 +3202,14 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
             if (!h || !a) return;
             var st = ev.status && ev.status.type ? ev.status.type.state : '';
             if (code === 'all' && LIVE[ev.id] && LIVE[ev.id].code !== 'all') return;
-            LIVE[ev.id] = { id: ev.id, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+            var gl = [];
+            try { (c.details || []).forEach(function (dd) {
+              var tx = String((dd.type && dd.type.text) || '').toLowerCase();
+              if (!(dd.scoringPlay || /goal|penalty - scored/.test(tx)) || /missed|saved|disallowed/.test(tx)) return;
+              var pl = dd.athletesInvolved && dd.athletesInvolved[0] ? dd.athletesInvolved[0].displayName : '';
+              gl.push({ side: dd.team && String(dd.team.id) === String(h.team.id) ? 'h' : 'a', p: pl, m: (dd.clock && dd.clock.displayValue) || '', og: /own/.test(tx), pen: /penalty/.test(tx) });
+            }); } catch (e2) {}
+            LIVE[ev.id] = { id: ev.id, goals: gl, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
           } catch (e) {}
         });
         livePaint();
@@ -3228,7 +3253,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:26';
+  var BUILD = '2026-12-22T20:29';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
