@@ -619,6 +619,20 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 #viewInfo .info-warn h3{margin:0 0 6px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.02em}
 #viewInfo .info-warn p{margin:0 0 8px;font-size:14px;line-height:1.5}
 #viewInfo .iw-age{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #101828;display:flex;align-items:center;justify-content:center;font:700 16px 'Barlow Condensed',Inter,sans-serif}
+
+/* Actus */
+#viewActus .news-l{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+#viewActus .news-c{background:#fff;border:1px solid #D9DEE7;border-radius:14px;padding:14px;color:#101828}
+#viewActus .news-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#viewActus .news-tag{font:600 11px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.08em;background:#101828;color:#fff;border-radius:6px;padding:3px 7px}
+#viewActus .news-d{font:500 12px 'IBM Plex Mono',monospace;color:#5B6678}
+#viewActus .news-t{margin:0 0 12px;font-size:15px;line-height:1.5}
+#viewActus .news-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#viewActus .news-teams{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+#viewActus .news-team{font:600 13px Inter,sans-serif;border:1.5px solid #D9DEE7;background:#fff;color:#101828;border-radius:999px;padding:6px 11px;min-height:34px}
+#viewActus .news-team.on{background:#FF7A45;border-color:#FF7A45;color:#101828}
+#viewActus .news-src{font:600 13px Inter,sans-serif;color:#3B4A63}
+#viewActus .m-empty{color:#101828}
 </style>
 
 <div class="wrap">
@@ -632,6 +646,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
+    <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
     <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
   </nav>
@@ -654,6 +669,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   <div id="viewNBA" hidden></div>
   <div id="viewRank" hidden></div>
   <div id="viewInfo" hidden></div>
+  <div id="viewActus" hidden></div>
   <div id="viewMatchs" hidden>
     <div id="mListView">
     <section class="tracker" aria-label="Matchs européens">
@@ -3225,7 +3241,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var n = $('bkNote'); n.textContent = 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.'; n.hidden = false;
   }
   function postView(v) {
-    $('strip').hidden = v === 'montante' || v === 'info';
+    $('strip').hidden = v === 'montante' || v === 'info' || v === 'actus';
     if (v !== 'montante') renderStrip();
     syncSlipUi(); markSlip();
   }
@@ -3388,6 +3404,41 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var hn = NBT[g[1]][0], an = NBT[g[2]][0];
     prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
   });
+  // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par la tâche quotidienne.
+  var NEWS_SRC = 'Foot Mercato';
+  var NEWS_URL = 'https://www.footmercato.net/transferts-en-direct';
+  var NEWS_DATE = '21 déc. 2026';
+  var NEWS = [
+    { tag: 'Résultat', teams: ['Real Madrid'], t: 'Le Real Madrid s’impose 3-0 à La Corogne : doublé de Mbappé et but de Bellingham. Vinicius est resté sur le banc avant d’entrer tard.' },
+    { tag: 'Résultat', teams: ['Atlético'], t: 'L’Atlético gagne 2-0 à Vigo contre le Celta, avec un but de Marcos Llorente.' },
+    { tag: 'Résultat', teams: ['Man United'], t: 'Manchester United perd 3-2 à Arsenal et termine l’année civile avec 11 points en Premier League.' },
+    { tag: 'Coupe', teams: ['PSG'], t: 'Coupe de France : le PSG se déplace à Concarneau en seizièmes de finale, le 9 janvier à 21 h.' },
+    { tag: 'Transfert', teams: ['PSG', 'Bayern'], t: 'Michael Olise : le PSG confirme son intérêt, pendant que le Bayern cherche à prolonger son contrat.' },
+    { tag: 'Transfert', teams: ['Tottenham'], t: 'Richarlison pourrait quitter Tottenham pour Trabzonspor : un accord est trouvé pour environ 12 M€.' },
+    { tag: 'Info', teams: ['Chelsea', 'Aston Villa'], t: 'Alejandro Garnacho, prêté par Chelsea à Aston Villa, est écarté du groupe depuis le 3 novembre et ne devrait pas rejouer avec Unai Emery.' },
+    { tag: 'Info', teams: ['Gladbach'], t: 'Gladbach termine la phase aller à la dernière place de la Bundesliga.' }
+  ];
+  var newsOnlyFav = false;
+  function renderActus() {
+    var fv = prefs.favs || [];
+    var list = NEWS.filter(function (n) { return !newsOnlyFav || n.teams.some(function (t) { return fv.indexOf(t) >= 0; }); });
+    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Relevé du ' + esc(NEWS_DATE) + '. Mis à jour chaque matin.</div></div></section>' +
+      '<div class="lchips" role="group" aria-label="Filtre"><button type="button" class="lchip' + (!newsOnlyFav ? ' on' : '') + '" data-nf="0" aria-pressed="' + (!newsOnlyFav) + '">Toutes</button><button type="button" class="lchip' + (newsOnlyFav ? ' on' : '') + '" data-nf="1" aria-pressed="' + newsOnlyFav + '">★ Mes équipes</button></div>';
+    if (newsOnlyFav && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
+    else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
+    h += '<div class="news-l">' + list.map(function (n) {
+      return '<article class="news-c"><div class="news-top"><span class="news-tag">' + esc(n.tag) + '</span><span class="news-d">' + esc(NEWS_DATE) + '</span></div><p class="news-t">' + esc(n.t) + '</p><div class="news-f"><div class="news-teams">' +
+        n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="news-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + esc(t) + '</button>'; }).join('') +
+        '</div><a class="news-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">' + esc(NEWS_SRC) + ' ↗</a></div></article>';
+    }).join('') + '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Ouvre le lien pour lire l’article complet.</p>';
+    $('viewActus').innerHTML = h;
+  }
+  $('viewActus').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-nf]') : null;
+    if (!b) return;
+    newsOnlyFav = b.getAttribute('data-nf') === '1';
+    renderActus();
+  });
   function renderInfo() {
     $('viewInfo').innerHTML =
       '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est facultatif.</h2></div></div>' +
@@ -3396,7 +3447,8 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       '<li><b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.</li>' +
       '<li><b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.</li>' +
       '<li><b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.</li>' +
-      '<li><b>Consulter les classements</b> : mis à jour chaque matin.</li></ul></details>' +
+      '<li><b>Consulter les classements</b> : mis à jour chaque matin.</li>' +
+      '<li><b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.</li></ul></details>' +
       '<details class="hlbox info-b" open><summary>Bon à savoir</summary><ul class="info-l">' +
       '<li>Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.</li>' +
       '<li>Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.</li>' +
@@ -3411,7 +3463,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var det = mm ? findMatch(mm[1], parseInt(mm[2], 10)) : null;
     var nm = /^nhl-(\d+)$/.exec(v || '');
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
-    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus') v = 'montante';
     curN = ndet;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -3429,6 +3481,9 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     $('viewNBA').hidden = v !== 'nba';
     $('viewRank').hidden = v !== 'rank';
     $('viewInfo').hidden = v !== 'info';
+    $('viewActus').hidden = v !== 'actus';
+    $('tabActus').setAttribute('aria-selected', v === 'actus' ? 'true' : 'false');
+    if (v === 'actus') renderActus();
     $('tabInfo').setAttribute('aria-selected', v === 'info' ? 'true' : 'false');
     if (v === 'info') renderInfo();
     $('tabRank').setAttribute('aria-selected', v === 'rank' ? 'true' : 'false');
@@ -3443,7 +3498,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet);
-    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || !!det || !!ndet;
+    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || !!det || !!ndet;
     if (!det && !ndet) baseV = v;
     $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
     $('mListView').hidden = !!det;
