@@ -1979,8 +1979,8 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   function penPill(m) {
     var pm = penModel(m.h, m.a);
     if (!pm) return '';
-    var p = 1 - Math.exp(-pm.l);
-    return '<div class="mc-pen" title="Estimation à partir des penaltys obtenus et concédés cette saison"><span>Penalty dans le match</span><b>' + Math.round(p * 100) + ' %</b><i>cote ' + fmtOdd(oddOf(p * 100)) + '</i></div>';
+    var p = 1 - Math.exp(-PEN_SCORE * pm.l);
+    return '<div class="mc-pen" title="Estimation à partir des penaltys obtenus et concédés cette saison"><span>Une équipe marque sur penalty</span><b>' + Math.round(p * 100) + ' %</b><i>cote ' + fmtOdd(oddOf(p * 100)) + '</i></div>';
   }
   function penSection(m) {
     var pm = penModel(m.h, m.a);
@@ -2008,7 +2008,6 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       '<div class="cmp">' + rows + '</div>' +
       '<h4 class="mk-t">Cotes estimées</h4><p class="mk-s">Penaltys attendus dans le match : ' + pm.l.toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + '. La moyenne du championnat est d’environ ' + (pm.ph ? (pm.ph.avg * 2) : (pm.pa.avg * 2)).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' par match.</p>' +
       '<div class="mk-g">' +
-      mkBtn('Penalty dans le match', 'Un penalty ou plus', pAny, 'x') +
       mkBtn('Au moins une équipe marque sur penalty', 'Une équipe marque sur penalty', pSc, 'x') +
       mkBtn(m.h + ' obtient un penalty', m.h + ' obtient un penalty', pH, 'x') +
       mkBtn(m.a + ' obtient un penalty', m.a + ' obtient un penalty', pA, 'x') + '</div>' +
@@ -3176,7 +3175,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var ds = days.slice(0, 2);
     var fm = items.filter(function (it) { return it.k === 'f' && ds.indexOf(dfKey.format(new Date(it.t))) >= 0; });
     if (!fm.length) return '';
-    var pen = fm.map(function (it) { var pm = penModel(it.h, it.a); return pm ? { it: it, p: 1 - Math.exp(-pm.l) } : null; }).filter(Boolean).sort(function (x, y) { return y.p - x.p; }).slice(0, 3);
+    var pen = fm.map(function (it) { var pm = penModel(it.h, it.a); return pm ? { it: it, p: 1 - Math.exp(-PEN_SCORE * pm.l) } : null; }).filter(Boolean).sort(function (x, y) { return y.p - x.p; }).slice(0, 3);
     var asx = [];
     fm.forEach(function (it) {
       [it.h, it.a].forEach(function (tn) { var l = ASSISTS[tn]; if (l && l[0]) asx.push({ it: it, n: l[0][0], v: l[0][1], tn: tn }); });
@@ -3186,7 +3185,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     asx.forEach(function (x) { if (as3.length < 3 && !seen[x.it.id]) { seen[x.it.id] = 1; as3.push(x); } });
     function line(it, txt) { return '<button type="button" class="mw-l" data-open="' + it.id + '"><span>' + esc(it.h) + ' - ' + esc(it.a) + '</span><b>' + txt + '</b></button>'; }
     var h = '<section class="dsec mw" style="--bar:var(--c-loss)"><h3 class="dsec-t">À ne pas rater</h3>';
-    if (pen.length) h += '<h4 class="mk-t">Les plus gros risques de penalty</h4>' + pen.map(function (x) { return line(x.it, Math.round(x.p * 100) + ' % · cote ' + fmtOdd(oddOf(x.p * 100))); }).join('');
+    if (pen.length) h += '<h4 class="mk-t">Où une équipe marque le plus sur penalty</h4>' + pen.map(function (x) { return line(x.it, Math.round(x.p * 100) + ' % · cote ' + fmtOdd(oddOf(x.p * 100))); }).join('');
     if (as3.length) h += '<h4 class="mk-t">Les meilleurs passeurs en jeu</h4>' + as3.map(function (x) { return line(x.it, esc(x.n) + ' (' + x.v + ' passes)'); }).join('');
     return h + '<p class="hint">Sur les 2 prochains jours de matchs. Cotes estimées. Appuie sur une ligne pour ouvrir le match.</p></section>';
   }
