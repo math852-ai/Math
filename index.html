@@ -314,6 +314,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 
 .modebtn { margin-left: auto; font: 600 13px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-height: 40px; cursor: pointer; }
 .subtabs { display: flex; gap: 8px; margin: -4px 0 14px; }
+#dayBar { margin: 0 0 12px; }
 .sub { font: 600 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; }
 .sub[aria-pressed="true"] { background: var(--c-cyan); border-color: var(--c-cyan); color: #06232A; }
 .searchbar { position: relative; margin-bottom: 14px; }
@@ -2637,7 +2638,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:20';
+  var BUILD = '2026-12-22T18:30';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3619,7 +3620,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
     var days = [dayKey];
     todayList = [];
-    var html = '<section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + SNAPSHOT + '.</div></div><div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div>' + fbar() + '</section>';
+    var html = '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + SNAPSHOT + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
     html += mustWatch(items, days);
     days.slice(0, 1).forEach(function (day) {
