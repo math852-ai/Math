@@ -335,7 +335,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .z-blue { background: #2f7bff; } .z-sky { background: #6cc3ff; } .z-orange { background: #ff9b3d; } .z-green { background: #2fbf71; } .z-amber { background: #e5b53a; } .z-red { background: #e5484d; }
 .zleg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 2px; font-size: 12px; color: var(--muted); }
 .zl { display: inline-flex; align-items: center; }
-body.simple .tf-more, body.simple .mc-pen, body.simple .mc-pen-n { display: none; }
+body.simple .mc-pen, body.simple .mc-pen-n { display: none; }
 .mc-pen b, .mc-pen i { white-space: nowrap; }
 .mc-pen span { min-width: 0; }
 .mc-pen-n { margin: 4px 2px 0; font-size: 11.5px; line-height: 1.35; color: var(--muted); }
@@ -1970,7 +1970,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
   }
   function asCard(name) {
     var l = (typeof ASSISTS !== 'undefined' && ASSISTS[name]) ? ASSISTS[name].slice(0, 2) : [];
-    if (!l.length) return '<p class="tf-na">Pas de passeur dans mes données</p>';
+    if (!l.length) return '<p class="tf-na">Pas encore de données</p>';
     return l.map(function (s) { return '<div class="tf-sc"><span>' + esc(s[0]) + '</span><b>' + s[1] + '</b></div>'; }).join('');
   }
 
