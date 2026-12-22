@@ -319,6 +319,13 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .searchbar { position: relative; margin-bottom: 14px; }
 .searchbar input { width: 100%; font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 44px 12px 14px; min-height: 48px; }
 .searchbar button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+.stand-w { overflow-x: auto; margin-top: 6px; }
+.stand-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.stand-t th { text-align: right; font: 600 11px var(--font-body); color: var(--muted); padding: 4px 6px; letter-spacing: .04em; }
+.stand-t td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--line, rgba(128,128,128,.25)); color: var(--ink); }
+.stand-t th:nth-child(2), .stand-t td:nth-child(2) { text-align: left; width: 100%; }
+.stand-t th:first-child, .stand-t td:first-child { text-align: center; color: var(--muted); }
+.stand-t tr.me td { background: rgba(255, 193, 7, .14); }
 body.simple .tf-more, body.simple .mc-pen { display: none; }
 details.adv { margin: 14px 0; border: 1px solid var(--tk-line, var(--line)); border-radius: 10px; padding: 0 14px; }
 details.adv > summary { cursor: pointer; font: 700 15px var(--font-body); min-height: 48px; display: flex; align-items: center; list-style-position: inside; }
@@ -1894,6 +1901,16 @@ body {
     return html;
   }
 
+  function standHtml(lid) {
+    var rows = STAND[lid];
+    if (!rows || curL === 'all') return '';
+    var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
+    var fv = prefs.favs || [];
+    return '<details class="hlbox stand" open><summary>Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
+      }).join('') + '</tbody></table></div></details>';
+  }
   function renderMatches() {
     $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + SNAPSHOT + '.';
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
@@ -1916,7 +1933,7 @@ body {
     list.sort(cmpDay);
     curList = list;
     if (!list.length) {
-      $('mBody').innerHTML = '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans ces données. Demande-moi de les mettre à jour.') + '</p>';
+      $('mBody').innerHTML = standHtml(curL) + '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans ces données. Demande-moi de les mettre à jour.') + '</p>';
       return;
     }
     var html = '', lastKey = null;
@@ -1929,7 +1946,7 @@ body {
       }
       html += cardHtml(m, i);
     });
-    $('mBody').innerHTML = html + '</div>';
+    $('mBody').innerHTML = standHtml(curL) + html + '</div>';
   }
 
   $('lChips').addEventListener('click', function (e) {
