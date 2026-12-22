@@ -528,6 +528,7 @@ body {
   <nav class="tabs" role="tablist" aria-label="Pages">
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs</button>
+    <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Montante</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
@@ -547,6 +548,7 @@ body {
   <div id="viewOL" hidden></div>
   <div id="viewNHL" hidden><div id="nListView"></div><div id="nDetail" hidden></div></div>
   <div id="viewNBA" hidden></div>
+  <div id="viewRank" hidden></div>
   <div id="viewMatchs" hidden>
     <div id="mListView">
     <section class="tracker" aria-label="Matchs européens">
@@ -1901,9 +1903,9 @@ body {
     return html;
   }
 
-  function standHtml(lid) {
+  function standHtml(lid, force) {
     var rows = STAND[lid];
-    if (!rows || curL === 'all') return '';
+    if (!rows || (curL === 'all' && !force)) return '';
     var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
     var fv = prefs.favs || [];
     return '<details class="hlbox stand" open><summary>Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
@@ -1911,6 +1913,23 @@ body {
         return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div></details>';
   }
+  var rankL = null;
+  function renderRank() {
+    var ids = Object.keys(STAND).filter(function (id) { return LEAGUES.some(function (l) { return l.id === id; }); });
+    if (!rankL || ids.indexOf(rankL) < 0) rankL = ids.indexOf('l1') >= 0 ? 'l1' : ids[0];
+    var chips = ids.map(function (id) {
+      var l = LEAGUES.filter(function (x) { return x.id === id; })[0];
+      return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + esc(l.name) + '</button>';
+    }).join('');
+    $('viewRank').innerHTML = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">Données du 20 déc. 2026.</div></div></section>' +
+      '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>' + standHtml(rankL, true);
+  }
+  $('viewRank').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-rl]') : null;
+    if (!b) return;
+    rankL = b.getAttribute('data-rl');
+    renderRank();
+  });
   function renderMatches() {
     $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + SNAPSHOT + '.';
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
@@ -2565,7 +2584,7 @@ body {
     var on = !!searchQ && v !== 'montante' && !det && !ndet;
     $('viewSearch').hidden = !on;
     if (on) {
-      ['viewToday', 'viewOL', 'viewNHL', 'viewNBA', 'viewMatchs'].forEach(function (id) { $(id).hidden = true; });
+      ['viewToday', 'viewOL', 'viewNHL', 'viewNBA', 'viewMatchs', 'viewRank'].forEach(function (id) { $(id).hidden = true; });
       renderSearch();
     }
     $('qClear').hidden = !searchQ;
@@ -2969,7 +2988,7 @@ body {
     var det = mm ? findMatch(mm[1], parseInt(mm[2], 10)) : null;
     var nm = /^nhl-(\d+)$/.exec(v || '');
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
-    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank') v = 'montante';
     curN = ndet;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -2981,6 +3000,9 @@ body {
     $('viewMontante').hidden = v !== 'montante';
     $('viewOL').hidden = v !== 'ol';
     $('viewNBA').hidden = v !== 'nba';
+    $('viewRank').hidden = v !== 'rank';
+    $('tabRank').setAttribute('aria-selected', v === 'rank' ? 'true' : 'false');
+    if (v === 'rank') renderRank();
     $('tabNBA').setAttribute('aria-pressed', v === 'nba' ? 'true' : 'false');
     if (v === 'nba') renderNBA();
     $('viewToday').hidden = v !== 'today';
@@ -2991,7 +3013,7 @@ body {
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet);
-    $('searchBar').hidden = v === 'montante' || !!det || !!ndet;
+    $('searchBar').hidden = v === 'montante' || v === 'rank' || !!det || !!ndet;
     if (!det && !ndet) baseV = v;
     $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
     $('mListView').hidden = !!det;
@@ -3017,7 +3039,7 @@ body {
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
-    if (/^(ol|today|matchs|nhl|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
+    if (/^(ol|today|matchs|nhl|rank|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
   showView(firstRun ? 'ol' : location.hash.slice(1));
