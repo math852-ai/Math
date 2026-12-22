@@ -482,6 +482,10 @@ details.adv[open] { padding-bottom: 14px; }
 .mfav.on, .mc-head .mfav.on { color: #F5B700; opacity: 1; }
 .mfav:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .fav-noti { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/1.5 var(--font-body); color: var(--ink); }
+.fav-how { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13.5px/1.5 var(--font-body); color: var(--ink); }
+.fav-how h3 { margin: 0 0 6px; font: 700 14px var(--font-body); }
+.fav-how ol { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 4px; }
+.fav-how p { margin: 6px 0 0; }
 .fav-noti small { color: var(--muted); }
 .fav-noti .bk-b { margin: 6px 0; }
 #favToast { position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 60; padding: 12px 14px; border-radius: 12px; background: #14161A; color: #fff; font: 600 14px/1.35 var(--font-body); box-shadow: 0 6px 24px rgba(0,0,0,.35); opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity .2s, transform .2s; }
@@ -2905,7 +2909,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     html += '<div class="fav-noti"><b>Alertes</b> : coup d’envoi dans 15 min, buts, mi-temps, reprise, fin du match. ' +
       (perm === 'granted' ? 'Notifications activées.' : perm === 'denied' ? 'Notifications refusées par ton navigateur : tu verras seulement les alertes dans la page. Pour les autoriser, ouvre les réglages du site dans ton navigateur.' : perm === 'none' ? 'Ton navigateur n’autorise pas les notifications ici (c’est le cas de Safari sur iPhone dans un onglet normal). Les alertes s’afficheront dans un bandeau en bas de la page. Pour de vraies notifications : Safari → Partager → « Sur l’écran d’accueil », puis ouvre le site depuis cette icône et reviens ici.' : '<button type="button" class="bk-b" id="favNotiBtn">Activer les notifications</button>') +
       '<br><button type="button" class="bk-b" id="favTestBtn">Tester une alerte</button>' +
-      '<br><small>Elles arrivent seulement quand le site est ouvert (onglet ou appli ouverte). Il n’y a pas d’alerte quand le site est fermé.</small></div>';
+      '<br><small>Elles arrivent seulement quand le site est ouvert (onglet ou appli ouverte). Il n’y a pas d’alerte quand le site est fermé.</small></div>' +
+      '<div class="fav-how"><h3>Comment recevoir les alertes de tes matchs favoris</h3><ol>' +
+      '<li><b>Mets un match en favori</b> : touche l’étoile ☆ en haut de sa carte.</li>' +
+      '<li><b>Sur iPhone</b> : ouvre le site dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l’écran d’accueil ».</li>' +
+      '<li><b>Ouvre le site depuis la nouvelle icône</b>, pas depuis Safari.</li>' +
+      '<li><b>Ici, dans Favoris</b> : touche « Activer les notifications » et autorise.</li>' +
+      '<li><b>Touche « Tester une alerte »</b> pour vérifier que ça marche.</li></ol>' +
+      '<p><b>Le bouton « Activer les notifications » n’apparaît pas ?</b> C’est que le site est ouvert dans Safari et pas depuis l’icône. Les alertes s’affichent alors dans un bandeau en bas de la page.</p>' +
+      '<p><b>Pendant le match</b>, garde le site ouvert à l’écran : fermé ou en arrière-plan, il n’envoie rien.</p></div>';
     if (!list.length) html += '<p class="m-empty">Aucun match en favori pour le moment. Appuie sur l’étoile ☆ en haut d’une carte de match (foot, NHL, NBA) pour l’ajouter ici.</p>';
     else html += '<div class="mgrid">' + list.map(function (f) { return f.kind === 'n' ? nCard(f.g) : f.kind === 'b' ? nbaCard({ g: f.g, i: f.i, t: f.t }, dayLabel(f.t)) : cardHtml(f.m, liveList.push(f.m) - 1); }).join('') + '</div>';
     $('viewFavs').innerHTML = html;
@@ -3325,7 +3337,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:40';
+  var BUILD = '2026-12-22T20:42';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
