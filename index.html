@@ -1,5 +1,5 @@
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
-<title>Simulateur de montante</title>
+<title>MONTANTE</title>
 <meta name="claude:search" content="Rubrique OL (Olympique Lyonnais) avec ses trois prochains matchs, sa forme et ses actualités. Suivi de paris sportifs et simulateur de montante, avec une page des matchs de football européens (Ligue 1, Premier League, Liga, Serie A, Bundesliga) et leurs cotes approximatives. Côté montante, plusieurs montantes avec leur bilan, chaque pari noté avec match, sport, cote et mise, une courbe du bilan net et les retraits de gains. En dessous, un simulateur donne le gain possible, la chance d'aller au bout et la perte maximale.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3192,7 +3192,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:58';
+  var BUILD = '2026-12-22T20:02';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3460,7 +3460,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   // Meilleurs buteurs de la ligue au 20 déc. 2026, par équipe : [joueur, buts, passes, matchs joués].
   // Compos probables (football), clé « domicile|extérieur ». Source : presse, non officielle. Mise à jour par la tâche quotidienne.
   var COMPO_PROB = {
-    'Inter|Lazio': { src: 'Sports Mole', d: '20 déc.', h: [['Provedel', 'Gardien'], ['Bisseck', 'Défenseur'], ['Akanji', 'Défenseur'], ['Bastoni', 'Défenseur'], ['Spence', 'Milieu'], ['Barella', 'Milieu'], ['Zielinski', 'Milieu'], ['Sucic', 'Milieu'], ['Dimarco', 'Milieu'], ['Lautaro Martínez', 'Attaquant'], ['Thuram', 'Attaquant']], hf: '3-5-2', a: [['Mandas', 'Gardien'], ['Floriani Mussolini', 'Défenseur'], ['Leite', 'Défenseur'], ['Provstgaard', 'Défenseur'], ['Tavares', 'Défenseur'], ['Frattesi', 'Milieu'], ['Belahyane', 'Milieu'], ['Rovella', 'Milieu'], ['Isaksen', 'Attaquant'], ['Noslin', 'Attaquant'], ['Zaccagni', 'Attaquant']], af: '4-3-3' }
+    'Inter|Lazio': { off: true, src: 'Gianluca Di Marzio', d: '22 déc.', h: [['Provedel', 'Gardien'], ['Pavard', 'Défenseur'], ['Akanji', 'Défenseur'], ['Bastoni', 'Défenseur'], ['Spence', 'Milieu'], ['Barella', 'Milieu'], ['Zielinski', 'Milieu'], ['Sucic', 'Milieu'], ['Dimarco', 'Milieu'], ['Thuram', 'Attaquant'], ['Lautaro Martínez', 'Attaquant']], hf: '3-5-2', a: [['Mandas', 'Gardien'], ['Floriani Mussolini', 'Défenseur'], ['Leite', 'Défenseur'], ['Provstgaard', 'Défenseur'], ['Tavares', 'Défenseur'], ['Frattesi', 'Milieu'], ['Belahyane', 'Milieu'], ['Taylor', 'Milieu'], ['Isaksen', 'Attaquant'], ['Noslin', 'Attaquant'], ['Zaccagni', 'Attaquant']], af: '4-3-3' }
   };
   var detX = null;
   var NSC = {
@@ -4619,3 +4619,5 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   startDb();
 })();
 </script>
+
+</body></html>
