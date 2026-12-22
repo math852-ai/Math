@@ -356,6 +356,9 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .mc-venue.det-venue { margin: 8px 0 0; color: var(--tk-muted); }
 .sico { width: 21px; height: 21px; margin-right: 8px; flex: none; }
 .stn { display: inline-flex; align-items: center; gap: 8px; }
+.pj { font: 700 12px var(--font-num); white-space: nowrap; }
+.pj3 { color: #1E9E5A; } .pj1 { color: #667085; } .pj0 { color: #D23F45; }
+.pj-up { font: 700 11px var(--font-num); color: #1E9E5A; } .pj-dn { font: 700 11px var(--font-num); color: #D23F45; }
 .ldot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: ldp 1.6s infinite; }
 @keyframes ldp { 70% { box-shadow: 0 0 0 7px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
 @media (prefers-reduced-motion: reduce) { .ldot { animation: none; } }
@@ -2394,12 +2397,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var rows = STAND[lid];
     if (!rows || (curL === 'all' && !force)) return '';
     var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
-    var fv = prefs.favs || [];
+    var fv = prefs.favs || [], pj = liveProj(lid, rows);
     return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
-        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + projHtml(pj, r) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
   // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
@@ -2714,6 +2717,31 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     return null;
   }
   function liveLeg() { return '<div class="zleg"><span class="zl"><i class="ldot"></i>Match en direct</span></div>'; }
+  // Projection du classement avec les scores en direct (foot) : +3 / +1 / +0 par équipe, et place provisoire.
+  function liveProj(lid, rows) {
+    var out = { d: {}, rk: {}, any: false }, code = LIVE_CODES[lid];
+    try {
+      for (var k in LIVE) {
+        var x = LIVE[k]; if (x.state !== 'in' || !(x.code === code || x.code === 'all')) continue;
+        var hn = null, an = null;
+        rows.forEach(function (r) { if (liveSame(r[1], x.h)) hn = r[1]; if (liveSame(r[1], x.a)) an = r[1]; });
+        if (!hn || !an || hn === an) continue;
+        var sh = parseInt(x.sh, 10), sa = parseInt(x.sa, 10); if (isNaN(sh) || isNaN(sa)) continue;
+        out.d[hn] = sh > sa ? 3 : sh === sa ? 1 : 0; out.d[an] = sa > sh ? 3 : sh === sa ? 1 : 0; out.any = true;
+      }
+      if (out.any) {
+        var arr = rows.map(function (r, i) { return { n: r[1], p: r[5] + (out.d[r[1]] || 0), i: i }; });
+        arr.sort(function (a, b) { return b.p - a.p || a.i - b.i; });
+        arr.forEach(function (q, j) { out.rk[q.n] = q.i - j; });
+      }
+    } catch (e) {}
+    return out;
+  }
+  function projHtml(pj, r) {
+    if (!pj || !pj.any || pj.d[r[1]] === undefined) return '';
+    var d = pj.d[r[1]], mv = pj.rk[r[1]] || 0;
+    return (mv > 0 ? '<span class="pj-up" title="Place provisoire">▲' + mv + '</span>' : mv < 0 ? '<span class="pj-dn" title="Place provisoire">▼' + (-mv) + '</span>' : '') + '<b class="pj pj' + d + '" title="Points du match en direct">(+' + d + ')</b>';
+  }
   function liveDot(name) {
     var on = false, k, x, p, ab;
     try {
@@ -3253,7 +3281,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:29';
+  var BUILD = '2026-12-22T20:32';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
