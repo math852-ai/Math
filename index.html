@@ -319,6 +319,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .searchbar { position: relative; margin-bottom: 14px; }
 .searchbar input { width: 100%; font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 44px 12px 14px; min-height: 48px; }
 .searchbar button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+body.simple .tf-more, body.simple .mc-pen { display: none; }
 details.adv { margin: 14px 0; border: 1px solid var(--tk-line, var(--line)); border-radius: 10px; padding: 0 14px; }
 details.adv > summary { cursor: pointer; font: 700 15px var(--font-body); min-height: 48px; display: flex; align-items: center; list-style-position: inside; }
 details.adv[open] { padding-bottom: 14px; }
@@ -1688,8 +1689,8 @@ body {
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + ord(t.rank) + ' · ' + t.pts + ' pts</span>' +
       '<span class="tf-lb ' + t.form[1] + '">' + t.form[0] + '</span></div>' + recBar(t) +
       '<div class="tf-rec">' + t.w + 'V · ' + t.d + 'N · ' + t.l + 'D</div>' +
-      '<div class="tf-h">Buteurs du moment</div>' + sc +
-      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div>';
+      '<div class="tf-more"><div class="tf-h">Buteurs du moment</div>' + sc +
+      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div></div>';
   }
   function asCard(name) {
     var l = (typeof ASSISTS !== 'undefined' && ASSISTS[name]) ? ASSISTS[name].slice(0, 2) : [];
@@ -2122,8 +2123,7 @@ body {
       html += '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Cotes</h3><p class="dsec-s">Les cotes de ce match ne sont pas encore disponibles dans mes données.</p></section>';
     }
 
-    html += penSection(m);
-    html += extraSections(m);
+    var more = penSection(m) + extraSections(m);
 
     if (h && a) {
       var rows = '<div class="cmp-r cmp-h"><div class="ch">' + esc(m.h) + '</div><span></span><div class="ca">' + esc(m.a) + '</div></div>' +
@@ -2145,15 +2145,16 @@ body {
         cmpRow('Buts marqués / match', f2(hh.avgF), f2(aa.avgF)) +
         cmpRow('Buts encaissés / match', f2(hh.avgA), f2(aa.avgA)) +
         cmpRow('Buts du match', f2(hh.tot), f2(aa.tot));
-      html += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Domicile et extérieur</h3>' +
+      more += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Domicile et extérieur</h3>' +
         '<p class="dsec-s">' + esc(m.h) + ' sur ses matchs à domicile, ' + esc(m.a) + ' sur ses matchs à l’extérieur. D’après ces stats, on peut s’attendre à environ <b>' + exp.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' buts</b> dans ce match.</p>' + hr + '</section>';
     }
-    if (SCORERS[lid]) html += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Buteurs du moment</h3>' +
+    if (SCORERS[lid]) more += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Buteurs du moment</h3>' +
       '<p class="dsec-s">Joueurs de ces équipes dans le classement des buteurs du championnat.</p>' +
       '<div class="sc-cols">' + scList(lid, m.h, 'var(--c-cyan)') + scList(lid, m.a, 'var(--c-pend)') + '</div></section>';
-    else html += '<p class="hint">Je n’ai pas le classement des buteurs de cette compétition.</p>';
-    html += assistSection(m);
-    if (mk) html += playerMarkets(m, mk);
+    else more += '<p class="hint">Je n’ai pas le classement des buteurs de cette compétition.</p>';
+    more += assistSection(m);
+    if (mk) more += playerMarkets(m, mk);
+    html += '<details class="adv more"' + (prefs.simple ? '' : ' open') + '><summary>Voir plus : penaltys, buteurs, passeurs, face-à-face</summary>' + more + '</details>';
     html += '<p class="hint m-foot">Classements, bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '. Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
     $('mDetail').innerHTML = html;
   }
@@ -2518,6 +2519,7 @@ body {
     b.textContent = prefs.simple ? 'Mode complet' : 'Mode simple';
     b.setAttribute('aria-pressed', prefs.simple ? 'true' : 'false');
     document.querySelectorAll('details.adv').forEach(function (d) { d.open = !prefs.simple; });
+    document.body.classList.toggle('simple', !!prefs.simple);
   }
   $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); });
   applyMode();
