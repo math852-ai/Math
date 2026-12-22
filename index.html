@@ -319,6 +319,10 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .searchbar { position: relative; margin-bottom: 14px; }
 .searchbar input { width: 100%; font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 44px 12px 14px; min-height: 48px; }
 .searchbar button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
+.flag { width: 20px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); flex: none; }
+.mc-lg { display: inline-flex; align-items: center; }
+.stn { display: inline-flex; align-items: center; gap: 8px; }
+.stand-t .badge { width: 22px; height: 22px; font-size: 8.5px; letter-spacing: 0; flex: none; }
 .stand-w { overflow-x: auto; margin-top: 6px; }
 .stand-t { width: 100%; min-width: 0; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .stand-t th { text-align: right; font: 600 11px var(--font-body); color: var(--muted); padding: 4px 6px; letter-spacing: .04em; }
@@ -1758,6 +1762,25 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   // Cote estimée : 100 / probabilité, réduite de 6 % comme le fait un bookmaker.
   function oddOf(p) { return Math.max(1.01, Math.round(94 / p * 100) / 100); }
   function fmtOdd(o) { return o.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  // Drapeaux des pays (dessinés ici, pas d'image externe)
+  var LCC = { l1: 'fr', l2: 'fr', cf: 'fr', pl: 'en', ch: 'en', fa: 'en', cc: 'en', ll: 'es', cr: 'es', sa: 'it', sc: 'it', ci: 'it', bl: 'de', dp: 'de', ed: 'nl', pt: 'pt', tp: 'pt', be: 'be', tr: 'tr', sp: 'sc', cl: 'eu', el: 'eu' };
+  function flag(lid) {
+    var cc = LCC[lid]; if (!cc) return '';
+    var r = function (x, y, w, h, c) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + c + '"/>'; };
+    var g = '';
+    if (cc === 'fr') g = r(0, 0, 10, 20, '#0055A4') + r(10, 0, 10, 20, '#fff') + r(20, 0, 10, 20, '#EF4135');
+    else if (cc === 'it') g = r(0, 0, 10, 20, '#009246') + r(10, 0, 10, 20, '#fff') + r(20, 0, 10, 20, '#CE2B37');
+    else if (cc === 'de') g = r(0, 0, 30, 7, '#000') + r(0, 6.7, 30, 6.7, '#DD0000') + r(0, 13.4, 30, 6.6, '#FFCE00');
+    else if (cc === 'nl') g = r(0, 0, 30, 6.7, '#AE1C28') + r(0, 6.7, 30, 6.7, '#fff') + r(0, 13.4, 30, 6.6, '#21468B');
+    else if (cc === 'be') g = r(0, 0, 10, 20, '#000') + r(10, 0, 10, 20, '#FDDA24') + r(20, 0, 10, 20, '#EF3340');
+    else if (cc === 'es') g = r(0, 0, 30, 20, '#AA151B') + r(0, 5, 30, 10, '#F1BF00');
+    else if (cc === 'pt') g = r(0, 0, 12, 20, '#006600') + r(12, 0, 18, 20, '#FF0000') + '<circle cx="12" cy="10" r="3.4" fill="#FFCC00"/>';
+    else if (cc === 'en') g = r(0, 0, 30, 20, '#fff') + r(13, 0, 4, 20, '#CE1124') + r(0, 8, 30, 4, '#CE1124');
+    else if (cc === 'sc') g = r(0, 0, 30, 20, '#005EB8') + '<path d="M0 0L30 20M30 0L0 20" stroke="#fff" stroke-width="3"/>';
+    else if (cc === 'tr') g = r(0, 0, 30, 20, '#E30A17') + '<circle cx="11" cy="10" r="5.2" fill="#fff"/><circle cx="12.5" cy="10" r="4.2" fill="#E30A17"/><circle cx="17.5" cy="10" r="1.7" fill="#fff"/>';
+    else if (cc === 'eu') { g = r(0, 0, 30, 20, '#003399'); for (var i = 0; i < 12; i++) { var a = i / 12 * 6.2832; g += '<circle cx="' + (15 + 6 * Math.cos(a)).toFixed(2) + '" cy="' + (10 + 6 * Math.sin(a)).toFixed(2) + '" r="1" fill="#FFCC00"/>'; } }
+    return '<svg class="flag" viewBox="0 0 30 20" aria-hidden="true">' + g + '</svg>';
+  }
   function badge(name) {
     var h = 0;
     for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
@@ -2017,7 +2040,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var o = m.p ? m.p.map(oddOf) : null;
     var fav = o ? o.indexOf(Math.min.apply(null, o)) : -1;
     var html = '<article class="mcard" data-open="' + m.id + '" style="--lc:' + m.l.color + '">' +
-      '<div class="mc-head"><span>' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + esc(m.l.name) + '</span></div>' +
+      '<div class="mc-head"><span>' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + flag(m.l.id) + esc(m.l.name) + '</span></div>' +
       '<div class="mc-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
       '<span class="vs">vs</span>' +
       '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>';
@@ -2076,10 +2099,10 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (!rows || (curL === 'all' && !force)) return '';
     var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
     var fv = prefs.favs || [];
-    return '<details class="hlbox stand" open><summary>Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
+    return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
-        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + '</details>';
   }
   var rankL = null;
@@ -2088,7 +2111,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (!rankL || ids.indexOf(rankL) < 0) rankL = ids.indexOf('l1') >= 0 ? 'l1' : ids[0];
     var chips = ids.map(function (id) {
       var l = LEAGUES.filter(function (x) { return x.id === id; })[0];
-      return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + esc(l.name) + '</button>';
+      return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + flag(id) + esc(l.name) + '</button>';
     }).join('');
     $('viewRank').innerHTML = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">Données du 20 déc. 2026.</div></div></section>' +
       '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>' + standHtml(rankL, true);
@@ -2104,7 +2127,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
     $('fBarM').innerHTML = fbar() + hlHtml() + penRank() + favNews() + stampBtn();
     var chips = LEAGUES.filter(function (l) { return leagueOn(l.id); }).map(function (l) {
-      return '<button type="button" class="lchip' + (curL === l.id ? ' on' : '') + '" style="--lc:' + l.color + '" data-l="' + l.id + '" aria-pressed="' + (curL === l.id) + '">' + esc(l.name) + '</button>';
+      return '<button type="button" class="lchip' + (curL === l.id ? ' on' : '') + '" style="--lc:' + l.color + '" data-l="' + l.id + '" aria-pressed="' + (curL === l.id) + '">' + flag(l.id) + esc(l.name) + '</button>';
     }).join('') + '<button type="button" class="lchip' + (curL === 'all' ? ' on' : '') + '" data-l="all" aria-pressed="' + (curL === 'all') + '">Tous</button>';
     $('lChips').innerHTML = chips;
 
