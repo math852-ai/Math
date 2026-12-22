@@ -2718,7 +2718,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
             c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
             if (!h || !a) return;
             var hk = xab(sp, h.team.abbreviation), ak = xab(sp, a.team.abbreviation);
-            LIVEX[sp + ':' + hk + '-' + ak] = { sp: sp, h: hk, a: ak, sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
+            LIVEX[sp + ':' + hk + '-' + ak] = { id: ev.id, sp: sp, h: hk, a: ak, sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
           } catch (e) {}
         });
         livePaint();
@@ -2741,6 +2741,14 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (x && x.state === 'in') t = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span> <span class="lv-ck">' + esc(x.clock) + '</span><small>Cotes d’avant-match</small>';
       else if (x && x.state === 'post') t = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(x.sh) + ' - ' + esc(x.sa) + '</span>';
       if (el.innerHTML !== t) el.innerHTML = t;
+    }
+    var lx = $('liveX');
+    if (lx && detX) {
+      var yx = LIVEX[detX.sp + ':' + detX.h + '-' + detX.a];
+      if (yx && yx.id && (yx.state === 'in' || yx.state === 'post')) liveX(yx, lx);
+      else { var hx = SITE ? '<p class="hint">Les joueurs du match (points, passes, rebonds…) s’affichent ici dès que le match a commencé.</p>' : ''; if (lx.innerHTML !== hx) lx.innerHTML = hx; }
+      var vx = document.querySelector('.det-hero .vs');
+      if (vx) { var hr2 = vx.closest('.det-hero'), isX = yx && (yx.state === 'in' || yx.state === 'post'); if (hr2) hr2.classList.toggle('live', !!isX); var tx2 = isX ? esc(yx.sh) + ' – ' + esc(yx.sa) : 'vs'; if (vx.innerHTML !== tx2) vx.innerHTML = tx2; }
     }
     var ls = $('liveStats');
     if (ls && detLive) {
@@ -2912,9 +2920,36 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (rows.length && y.state !== 'pre') out += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="sbs">' +
         rows.map(function (r) { return statBar(r[0], H[r[1]], A[r[1]], r[2]); }).join('') +
         '</div><p class="hint">Données en direct d’une source non officielle : elles peuvent avoir quelques minutes de retard.</p></section>';
-      out += lineupHtml(j);
+      var lu = lineupHtml(j); out += lu;
+      var pc = $('probCompo'); if (pc) pc.hidden = !!lu;
       if (!out) out = '<p class="hint">Compos et stats pas encore disponibles pour ce match.</p>';
       el.innerHTML = out;
+    }).catch(function () { el.innerHTML = ''; });
+  }
+  var liveXKey = '';
+  function liveX(y, el) {
+    var key = y.id + y.sh + y.sa + y.clock + y.state;
+    if (liveXKey === key && el.innerHTML) return;
+    liveXKey = key;
+    var url = (y.sp === 'b' ? 'basketball/nba' : 'hockey/nhl');
+    fetch('https://site.api.espn.com/apis/site/v2/sports/' + url + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
+      var cols = ((j && j.boxscore && j.boxscore.players) || []).map(function (t) {
+        var all = [];
+        (t.statistics || []).forEach(function (g) {
+          var lb = g.labels || [], ix = function (n) { return lb.indexOf(n); };
+          (g.athletes || []).forEach(function (p) {
+            var st = p.stats || [], nm = p.athlete && (p.athlete.displayName || p.athlete.shortName); if (!nm) return;
+            var num = function (n) { var k = ix(n); return k < 0 ? 0 : (parseFloat(st[k]) || 0); };
+            if (y.sp === 'b') all.push({ n: nm, k: num('PTS'), t: 'PTS ' + num('PTS') + ' · REB ' + num('REB') + ' · AST ' + num('AST') });
+            else if (ix('G') >= 0 && ix('A') >= 0) all.push({ n: nm, k: num('G') * 2 + num('A'), t: 'B ' + num('G') + ' · P ' + num('A') + (ix('S') >= 0 ? ' · T ' + num('S') : '') });
+          });
+        });
+        all.sort(function (a, b) { return b.k - a.k; });
+        var top = all.slice(0, 5);
+        if (!top.length) return '';
+        return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + top.map(function (p) { return '<li>' + esc(p.n) + '<br><small>' + esc(p.t) + '</small></li>'; }).join('') + '</ul></div>';
+      }).filter(Boolean);
+      el.innerHTML = cols.length ? '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint">Joueurs du match pas encore disponibles.</p>';
     }).catch(function () { el.innerHTML = ''; });
   }
   function livePoll() {
@@ -2979,7 +3014,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:13';
+  var BUILD = '2026-12-22T19:18';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3015,6 +3050,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var copy = function () { try { navigator.clipboard.writeText(tx).then(function () { say('Texte copié, colle-le dans ta conversation.'); }, function () { say('Copie impossible : sélectionne le texte de la page.'); }); } catch (x) { say('Copie impossible : sélectionne le texte de la page.'); } };
     if (navigator.share) { try { navigator.share({ text: tx }).catch(function (er) { if (!er || er.name !== 'AbortError') copy(); }); } catch (x) { copy(); } } else copy();
   });
+  function probCompo(m) {
+    var c = COMPO_PROB[m.h + '|' + m.a];
+    if (!c) return '';
+    var li = function (a) { return a.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join(''); };
+    return '<section class="dsec" id="probCompo" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions probables</h3><div class="cp-cols">' +
+      '<div class="cp-c"><div class="cp-t">' + esc(m.h) + '<small>' + esc(c.hf) + '</small></div><ul class="cp-l">' + li(c.h) + '</ul></div>' +
+      '<div class="cp-c"><div class="cp-t">' + esc(m.a) + '<small>' + esc(c.af) + '</small></div><ul class="cp-l">' + li(c.a) + '</ul></div></div>' +
+      '<p class="hint">Prévision de la presse (' + esc(c.src) + ', ' + esc(c.d) + '), pas la compo officielle. Elle est remplacée par la vraie compo dès qu’elle sort.</p></section>';
+  }
   function renderDetail(m) {
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
     var day = dayLabel(m.t);
@@ -3026,7 +3070,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '<span class="rk">' + (a ? ord(a.rank) + ' du classement' : '') + '</span></div></div>';
     detMarkets = [];
     mkMatch = m.h + ' - ' + m.a;
-    detLive = m;
+    detLive = m; detX = null;
     shareM = m;
     var mk = null;
     if (m.p) {
@@ -3036,7 +3080,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         '<div class="det-leg"><span class="l-h">' + Math.round(m.p[0]) + ' %</span><span class="l-d">Nul ' + Math.round(m.p[1]) + ' %</span><span class="l-a">' + Math.round(m.p[2]) + ' %</span></div>';
     }
     html += '<div class="lv lv-d" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>';
-    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section><div id="liveStats"></div>';
+    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section><div id="liveStats"></div>' + probCompo(m);
 
     if (m.p) {
       mk = marketGroups(m);
@@ -3234,6 +3278,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     WSH: ['Washington','E',11,18,15,0,36,.545], PHI: ['Philadelphie','E',12,15,17,6,36,.395], CBJ: ['Columbus','E',13,16,17,1,33,.471], PIT: ['Pittsburgh','E',14,15,18,3,33,.417]
   };
   // Meilleurs buteurs de la ligue au 20 déc. 2026, par équipe : [joueur, buts, passes, matchs joués].
+  // Compos probables (football), clé « domicile|extérieur ». Source : presse, non officielle. Mise à jour par la tâche quotidienne.
+  var COMPO_PROB = {
+    'Inter|Lazio': { src: 'Sports Mole', d: '20 déc.', h: ['Provedel', 'Bisseck', 'Akanji', 'Bastoni', 'Spence', 'Barella', 'Zielinski', 'Sucic', 'Dimarco', 'Lautaro Martínez', 'Thuram'], hf: '3-5-2', a: ['Mandas', 'Floriani Mussolini', 'Leite', 'Provstgaard', 'Tavares', 'Frattesi', 'Belahyane', 'Rovella', 'Isaksen', 'Noslin', 'Zaccagni'], af: '4-3-3' }
+  };
+  var detX = null;
   var NSC = {
     EDM: [['L. Draisaitl',31,35,38],['C. McDavid',25,55,38],['V. Podkolzin',17,12,38]], ANA: [['C. Gauthier',29,13,36],['B. Sennecke',18,21,33]],
     WPG: [['K. Connor',26,19,37],['M. Scheifele',13,28,37]], MIN: [['K. Kaprizov',23,31,35],['M. Boldy',17,26,38],['J. Eriksson Ek',14,17,38]],
@@ -3336,7 +3385,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     };
     html += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Buteurs chauds</h3><p class="dsec-s">Meilleurs buteurs de la ligue dans chaque équipe. La cote « marque à tout moment » vient de leur moyenne de buts par match. Vérifie qu’ils jouent bien ce soir.</p><div class="sc-cols">' + col(g.h, 'var(--c-cyan)') + col(g.a, 'var(--c-pend)') + '</div></section>';
     html += '<p class="hint m-foot">Classements et buteurs : données du 20 déc. 2026. Cotes estimées (marge de 6 %) : vérifie toujours la cote réelle avant de parier.</p>';
+    html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
+    detX = { sp: 'n', h: g.h, a: g.a };
+    detLive = null;
     $('nDetail').innerHTML = html;
+    try { livePaint(); } catch (e) {}
   }
   $('viewNHL').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -4138,7 +4191,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     };
     html += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 19 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + col(g[1]) + col(g[2]) + '</div></section>';
     html += '<p class="hint m-foot">Bilans du 22 déc. 2026. Cotes estimées : vérifie toujours la cote réelle avant de parier.</p>';
+    html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
+    detX = { sp: 'b', h: g[1], a: g[2] };
+    detLive = null;
     $('bDetail').innerHTML = html;
+    try { livePaint(); } catch (e) {}
   }
   $('viewNBA').addEventListener('click', function (e) {
     var bb = e.target.closest ? e.target.closest('button') : null;
