@@ -444,6 +444,11 @@ details.adv[open] { padding-bottom: 14px; }
 .priv-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/1.45 var(--font-body); color: var(--muted); }
 .priv-note b { color: var(--ink); }
 
+.est-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(214, 40, 57, .12); border: 1px solid #D62839; color: #C1121F; font: 500 12.5px/1.4 var(--font-body); }
+.est-note b { font-weight: 700; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .est-note { color: #FF8A94; background: rgba(255, 77, 109, .14); border-color: #FF4D6D; } }
+:root[data-theme="dark"] .est-note { color: #FF8A94; background: rgba(255, 77, 109, .14); border-color: #FF4D6D; }
+
 /* ---------- Page d'un match ---------- */
 .back { font: 600 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; margin-bottom: 12px; }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2317,6 +2322,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     } else {
       html += '<p class="mc-none">Cotes pas encore disponibles</p>';
     }
+    if (o) html += '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>';
     html += penPill(m);
     html += '<div class="mc-form">' + teamCol(m.l.id, m.h) + teamCol(m.l.id, m.a) + '</div>' +
       '<button type="button" class="mc-more" data-open="' + m.id + '">Voir le match : plus de cotes et d’infos <span aria-hidden="true">→</span></button></article>';
@@ -3039,7 +3045,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:40';
+  var BUILD = '2026-12-22T19:44';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3110,7 +3116,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (m.p) {
       mk = marketGroups(m);
       var fav = m.p.indexOf(Math.max.apply(null, m.p));
-      html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3>' +
+      html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3>' + '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' + '' +
         '<p class="dsec-s">Résultat à la fin du temps réglementaire. Appuie sur une cote pour la mettre dans ta montante.</p>' +
         '<div class="odds">' +
         mkBtn(m.h + ' gagne', m.h, m.p[0] / tot, 'h' + (fav === 0 ? ' fav' : '')) +
@@ -3356,6 +3362,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(g.p * 100) + ' %</i></button>' +
       '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - g.p) * 100) + ' %</i></button></div>' +
+      '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
       (g.est ? '<p class="tf-na" style="margin-top:8px">Cote estimée d’après le classement (pas de probabilité officielle).</p>' : '') +
       '<div class="mc-form">' + nCol(g.h) + nCol(g.a) + '</div>' +
       '<button type="button" class="mc-more" data-nopen="' + g.i + '">Voir le match : plus de cotes et buteurs <span aria-hidden="true">→</span></button></article>';
@@ -3386,7 +3393,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     mkMatch = hn + ' - ' + an;
     var ot = 0.23, rh = Math.max(0.03, g.p - ot / 2), ra = Math.max(0.03, pa - ot / 2);
     var nn = rh + ra + ot; rh /= nn; ra /= nn;
-    html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3><p class="dsec-s">Vainqueur du match, prolongation et tirs au but compris. Appuie sur une cote pour la mettre dans ta montante.' + (g.est ? ' Probabilité estimée d’après le classement.' : '') + '</p>' +
+    html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3>' + '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' + '<p class="dsec-s">Vainqueur du match, prolongation et tirs au but compris. Appuie sur une cote pour la mettre dans ta montante.' + (g.est ? ' Probabilité estimée d’après le classement.' : '') + '</p>' +
       '<div class="odds two">' + mkBtn(hn + ' gagne', hn, g.p, 'h') + mkBtn(an + ' gagne', an, pa, 'a') + '</div></section>';
     html += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Plus de cotes</h3><p class="dsec-s">Estimations qui supposent environ 1 match sur 4 en prolongation. Ce ne sont pas des cotes de bookmaker.</p>' +
       '<h4 class="mk-t">Résultat au temps réglementaire</h4><p class="mk-s">Les 60 minutes, sans prolongation.</p><div class="mk-g">' +
@@ -4154,6 +4161,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
         '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
         '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - q.p) * 100) + ' %</i></button></div>' +
+        '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
         (q.est ? '<p class="tf-na" style="margin-top:8px">Cote estimée d’après les bilans (pas de probabilité officielle).</p>' : '') +
         '<div class="mc-form">' + nbaCol(g[1]) + nbaCol(g[2]) + '</div>' +
         '<button type="button" class="mc-more" data-bopen="' + x.i + '">Voir le match : plus de cotes et d’infos <span aria-hidden="true">→</span></button></article>';
@@ -4197,7 +4205,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var SD = 12.5, mu = SD * (lo + hi) / 2;
     var pm = function (x) { return 1 - normCdf((x - mu) / SD); };           // P(écart domicile > x)
     var pmA = function (x) { return normCdf((-x - mu) / SD); };            // P(écart extérieur > x)
-    html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3><p class="dsec-s">Vainqueur du match, prolongation comprise. Appuie sur une cote pour la mettre dans ta montante.' + (q.est ? ' Probabilité estimée d’après les bilans.' : '') + '</p>' +
+    html += '<section class="dsec" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3>' + '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' + '<p class="dsec-s">Vainqueur du match, prolongation comprise. Appuie sur une cote pour la mettre dans ta montante.' + (q.est ? ' Probabilité estimée d’après les bilans.' : '') + '</p>' +
       '<div class="odds two">' + mkBtn(hn + ' gagne', hn, p, 'h') + mkBtn(an + ' gagne', an, pa, 'a') + '</div></section>';
     html += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Plus de cotes</h3><p class="dsec-s">Estimations tirées de la probabilité de victoire, pas des cotes de bookmaker.</p>' +
       '<h4 class="mk-t">Handicap</h4><p class="mk-s">L’équipe doit gagner avec au moins cet écart (le + donne de l’avance à l’autre).</p><div class="mk-g">' +
