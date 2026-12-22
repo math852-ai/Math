@@ -250,6 +250,10 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .rec .w { background: var(--c-win); }
 .rec .d { background: var(--muted); }
 .rec .l { background: var(--c-loss); }
+.mc-last5 { display: flex; justify-content: space-around; gap: 12px; margin-top: 6px; }
+.f5 { display: inline-flex; gap: 4px; }
+.f5 i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+.f5-V { background: #1FBF7F; } .f5-N { background: #F2A93B; } .f5-D { background: #E5484D; }
 .tf-rec { font: 500 11.5px var(--font-num); color: var(--muted); }
 .tf-h { font: 600 10.5px var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 .tf-sc { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; }
@@ -2212,6 +2216,19 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function sportIco(k, label) {
     return '<svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + label + '">' + SICO[k] + '</svg>';
   }
+  // 5 derniers matchs (du plus ancien au plus récent) : V victoire, N nul, D défaite. Premier League au 22 déc. 2026 (footballwebpages.co.uk).
+  var FORM5 = {'Leeds':'VDVNV','Newcastle':'VVDVV','Hull':'VNVVD','Aston Villa':'NVNVV','Brentford':'VNNVD','Liverpool':'NVDNV','Arsenal':'NNNVV','Man City':'NVNNV','Nottingham Forest':'VNNNV','Brighton':'DNNVV','Tottenham':'VNNDD','Bournemouth':'VNDDN','Chelsea':'DVVND','Coventry':'DVDDN','Sunderland':'DDVNN','Crystal Palace':'DDNVN','Fulham':'DNNDD','Man United':'DDVDD','Everton':'NDNDD','Ipswich':'NDDDD'};
+  function dots5(name) {
+    var f = FORM5[name];
+    if (!f) return '<span></span>';
+    var L = {V: 'Victoire', N: 'Match nul', D: 'Défaite'};
+    return '<span class="f5" role="img" aria-label="5 derniers matchs de ' + esc(name) + ' : ' + f.split('').map(function (c) { return L[c]; }).join(', ') + '">' +
+      f.split('').map(function (c) { return '<i class="f5-' + c + '"></i>'; }).join('') + '</span>';
+  }
+  function last5Html(h, a) {
+    if (!FORM5[h] && !FORM5[a]) return '';
+    return '<div class="mc-last5">' + dots5(h) + dots5(a) + '</div>';
+  }
   function cardHtml(m, i) {
     var o = m.p ? m.p.map(oddOf) : null;
     var fav = o ? o.indexOf(Math.min.apply(null, o)) : -1;
@@ -2220,7 +2237,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       '<div class="lv" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>' +
       '<div class="mc-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
       '<span class="vs">vs</span>' +
-      '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>' + venueHtml('f', m.h, m.l.id);
+      '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>' + last5Html(m.h, m.a) + venueHtml('f', m.h, m.l.id);
     if (o) {
       var tot = m.p[0] + m.p[1] + m.p[2];
       html += '<div class="pbar" role="img" aria-label="Chances : ' + esc(m.h) + ' ' + Math.round(m.p[0]) + ' %, nul ' + Math.round(m.p[1]) + ' %, ' + esc(m.a) + ' ' + Math.round(m.p[2]) + ' %">' +
@@ -2673,7 +2690,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:28';
+  var BUILD = '2026-12-22T18:31';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
