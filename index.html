@@ -419,6 +419,28 @@ details.adv[open] { padding-bottom: 14px; }
 .news p { margin: 0 0 8px; font-size: 13.5px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
+/* ---------- Match en direct (style Match center) + compos ---------- */
+.det-hero.live .vs { font: 800 44px var(--font-num); color: var(--tk-ink); letter-spacing: -.02em; white-space: nowrap; }
+.sbs { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.sb-v { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 500 13px var(--font-num); }
+.sb-v b { font-size: 15px; min-width: 40px; }
+.sb-v b:last-child { text-align: right; }
+.sb-v span { color: var(--muted); font-size: 12px; text-align: center; }
+.sb-bar { display: flex; gap: 3px; height: 8px; margin-top: 5px; }
+.sb-bar i { display: block; border-radius: 4px; min-width: 4px; }
+.sb-h { background: var(--c-cyan); }
+.sb-a { background: var(--c-pend); }
+.cp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 8px; }
+.cp-t { font: 700 15px var(--font-body); display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; border-bottom: 3px solid var(--c-cyan); margin-bottom: 6px; }
+.cp-c:nth-child(2) .cp-t { border-bottom-color: var(--c-pend); }
+.cp-t small { font: 500 12px var(--font-num); color: var(--muted); }
+.cp-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font: 500 13.5px var(--font-body); }
+.cp-l li { padding: 4px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.cp-l b { display: inline-block; min-width: 22px; font-family: var(--font-num); }
+.cp-l small { color: var(--muted); font-size: 11px; }
+.cp-s { margin-top: 8px; }
+.cp-s summary { font: 600 13px var(--font-body); min-height: 36px; cursor: pointer; }
+
 /* ---------- Page d'un match ---------- */
 .back { font: 600 14px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; min-height: 44px; cursor: pointer; margin-bottom: 12px; }
 .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2723,8 +2745,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var ls = $('liveStats');
     if (ls && detLive) {
       var y = liveFind(detLive.h, detLive.a);
-      if (y && (y.state === 'in' || y.state === 'post') && y.id) liveStats(y, ls);
-      else ls.innerHTML = '';
+      if (y && (y.state === 'in' || y.state === 'post' || y.state === 'pre') && y.id) liveStats(y, ls);
+      else { var hint = SITE ? '<p class="hint">Les compos, les stats et le score en grand apparaissent ici dès environ 1 h avant le coup d’envoi (dès que la compo est sortie).</p>' : ''; if (ls.innerHTML !== hint) ls.innerHTML = hint; }
+      var hv = document.querySelector('.det-hero .vs');
+      if (hv) {
+        var hero = hv.closest('.det-hero'), isL = y && (y.state === 'in' || y.state === 'post');
+        if (hero) hero.classList.toggle('live', !!isL);
+        var vt = isL ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs';
+        if (hv.innerHTML !== vt) hv.innerHTML = vt;
+      }
     }
   }
   // ===== Info équipe : derniers matchs et statistiques (site uniquement, source non officielle) =====
@@ -2852,21 +2881,40 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('teamSheet').hidden) closeSheet(); });
   var liveStatKey = '';
+  function statBar(label, hv, av, suf) {
+    var a = parseFloat(String(hv).replace(',', '.')) || 0, b = parseFloat(String(av).replace(',', '.')) || 0, t = a + b;
+    return '<div class="sb"><div class="sb-v"><b>' + esc(hv) + suf + '</b><span>' + esc(label) + '</span><b>' + esc(av) + suf + '</b></div>' +
+      '<div class="sb-bar"><i class="sb-h" style="flex:' + (t ? a : 1) + '"></i><i class="sb-a" style="flex:' + (t ? b : 1) + '"></i></div></div>';
+  }
+  function lineupHtml(j) {
+    var ro = (j && j.rosters) || [];
+    var cols = ro.map(function (r) {
+      var all = r.roster || [], st = all.filter(function (p) { return p.starter; }), sub = all.filter(function (p) { return !p.starter; });
+      if (!st.length) return '';
+      st.sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
+      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + (p.position && p.position.abbreviation ? ' <small>' + esc(p.position.abbreviation) + '</small>' : '') + '</li>'; };
+      return '<div class="cp-c"><div class="cp-t">' + esc((r.team && r.team.displayName) || (r.homeAway === 'home' ? 'Domicile' : 'Extérieur')) + (r.formation ? '<small>' + esc(r.formation) + '</small>' : '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul>' +
+        (sub.length ? '<details class="cp-s"><summary>Remplaçants (' + sub.length + ')</summary><ul class="cp-l">' + sub.map(li).join('') + '</ul></details>' : '') + '</div>';
+    }).filter(Boolean);
+    if (!cols.length) return '';
+    return '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions</h3><div class="cp-cols">' + cols.join('') + '</div></section>';
+  }
   function liveStats(y, el) {
-    var key = y.id + y.sh + y.sa + y.clock;
+    var key = y.id + y.sh + y.sa + y.clock + y.state;
     if (liveStatKey === key && el.innerHTML) return;
     liveStatKey = key;
     fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + y.code + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
       var teams = (j && j.boxscore && j.boxscore.teams) || [];
       var by = {};
       teams.forEach(function (t) { var d = {}; (t.statistics || []).forEach(function (s) { d[s.name] = s.displayValue; }); by[t.homeAway || ''] = d; });
-      var H = by.home, A = by.away;
-      if (!H || !A) { el.innerHTML = ''; return; }
-      var rows = [['Possession', 'possessionPct', '%'], ['Tirs', 'totalShots', ''], ['Tirs cadrés', 'shotsOnTarget', ''], ['Corners', 'wonCorners', ''], ['Fautes', 'foulsCommitted', ''], ['Cartons jaunes', 'yellowCards', ''], ['Cartons rouges', 'redCards', '']].filter(function (r) { return H[r[1]] !== undefined && A[r[1]] !== undefined; });
-      if (!rows.length) { el.innerHTML = ''; return; }
-      el.innerHTML = '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="cmp">' +
-        rows.map(function (r) { return cmpRow(r[0], '<b>' + esc(H[r[1]]) + r[2] + '</b>', '<b>' + esc(A[r[1]]) + r[2] + '</b>'); }).join('') +
+      var H = by.home, A = by.away, out = '';
+      var rows = H && A ? [['Possession', 'possessionPct', '%'], ['Tirs', 'totalShots', ''], ['Tirs cadrés', 'shotsOnTarget', ''], ['Corners', 'wonCorners', ''], ['Fautes', 'foulsCommitted', ''], ['Cartons jaunes', 'yellowCards', ''], ['Cartons rouges', 'redCards', '']].filter(function (r) { return H[r[1]] !== undefined && A[r[1]] !== undefined; }) : [];
+      if (rows.length && y.state !== 'pre') out += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="sbs">' +
+        rows.map(function (r) { return statBar(r[0], H[r[1]], A[r[1]], r[2]); }).join('') +
         '</div><p class="hint">Données en direct d’une source non officielle : elles peuvent avoir quelques minutes de retard.</p></section>';
+      out += lineupHtml(j);
+      if (!out) out = '<p class="hint">Compos et stats pas encore disponibles pour ce match.</p>';
+      el.innerHTML = out;
     }).catch(function () { el.innerHTML = ''; });
   }
   function livePoll() {
@@ -2874,7 +2922,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     livePollX();
     var now = Date.now(), need = {};
     LEAGUES.forEach(function (l) {
-      l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 1800000 && now - t < 11400000) { need.all = 1; if (LIVE_CODES[l.id]) need[l.id] = 1; } });
+      l.m.forEach(function (m) { var t = Date.parse(m[0]); if (t - now < 4500000 && now - t < 11400000) { need.all = 1; if (LIVE_CODES[l.id]) need[l.id] = 1; } });
     });
     var codes = [];
     Object.keys(need).forEach(function (id) { var c = id === 'all' ? 'all' : LIVE_CODES[id]; if (c && codes.indexOf(c) < 0) codes.push(c); });
@@ -2931,7 +2979,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:07';
+  var BUILD = '2026-12-22T19:13';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
