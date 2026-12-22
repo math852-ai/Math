@@ -2642,7 +2642,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T17:55';
+  var BUILD = '2026-12-22T17:57';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -2659,7 +2659,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (!force && now - lastCheck < 300000) return;
     lastCheck = now;
     fetch(location.pathname + '?c=' + now, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
-      var m = /var BUILD = '2026-12-22T17:55']+)'/.exec(t);
+      var m = /var BUILD = '([^']+)'/.exec(t);
       if (m && m[1] !== BUILD) {
         var last = 0; try { last = parseInt(sessionStorage.getItem('montante-rl') || '0', 10); } catch (e) {}
         if (force || now - last > 600000) { try { sessionStorage.setItem('montante-rl', String(now)); } catch (e) {} siteReload(); }
