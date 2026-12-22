@@ -2637,7 +2637,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:05';
+  var BUILD = '2026-12-22T18:20';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3598,6 +3598,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         '<span class="une-o"><b>' + fmtOdd(o[0]) + '</b><b>' + fmtOdd(o[1]) + '</b><b>' + fmtOdd(o[2]) + '</b></span></button>';
     }).join('') + '</div></section>';
   }
+  var todayOff = 0;
   function renderToday() {
     var now = Date.now(), items = [];
     LEAGUES.forEach(function (l) {
@@ -3611,15 +3612,19 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (g.t > now - 10800000 && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100])) items.push({ t: g.t, g: g, k: 'n', h: g.h, a: g.a, nhl: true });
     });
     items.sort(cmpDay);
-    var days = [];
-    items.forEach(function (it) { var k = dfKey.format(new Date(it.t)); if (days.indexOf(k) < 0) days.push(k); });
+    var dayKey = dfKey.format(new Date(now + todayOff * 86400000));
+    var nextKey = dfKey.format(new Date(now + 86400000));
+    var nT = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dfKey.format(new Date(now)); }).length;
+    var nM = items.filter(function (it) { return dfKey.format(new Date(it.t)) === nextKey; }).length;
+    items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
+    var days = [dayKey];
     todayList = [];
-    var html = '<section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Les 2 prochains jours avec des matchs. Données du ' + SNAPSHOT + '.</div></div>' + fbar() + '</section>';
-    if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans mes données.') + '</p>';
-    html += laUne(items, days);
+    var html = '<section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + SNAPSHOT + '.</div></div><div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div>' + fbar() + '</section>';
+    if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
     html += mustWatch(items, days);
-    days.slice(0, 2).forEach(function (day) {
+    days.slice(0, 1).forEach(function (day) {
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
+      if (!dayItems.length) return;
       html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + '</h3><div class="mgrid">' + dayItems.map(function (it) {
         return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : nCard(it.g);
       }).join('') + '</div>';
@@ -3628,6 +3633,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     $('viewToday').innerHTML = html;
   }
   $('viewToday').addEventListener('click', function (e) {
+    var db = e.target.closest ? e.target.closest('[data-doff]') : null;
+    if (db) { todayOff = parseInt(db.getAttribute('data-doff'), 10); renderToday(); return; }
     var b = e.target.closest ? e.target.closest('button.odd') : null;
     if (b) {
       var k = parseInt(b.getAttribute('data-k'), 10);
