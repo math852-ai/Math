@@ -255,6 +255,7 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .f5 i { width: 9px; height: 9px; border-radius: 50%; display: block; }
 .f5-0 { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
 .f5-V { background: #1FBF7F; } .f5-N { background: #F2A93B; } .f5-D { background: #E5484D; }
+.sim-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 .tinfo { margin-top: 10px; align-self: flex-start; font: 600 12.5px var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
 .tinfo:hover { border-color: var(--accent); }
 #teamSheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 14, 22, .55); }
@@ -983,6 +984,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   <div class="grid">
     <section class="panel" aria-label="Paramètres">
       <h2>Simulateur</h2>
+      <p class="sim-intro">Ici, tu simules une montante : tu choisis une mise, une cote et un nombre de paliers, et tu vois ce que ça donnerait. Tu peux ensuite la jouer pour de vrai, si tu veux, ou juste la garder comme simulation.</p>
       <div class="presets" role="group" aria-label="Exemples">
         <button type="button" data-p="prudente">Prudente</button>
         <button type="button" data-p="classique">Classique</button>
@@ -1001,12 +1003,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       </div>
 
       <div class="field">
-        <div class="field-head"><label for="steps">Nombre d'étapes</label><output id="stepsOut" for="steps"></output></div>
+        <div class="field-head"><label for="steps">Nombre de paliers</label><output id="stepsOut" for="steps"></output></div>
         <input id="steps" type="range" min="2" max="10" step="1" value="5">
       </div>
 
       <div class="field" style="margin-bottom:0">
-        <div class="field-head"><label for="reserve">Gain mis de côté à chaque étape</label><output id="reserveOut" for="reserve"></output></div>
+        <div class="field-head"><label for="reserve">Gain mis de côté à chaque palier</label><output id="reserveOut" for="reserve"></output></div>
         <input id="reserve" type="range" min="0" max="100" step="10" value="0">
         <p class="hint">0 % : tout est rejoué. Plus tu sécurises, plus le gain final baisse, mais tu perds moins en cas d'échec.</p>
       </div>
@@ -1028,7 +1030,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       </div>
 
       <div class="sect">
-        <h3>Étape par étape</h3>
+        <h3>Palier par palier</h3>
         <div class="tablebox">
           <table>
             <thead><tr><th>Étape</th><th>Mise</th><th>Retour si gagné</th><th>En poche après</th><th>Chance d'y arriver</th></tr></thead>
@@ -1116,7 +1118,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var s = stake0, aside = 0, reach = 1, rows = [], scen = [];
     for (var k = 1; k <= n; k++) {
       var payout = s * odds, profit = payout - s, asideAfter, next;
-      scen.push({ label: "Perdu à l'étape " + k, prob: reach * (1 - p), result: aside - stake0 });
+      scen.push({ label: "Perdu au palier " + k, prob: reach * (1 - p), result: aside - stake0 });
       if (k < n) { asideAfter = aside + r * profit; next = payout - r * profit; }
       else { asideAfter = aside + payout; next = 0; }
       rows.push({ k: k, stake: s, payout: payout, pocket: asideAfter, reach: reach });
@@ -2928,7 +2930,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:01';
+  var BUILD = '2026-12-22T19:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
