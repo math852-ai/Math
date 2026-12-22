@@ -2211,7 +2211,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
         return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + '</details>';
   }
-  var rankL = null, rankS = 'foot', rankB = 'nba', rankH = 'nhl';
+  var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
   // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
   var ELITE = [[1,'Paris Basketball',13,12,1],[2,'Le Mans',13,10,3],[3,'Nanterre',13,9,4],[4,'ASVEL',12,8,4],[5,'Dijon',12,8,4],[6,'Roanne',12,8,4],[7,'Strasbourg',13,7,6],[8,'Cholet',13,7,6],[9,'Chalon',12,6,6],[10,'Nancy',12,4,8],[11,'Boulazac',12,4,8],[12,'Bourg-en-Bresse',12,4,8],[13,'Pau-Lacq-Orthez',12,3,9],[14,'Gravelines',12,3,9],[15,'Limoges',12,3,9],[16,'Saint-Quentin',13,3,10]];
   var NHLS = {
@@ -2242,6 +2242,25 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
       return '<button type="button" class="lchip' + (cur === x[0] ? ' on' : '') + '" style="--lc:' + (x[3] || '#FF7A45') + '" ' + attr + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + (x[2] ? flag(x[2]) : '') + esc(x[1]) + '</button>';
     }).join('') + '</div>';
   }
+  function playersHtml(lid, kind) {
+    var teams = (STAND[lid] || []).map(function (r) { return r[1]; });
+    var rows = [], seen = {};
+    teams.forEach(function (tn) {
+      var l = kind === 'scorers' ? (SCORERS[lid] || {})[tn] : ASSISTS[tn];
+      (l || []).forEach(function (x) { var k = x[0] + '|' + tn; if (!seen[k]) { seen[k] = 1; rows.push([x[0], tn, x[1]]); } });
+    });
+    rows.sort(function (a, b) { return b[2] - a[2] || (a[0] < b[0] ? -1 : 1); });
+    rows = rows.slice(0, 20);
+    var lg = LEAGUES.filter(function (x) { return x.id === lid; })[0];
+    var title = (kind === 'scorers' ? 'Meilleurs buteurs' : 'Meilleurs passeurs') + ' : ' + (lg ? lg.name : '');
+    if (!rows.length) return '<p class="m-empty">Pas encore de données pour ce championnat.</p>';
+    var rk = 0, prev = null, shown = 0;
+    return '<details class="hlbox stand" open><summary>' + flag(lid) + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        shown++; if (r[2] !== prev) { rk = shown; prev = r[2]; }
+        return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td><td><b>' + r[2] + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>' + (rows.length < 5 ? '<p class="tf-na">Très peu de joueurs relevés pour l’instant dans ce championnat.</p>' : '') + '<p class="tf-na">Les meilleurs joueurs de chaque équipe relevés pour ce championnat : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer.</p></details>';
+  }
   function renderRank() {
     var sports = [['foot', 'Foot'], ['basket', 'Basket'], ['hockey', 'Hockey sur glace']];
     var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? 'Football' : rankS === 'basket' ? 'Basket' : 'Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? 'Données du 20 déc. 2026.' : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
@@ -2253,7 +2272,13 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
         var l = LEAGUES.filter(function (x) { return x.id === id; })[0];
         return '<button type="button" class="lchip' + (rankL === id ? ' on' : '') + '" style="--lc:' + l.color + '" data-rl="' + id + '" aria-pressed="' + (rankL === id) + '">' + flag(id) + esc(l.name) + '</button>';
       }).join('');
-      h += '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>' + standHtml(rankL, true);
+      h += '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>';
+      var hasP = !!(SCORERS && SCORERS[rankL]);
+      if (!hasP) rankT = 'teams';
+      if (hasP) h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', 'Buteurs'], ['assists', 'Passeurs']].map(function (x) {
+        return '<button type="button" class="lchip' + (rankT === x[0] ? ' on' : '') + '" data-rt="' + x[0] + '" aria-pressed="' + (rankT === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>';
+      h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, rankT);
     } else if (rankS === 'basket') {
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', '%'], nbaRows('E'), Z_BB, 'Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
@@ -2269,6 +2294,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     if (b.getAttribute('data-rs')) rankS = b.getAttribute('data-rs');
+    else if (b.getAttribute('data-rt')) rankT = b.getAttribute('data-rt');
     else if (b.getAttribute('data-rl')) rankL = b.getAttribute('data-rl');
     else if (b.getAttribute('data-rb')) rankB = b.getAttribute('data-rb');
     else if (b.getAttribute('data-rh')) rankH = b.getAttribute('data-rh');
