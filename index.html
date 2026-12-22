@@ -633,6 +633,10 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 #viewActus .news-team.on{background:#FF7A45;border-color:#FF7A45;color:#101828}
 #viewActus .news-src{font:600 13px Inter,sans-serif;color:#3B4A63}
 #viewActus .m-empty{color:#101828}
+
+#viewInfo .info-go{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
+#viewInfo .info-cta{flex:1 1 180px;min-height:48px;border-radius:12px;border:2px solid #101828;background:#101828;color:#fff;font:700 15px Inter,sans-serif;padding:12px 16px}
+#viewInfo .info-cta.alt{background:#fff;color:#101828}
 </style>
 
 <div class="wrap">
@@ -645,10 +649,10 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   <nav class="tabs" role="tablist" aria-label="Pages">
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs</button>
+    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
     <button type="button" class="tab" role="tab" id="tabActus" data-view="actus" aria-selected="false">Actus</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
-    <button type="button" class="tab" role="tab" id="tabInfo" data-view="info" aria-selected="false">Info</button>
   </nav>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
@@ -3439,6 +3443,12 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     newsOnlyFav = b.getAttribute('data-nf') === '1';
     renderActus();
   });
+  $('viewInfo').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-go]') : null;
+    if (!b) return;
+    var g = b.getAttribute('data-go');
+    showView(g === 'matchs' ? lastSub : g); window.scrollTo(0, 0);
+  });
   function renderInfo() {
     $('viewInfo').innerHTML =
       '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est facultatif.</h2></div></div>' +
@@ -3456,7 +3466,8 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       '<li>Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.</li></ul></details>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
       '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
-      '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>';
+      '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>' +
+      '<div class="info-go"><button type="button" class="info-cta" data-go="' + (SITE ? 'ol' : 'matchs') + '">' + (SITE ? 'Choisir mes équipes' : 'Voir les matchs') + ' →</button><button type="button" class="info-cta alt" data-go="today">Voir les matchs du jour</button></div>';
   }
   function showView(v) {
     var mm = /^match-([a-z0-9]+)-(\d+)$/.exec(v || '');
@@ -3525,10 +3536,10 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
-    if (/^(ol|today|matchs|nhl|rank|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
+    if (/^(ol|today|matchs|nhl|rank|info|actus|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
-  showView(firstRun ? 'ol' : location.hash.slice(1));
+  showView(firstRun ? 'info' : location.hash.slice(1));
 
   startDb();
 })();
