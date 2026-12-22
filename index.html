@@ -669,6 +669,8 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 .det-share{margin-top:12px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:10px 14px;font:600 14px var(--font-body);min-height:42px}
 .share-msg{display:block;margin-top:8px;font-size:13px;color:#B8C1D1}
 .hbtns{display:flex;gap:8px;flex-wrap:wrap}
+.upd{font:500 12px var(--font-body);color:var(--muted);margin-top:8px}
+.hbtns .modebtn{margin-left:0}
 /* Mode sombre */
 html:root[data-mode="dark"] {
   --bg: #0B1220; --surface: #151F33; --ink: #EEF2FA; --muted: #A9B4CA; --line: #2C3A57; --track: #1E2A44;
@@ -748,7 +750,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   <header>
     <h1>Coup d’envoi</h1>
     <div class="eyebrow">Actus, matchs, cotes et simulateur de paris sportifs</div>
-    <div class="hbtns"><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button></div>
+    <div class="hbtns"><button type="button" class="modebtn" id="refBtn">↻ Actualiser</button><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button></div>
+    <div class="upd" id="updTxt"></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Pages">
@@ -2246,7 +2249,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
         return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + '</span></td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + '</details>';
+      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
   // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
@@ -2596,6 +2599,67 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         livePaint();
       }).catch(function () {});
     });
+  }
+  var STAND_LIVE = {};
+  var STAND_CODES = { l1: 'fra.1', l2: 'fra.2', pl: 'eng.1', ch: 'eng.2', ll: 'esp.1', sa: 'ita.1', bl: 'ger.1', ed: 'ned.1', pt: 'por.1', tr: 'tur.1', sp: 'sco.1', be: 'bel.1' };
+  function standMerge(lid, entries) {
+    var rows = STAND[lid]; if (!rows || !entries || !entries.length) return false;
+    var used = {}, hit = {}, ex = function (n) { return liveNorm(n); };
+    rows.forEach(function (r, i) {
+      var a = ex(LIVE_ALIAS[r[1]] || r[1]);
+      for (var k = 0; k < entries.length; k++) if (!used[k] && ex(entries[k].n) === a) { used[k] = 1; hit[i] = entries[k]; break; }
+    });
+    rows.forEach(function (r, i) {
+      if (hit[i]) return;
+      for (var k = 0; k < entries.length; k++) if (!used[k] && liveSame(r[1], entries[k].n)) { used[k] = 1; hit[i] = entries[k]; break; }
+    });
+    var n = Object.keys(hit).length;
+    if (n < rows.length * 0.85 || entries.length < rows.length * 0.85) return false;
+    var out = rows.map(function (r, i) { var e = hit[i]; return e ? [e.rank || r[0], r[1], e.w, e.d, e.l, e.pts] : r.slice(); });
+    out.sort(function (a, b) { return a[0] - b[0]; });
+    out.forEach(function (r, i) { r[0] = i + 1; });
+    var before = JSON.stringify(rows);
+    STAND[lid] = out; STAND_LIVE[lid] = true;
+    return JSON.stringify(out) !== before;
+  }
+  function standPoll() {
+    if (!SITE || typeof fetch !== 'function') return;
+    var changed = false, left = 0;
+    Object.keys(STAND_CODES).forEach(function (lid) {
+      left++;
+      fetch('https://site.api.espn.com/apis/v2/sports/soccer/' + STAND_CODES[lid] + '/standings').then(function (r) { return r.json(); }).then(function (j) {
+        var ch = (j && j.children) || [], ent = (ch[0] && ch[0].standings && ch[0].standings.entries) || [];
+        var list = ent.map(function (e) {
+          var st = {}; (e.stats || []).forEach(function (x) { st[x.name] = x.value; });
+          return { n: e.team && e.team.displayName, rank: st.rank, w: st.wins, d: st.ties, l: st.losses, pts: st.points };
+        }).filter(function (e) { return e.n && typeof e.w === 'number' && typeof e.pts === 'number'; });
+        if (standMerge(lid, list)) changed = true;
+      }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
+    });
+  }
+  var BUILD = '2026-12-22T17:40';
+  function buildLabel(b) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
+    var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
+    return 'Données mises à jour le ' + parseInt(m[3], 10) + ' ' + mo + ' à ' + m[4] + 'h' + m[5];
+  }
+  var lastCheck = 0;
+  function siteReload() {
+    var u = location.pathname + '?v=' + Date.now() + location.hash;
+    try { location.replace(u); } catch (e) { location.reload(); }
+  }
+  function checkNew(force) {
+    if (!SITE || typeof fetch !== 'function') return;
+    var now = Date.now();
+    if (!force && now - lastCheck < 300000) return;
+    lastCheck = now;
+    fetch(location.pathname + '?c=' + now, { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /var BUILD = '([^']+)'/.exec(t);
+      if (m && m[1] !== BUILD) {
+        var last = 0; try { last = parseInt(sessionStorage.getItem('montante-rl') || '0', 10); } catch (e) {}
+        if (force || now - last > 600000) { try { sessionStorage.setItem('montante-rl', String(now)); } catch (e) {} siteReload(); }
+      } else if (force) { var u = $('updTxt'); if (u) u.textContent = 'Déjà à jour. ' + buildLabel(BUILD); standPoll(); livePoll(); }
+    }).catch(function () {});
   }
   var shareM = null;
   var SITE_URL = 'https://math852-ai.github.io/Math/';
@@ -3833,7 +3897,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (/^(ol|today|matchs|nhl|rank|info|actus|montante|nhl-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
-  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); }
+  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
+  $('updTxt').textContent = buildLabel(BUILD);
+  $('refBtn').addEventListener('click', function () {
+    if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') $('updTxt').textContent = buildLabel(BUILD); }, 4000); }
+    else { try { refresh(); } catch (e) {} $('updTxt').textContent = 'Page actualisée. ' + buildLabel(BUILD); }
+  });
   if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun ? 'ol' : location.hash.slice(1));
 
   startDb();
