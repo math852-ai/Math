@@ -320,12 +320,17 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .searchbar input { width: 100%; font: 500 16px var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 44px 12px 14px; min-height: 48px; }
 .searchbar button { position: absolute; right: 4px; top: 4px; width: 40px; height: 40px; background: transparent; border: 0; color: var(--muted); font-size: 22px; cursor: pointer; }
 .stand-w { overflow-x: auto; margin-top: 6px; }
-.stand-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.stand-t { width: 100%; min-width: 0; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .stand-t th { text-align: right; font: 600 11px var(--font-body); color: var(--muted); padding: 4px 6px; letter-spacing: .04em; }
 .stand-t td { text-align: right; padding: 5px 6px; border-top: 1px solid var(--line, rgba(128,128,128,.25)); color: var(--ink); }
-.stand-t th:nth-child(2), .stand-t td:nth-child(2) { text-align: left; width: 100%; }
+.stand-t th:nth-child(2), .stand-t td:nth-child(2) { text-align: left; }
+.stand-t th:nth-child(n+3), .stand-t td:nth-child(n+3) { width: 34px; }
 .stand-t th:first-child, .stand-t td:first-child { text-align: center; color: var(--muted); }
 .stand-t tr.me td { background: rgba(255, 193, 7, .14); }
+.zd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: transparent; }
+.z-blue { background: #2f7bff; } .z-sky { background: #6cc3ff; } .z-orange { background: #ff9b3d; } .z-green { background: #2fbf71; } .z-amber { background: #e5b53a; } .z-red { background: #e5484d; }
+.zleg { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 2px; font-size: 12px; color: var(--muted); }
+.zl { display: inline-flex; align-items: center; }
 body.simple .tf-more, body.simple .mc-pen { display: none; }
 details.adv { margin: 14px 0; border: 1px solid var(--tk-line, var(--line)); border-radius: 10px; padding: 0 14px; }
 details.adv > summary { cursor: pointer; font: 700 15px var(--font-body); min-height: 48px; display: flex; align-items: center; list-style-position: inside; }
@@ -1903,6 +1908,33 @@ body {
     return html;
   }
 
+  // Zones du classement : [de, à, couleur, libellé]. Places européennes indicatives (le nombre de places de la saison prochaine dépend de l'indice UEFA).
+  var ZONES = {
+    l1: [[1,3,'blue','Ligue des champions'],[4,4,'sky','Qualifs Ligue des champions'],[5,5,'orange','Europa League'],[6,6,'green','Qualifs Conférence League'],[16,16,'amber','Barrage de relégation'],[17,18,'red','Relégation']],
+    pl: [[1,4,'blue','Ligue des champions'],[5,5,'orange','Europa League'],[6,6,'green','Conférence League'],[18,20,'red','Relégation']],
+    ll: [[1,4,'blue','Ligue des champions'],[5,6,'orange','Europa League'],[7,7,'green','Conférence League'],[18,20,'red','Relégation']],
+    sa: [[1,4,'blue','Ligue des champions'],[5,5,'orange','Europa League'],[6,6,'green','Conférence League'],[18,20,'red','Relégation']],
+    bl: [[1,4,'blue','Ligue des champions'],[5,5,'orange','Europa League'],[6,6,'green','Conférence League'],[16,16,'amber','Barrage de relégation'],[17,18,'red','Relégation']],
+    cl: [[1,8,'blue','Huitièmes de finale'],[9,24,'orange','Barrages'],[25,36,'red','Éliminé']],
+    el: [[1,8,'blue','Huitièmes de finale'],[9,24,'orange','Barrages'],[25,36,'red','Éliminé']],
+    ch: [[1,2,'blue','Promotion en Premier League'],[3,6,'orange','Barrages de promotion'],[22,24,'red','Relégation']],
+    l2: [[1,2,'blue','Promotion en Ligue 1'],[3,5,'orange','Barrages de promotion'],[16,16,'amber','Barrage de relégation'],[17,18,'red','Relégation']],
+    ed: [[16,16,'amber','Barrage de relégation'],[17,18,'red','Relégation']],
+    pt: [[16,16,'amber','Barrage de relégation'],[17,18,'red','Relégation']],
+    tr: [[16,18,'red','Relégation']]
+  };
+  function zoneOf(lid, rank) {
+    var z = ZONES[lid] || [];
+    for (var i = 0; i < z.length; i++) if (rank >= z[i][0] && rank <= z[i][1]) return z[i];
+    return null;
+  }
+  function zoneLegend(lid) {
+    var z = ZONES[lid];
+    if (!z) return '';
+    var seen = {}, out = '';
+    z.forEach(function (x) { if (seen[x[3]]) return; seen[x[3]] = 1; out += '<span class="zl"><span class="zd z-' + x[2] + '"></span>' + esc(x[3]) + '</span>'; });
+    return '<div class="zleg">' + out + '</div>' + (/^(l1|pl|ll|sa|bl)$/.test(lid) ? '<p class="tf-na">Places européennes indicatives : leur nombre pour la saison prochaine dépend du classement UEFA.</p>' : '');
+  }
   function standHtml(lid, force) {
     var rows = STAND[lid];
     if (!rows || (curL === 'all' && !force)) return '';
@@ -1910,8 +1942,9 @@ body {
     var fv = prefs.favs || [];
     return '<details class="hlbox stand" open><summary>Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th><th>V</th><th>N</th><th>D</th><th>Pts</th></tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div></details>';
+        var z = zoneOf(lid, r[0]);
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + r[2] + '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td><b>' + r[5] + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + '</details>';
   }
   var rankL = null;
   function renderRank() {
