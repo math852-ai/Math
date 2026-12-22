@@ -2673,7 +2673,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:21';
+  var BUILD = '2026-12-22T18:28';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3750,9 +3750,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var r = pa * (1 - pb) / (pb * (1 - pa)) * 1.25;
     return { p: Math.min(0.92, Math.max(0.08, r / (1 + r))), est: true };
   }
+  // Moyenne de points par match, saison 2026-27, au 19 déc. 2026 (nbagameshub.com). Équipes absentes : sources en désaccord.
+  var NBA_TOP = {LAL:['L. Dončić',36.5],SAS:['V. Wembanyama',31.8],OKC:['S. Gilgeous-Alexander',30.9],GSW:['S. Curry',28.9],TOR:['S. Barnes',28.1],BOS:['J. Tatum',27.2],DAL:['C. Flagg',26.6],PHX:['D. Booker',26.5],DEN:['J. Murray',25.6],NYK:['J. Brunson',25.4],CLE:['D. Mitchell',24.9],WAS:['A. Davis',24.7],ORL:['F. Wagner',24.7],SAC:['D. Acuff',24.5],PHI:['T. Maxey',24.3],DET:['C. Cunningham',24.2],POR:['T. Avdija',23.3],NOP:['Zion Williamson',22.5],HOU:['A. Şengün',22.3],IND:['P. Siakam',22.0],MEM:['T. Jerome',21.9],ATL:['N. Alexander-Walker',20.9],UTA:['K. George',20.4],LAC:['D. Garland',19.5],CHA:['B. Miller',19.0]};
   function nbaCol(ab) {
     var t = NBT[ab];
-    return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[4] + 'e ' + (t[3] === 'O' ? 'Ouest' : 'Est') + '</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div></div>';
+    return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[4] + 'e ' + (t[3] === 'O' ? 'Ouest' : 'Est') + '</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div>' + (NBA_TOP[ab] ? '<div class="tf-h">Meilleur marqueur</div><div class="tf-sc"><span>' + esc(NBA_TOP[ab][0]) + '</span><b>' + NBA_TOP[ab][1].toFixed(1).replace('.', ',') + ' pts</b></div>' : '') + '</div>';
   }
   function renderNBA() {
     var now = Date.now(), last = null, open = false;
