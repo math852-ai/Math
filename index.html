@@ -865,7 +865,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
 .lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
 .lv.lv-d .lv-g, .det-hero .lv .lv-g { color: #fff; font-weight: 600; }
-.lv .lv-g, .hero-goals .lv-g { flex-basis: 100%; display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
+.lvx .lv-g, .lv .lv-g, .hero-goals .lv-g { flex-basis: 100%; display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
 .hero-goals { text-align: center; padding: 6px 12px 0; }
 .hero-goals .lv-g { color: inherit; }
 .lv small, .lvx small { flex-basis: 100%; font-size: 11.5px; color: var(--muted); }
@@ -3030,6 +3030,45 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {});
     });
   }
+  var XDET = {}, XDETK = {};
+  function xdet(y) {
+    if (!SITE || !y || !y.id || typeof fetch !== 'function') return;
+    var key = y.sh + '-' + y.sa + y.state;
+    if (XDETK[y.id] === key) return;
+    XDETK[y.id] = key;
+    fetch('https://site.api.espn.com/apis/site/v2/sports/' + (y.sp === 'b' ? 'basketball/nba' : 'hockey/nhl') + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
+      var h = '';
+      try {
+        var nm = function (a) { return a && a.athlete && (a.athlete.displayName || a.athlete.shortName) || ''; };
+        if (y.sp === 'b') {
+          ((j && j.boxscore && j.boxscore.players) || []).forEach(function (t) {
+            var all = [];
+            (t.statistics || []).forEach(function (g) {
+              var ip = (g.labels || []).indexOf('PTS');
+              (g.athletes || []).forEach(function (p) {
+                var n = nm(p); if (!n || ip < 0) return;
+                var pt = parseFloat((p.stats || [])[ip]) || 0; if (pt > 0) all.push({ n: n, v: pt });
+              });
+            });
+            all.sort(function (x, y2) { return y2.v - x.v; });
+            if (all.length) h += '<small class="lv-g"><b>' + esc((t.team && (t.team.displayName || t.team.name)) || '') + '</b> : ' + all.slice(0, 3).map(function (q) { return esc(q.n) + ' ' + q.v + ' pts'; }).join(' · ') + '</small>';
+          });
+        } else {
+          var pl = (j && j.scoringPlays) || [];
+          if (!pl.length) pl = ((j && j.plays) || []).filter(function (q) { return q.scoringPlay; });
+          pl.forEach(function (q) {
+            var pa = (q.participants || []).map(nm).filter(Boolean);
+            var who = pa[0] || String(q.text || q.shortText || '').replace(/\s*\(.*$/, '');
+            if (!who) return;
+            var as = pa.slice(1), per = q.period && (q.period.displayValue || q.period.number), ck = q.clock && q.clock.displayValue;
+            var tm = q.team && (q.team.abbreviation || q.team.displayName) || '';
+            h += '<small class="lv-g">🏒 ' + esc(tm ? tm + ' · ' : '') + '<b>B</b> : ' + esc(who) + (ck ? ' ' + esc(ck) : '') + (per ? ' (période ' + esc(per) + ')' : '') + (as.length ? ' · <b>P</b> : ' + esc(as.join(', ')) : '') + '</small>';
+          });
+        }
+      } catch (e) {}
+      XDET[y.id] = h; try { livePaint(); } catch (e) {}
+    }).catch(function () {});
+  }
   var doneSig = '', liveDotSig = '';
   function livePaint() {
     try {
@@ -3050,6 +3089,7 @@ nav.tabs .live-dot { display: none; }
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
       if (y && y.state === 'in') xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span> <span class="lv-ck">' + esc(y.clock) + '</span><small>Cotes d’avant-match</small>';
       else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span>';
+      if (y && (y.state === 'in' || y.state === 'post')) { xdet(y); xt += XDET[y.id] || ''; }
       xe.className = xt ? 'lvx on' : 'lvx';
       if (xe.innerHTML !== xt) xe.innerHTML = xt;
     }
@@ -3467,7 +3507,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T23:47';
+  var BUILD = '2026-12-23T00:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
