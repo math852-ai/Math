@@ -363,6 +363,9 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .stn-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ts-h { margin: 12px 0 6px; font: 700 12px var(--font-body); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .ts-up { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.pt-g { font-style: normal; font-size: 13px; line-height: 1; margin-left: 2px; position: relative; }
+.pt-p .pt-g { position: absolute; top: -9px; right: -9px; margin: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.pt-g small { font: 700 9px var(--font-num); margin-left: 1px; }
 .ldot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 0 0 rgba(229,72,77,.6); animation: ldp 1.6s infinite; }
 @keyframes ldp { 70% { box-shadow: 0 0 0 7px rgba(229,72,77,0); } 100% { box-shadow: 0 0 0 0 rgba(229,72,77,0); } }
 @media (prefers-reduced-motion: reduce) { .ldot { animation: none; } }
@@ -3157,20 +3160,43 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
         var f = li / (n - 1), y = ti === 0 ? 92 - f * 34 : 8 + f * 34;
         ln.forEach(function (p, pj) {
           var x = (pj + 1) / (ln.length + 1) * 100, nm = String(p.name || '').split(' ').slice(-1)[0];
-          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><i>' + esc(p.num || '') + '</i><span>' + esc(nm) + '</span></div>';
+          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><i>' + esc(p.num || '') + '</i><span>' + esc(nm) + '</span>' + ballHtml(p.g) + '</div>';
         });
       });
     });
     if (ok < 2) return '';
     return '<div class="pitch" role="img" aria-label="Compositions placées sur le terrain"><div class="pt-mid"></div><div class="pt-circle"></div><div class="pt-box pt-top"></div><div class="pt-box pt-bot"></div><span class="pt-t pt-tt">' + esc(teams[1].n) + ' · ' + esc(teams[1].f) + '</span><span class="pt-t pt-tb">' + esc(teams[0].n) + ' · ' + esc(teams[0].f) + '</span>' + out + '</div>';
   }
+  function scorerMap(j) {
+    var m = {};
+    var put = function (n, c) { if (n) m[n] = Math.max(m[n] || 0, c); };
+    try {
+      var cnt = {};
+      ((j && j.keyEvents) || []).forEach(function (e) {
+        var tx = String((e.type && e.type.text) || e.text || '').toLowerCase();
+        if (!(e.scoringPlay || /goal/.test(tx)) || /own goal|missed|saved|disallowed/.test(tx)) return;
+        var pa = e.participants && e.participants[0] && e.participants[0].athlete;
+        var n = pa && (pa.displayName || pa.shortName); if (n) cnt[n] = (cnt[n] || 0) + 1;
+      });
+      for (var n in cnt) put(n, cnt[n]);
+      ((j && j.rosters) || []).forEach(function (r) {
+        (r.roster || []).forEach(function (p) {
+          var g = 0; (p.stats || []).forEach(function (q) { if (q && q.name === 'totalGoals') g = parseInt(q.value, 10) || 0; });
+          if (g > 0) put(p.athlete && (p.athlete.displayName || p.athlete.shortName), g);
+        });
+      });
+    } catch (e) {}
+    return m;
+  }
+  function ballHtml(n) { return n ? '<em class="pt-g" title="But">⚽' + (n > 1 ? '<small>' + n + '</small>' : '') + '</em>' : ''; }
   function lineupHtml(j) {
+    var SM = scorerMap(j);
     var ro = (j && j.rosters) || [];
     var cols = ro.map(function (r) {
       var all = r.roster || [], st = all.filter(function (p) { return p.starter; }), sub = all.filter(function (p) { return !p.starter; });
       if (!st.length) return '';
       st.sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + (ps ? ' <small>' + ps + '</small>' : '') + '</li>'; };
+      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + ballHtml(SM[n]) + (ps ? ' <small>' + ps + '</small>' : '') + '</li>'; };
       return '<div class="cp-c"><div class="cp-t">' + esc((r.team && r.team.displayName) || (r.homeAway === 'home' ? 'Domicile' : 'Extérieur')) + (r.formation ? '<small>' + esc(r.formation) + '</small>' : '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul>' +
         (sub.length ? '<details class="cp-s"><summary>Remplaçants (' + sub.length + ')</summary><ul class="cp-l">' + sub.map(li).join('') + '</ul></details>' : '') + '</div>';
     }).filter(Boolean);
@@ -3179,7 +3205,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     try {
       var tm = ro.slice().sort(function (a, b) { return (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1); }).map(function (r) {
         var st = (r.roster || []).filter(function (p) { return p.starter; }).sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey }; }) };
+        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)] }; }) };
       });
       if (tm.length === 2) pt = pitchHtml(tm);
     } catch (e) {}
@@ -3299,7 +3325,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:37';
+  var BUILD = '2026-12-22T20:40';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
