@@ -1952,7 +1952,7 @@ body {
     list.sort(cmpDay);
     curList = list;
     if (!list.length) {
-      $('mBody').innerHTML = standHtml(curL) + '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans ces données. Demande-moi de les mettre à jour.') + '</p>';
+      $('mBody').innerHTML = '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans ces données. Demande-moi de les mettre à jour.') + '</p>';
       return;
     }
     var html = '', lastKey = null;
@@ -1965,7 +1965,7 @@ body {
       }
       html += cardHtml(m, i);
     });
-    $('mBody').innerHTML = standHtml(curL) + html + '</div>';
+    $('mBody').innerHTML = html + '</div>';
   }
 
   $('lChips').addEventListener('click', function (e) {
