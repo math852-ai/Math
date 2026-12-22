@@ -3810,6 +3810,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     if (v === 'ol') renderOL();
     if (v === 'today') renderToday();
     if (v === 'matchs') { if (det) renderDetail(det); else renderMatches(); }
+    $('modeBtn').hidden = !(v === 'today' || v === 'matchs');
     try { livePaint(); } catch (e) {}
     var target = ndet ? 'nhl-' + ndet.i : det ? 'match-' + det.id : v;
     curKey = target; postView(v);
