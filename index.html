@@ -521,6 +521,69 @@ body {
 .rr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px 0;font-size:13px}.rr-d{font:600 12px var(--font-num);color:var(--muted);min-width:42px}.refresh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;font-size:12.5px;color:var(--muted)}.refresh button{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 12.5px var(--font-body)}.refmsg{flex-basis:100%}
 .mw-l{display:flex;justify-content:space-between;gap:10px;width:100%;padding:9px 0;background:transparent;border:0;border-top:1px solid var(--line);color:var(--ink);font:600 13.5px var(--font-body);text-align:left}.mw-l b{font:700 13px var(--font-num);white-space:nowrap;color:var(--c-win)}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.tchips .fchip{font-size:12.5px}
+
+/* ---------- Look Ticket : page claire, bandeau encre, cartes en tickets, orange signal ---------- */
+html:root:not([data-theme="none"]) {
+  --bg: #EEF1F5; --surface: #FFFFFF; --ink: #101828; --muted: #475467; --line: #D5DBE5;
+  --accent: #FF7A45; --accent-ink: #101828; --win: #067647; --loss: #C0262D; --warn: #B54708; --track: #E4E8EF;
+  --tint: rgba(255, 122, 69, .1); --glow: transparent;
+  --tk-bg1: #101828; --tk-bg2: #1D2939; --tk-ink: #FFFFFF; --tk-muted: #B8C1D1; --tk-line: rgba(255, 255, 255, .16);
+  --c-win: #067647; --c-loss: #C0262D; --c-pend: #B54708; --c-cyan: #C2410C; --c-violet: #5B7FA8; --c-pink: #FF7A45;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  color-scheme: light;
+}
+html:root:not([data-theme="none"]) body { background-color: var(--bg); background-image: none; }
+.tracker, .strip-in, .slip-bar { --c-win: #3DDC97; --c-loss: #FF7A7A; --c-pend: #FFB547; --c-cyan: #FF9A6E; --c-violet: #8FC6F0; }
+.sub { color: var(--ink); background: #fff; border-color: var(--line); }
+html:root:not([data-theme="none"]) .tracker, html:root:not([data-theme="none"]) .strip-in { background: #101828; border: 0; box-shadow: none; border-radius: 16px; }
+.tabs { background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.tab { color: var(--muted); }
+.tab[aria-selected="true"] { background: #101828; color: #fff; }
+header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transform: uppercase; }
+.modebtn { border-color: #101828; color: #101828; background: #fff; }
+.mcard { position: relative; border: 1px solid var(--line); border-top: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 1px 0 #D5DBE5; }
+.mcard .mc-head { font-family: var(--font-body); color: var(--muted); }
+.mcard .mc-lg { color: var(--ink); }
+.mcard .tn { font-family: var(--font-display); font-weight: 700; font-size: 22px; text-transform: uppercase; line-height: 1.05; color: var(--ink); }
+.mc-form { border-top: 2px dashed #D5DBE5; margin-top: 14px; padding-top: 14px; }
+.mc-form { position: relative; }
+.mc-form::before, .mc-form::after { content: ""; position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); top: -10px; }
+.mc-form::before { left: -24px; } .mc-form::after { right: -24px; }
+.pbar { height: 6px; background: transparent; gap: 2px; border-radius: 3px; overflow: hidden; display: flex; }
+.pbar .pb-h { background: #FF7A45; } .pbar .pb-d { background: #98A2B3; } .pbar .pb-a { background: #8FC6F0; }
+.pbar-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin: 6px 0 2px; }
+.pbar-l b { color: var(--ink); }
+.mcard .odd i { display: none; }
+.odd { background: #fff; border: 2px solid #D5DBE5; border-radius: 12px; color: var(--ink); min-height: 60px; }
+.odd small { color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.odd b { font-family: var(--font-num); color: var(--ink); }
+.odd.h, .odd.d, .odd.a { border-top-color: #D5DBE5; }
+.odd:hover { border-color: #FF7A45; }
+.odd.fav { background: #FF7A45; border-color: #FF7A45; }
+.odd.fav small, .odd.fav b { color: #101828; }
+.odd.sel { background: #FFD2BF; outline: 2px solid #101828; outline-offset: -2px; }
+.mday { font: 700 20px var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.dsec { border: 0; border-radius: 16px; background: #fff; border-top: 0; }
+.dsec-t { font-family: var(--font-display); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.mc-more { border: 1px solid #101828; color: #101828; }
+.mc-more:hover { background: #101828; color: #fff; }
+.lchip, .fchip { color: var(--ink); background: #fff; border-color: var(--line); }
+.tracker .lchip, .tracker .fchip { color: var(--tk-ink); background: rgba(255, 255, 255, .08); border-color: var(--tk-line); }
+.hlbox { color: var(--muted); } .tracker .hlbox { color: var(--tk-muted); }
+.lchip.on, .tracker .lchip.on { color: #101828; }
+.fchip.on, .tracker .fchip.on { color: #101828; background: #FF9A6E; border-color: #FF9A6E; }
+.lchip.on { color: #101828; }
+.fchip.on, .sub[aria-pressed="true"] { color: #101828; background: #FF9A6E; border-color: #FF9A6E; }
+.slip-in { box-shadow: 0 12px 30px -10px rgba(16, 24, 40, .35); }
+.slip-bar { background: #FF7A45; color: #101828; }
+.slip-n { background: #101828; color: #fff; }
+.tab[aria-selected="true"], .btn { color: #fff; }
+#betForm .btn[type="submit"] { background: #FF7A45; color: #101828; }
+.stand-t tr.me td { background: #FFE9DF; }
+.tf-lb.hot, .tf-lb.hi { background: #067647; color: #fff; }
+.tf-lb.ok { background: #1D2939; color: #fff; }
+.tf-lb.mid { background: #FFB547; color: #101828; }
+.tf-lb.low, .tf-lb.lo { background: #C0262D; color: #fff; }
 </style>
 
 <div class="wrap">
@@ -1891,7 +1954,8 @@ body {
       html += '<div class="pbar" role="img" aria-label="Chances : ' + esc(m.h) + ' ' + Math.round(m.p[0]) + ' %, nul ' + Math.round(m.p[1]) + ' %, ' + esc(m.a) + ' ' + Math.round(m.p[2]) + ' %">' +
         '<i class="pb-h" style="width:' + (m.p[0] / tot * 100).toFixed(1) + '%"></i>' +
         '<i class="pb-d" style="width:' + (m.p[1] / tot * 100).toFixed(1) + '%"></i>' +
-        '<i class="pb-a" style="width:' + (m.p[2] / tot * 100).toFixed(1) + '%"></i></div>';
+        '<i class="pb-a" style="width:' + (m.p[2] / tot * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="pbar-l"><span><b>' + Math.round(m.p[0]) + ' %</b> ' + esc(m.h) + '</span><span>Nul <b>' + Math.round(m.p[1]) + ' %</b></span><span>' + esc(m.a) + ' <b>' + Math.round(m.p[2]) + ' %</b></span></div>';
       var cls = ['h', 'd', 'a'];
       var names = [m.h, 'Nul', m.a];
       html += '<div class="odds">' + o.map(function (v, k) {
