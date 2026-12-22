@@ -1026,6 +1026,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       </div>
       <p class="hint" style="margin-top:8px">Les cotes viennent d’estimations. Remplace-les par les cotes réelles de ton bookmaker avant d’envoyer.</p>
       <div class="slip-act">
+        <button type="button" class="btn" id="slipSendBank">Envoyer dans Mes paris</button>
         <button type="button" class="btn" id="slipSend">Envoyer dans ma montante</button>
         <button type="button" class="btn ghost" id="slipClear">Vider</button>
       </div>
@@ -2643,7 +2644,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:00';
+  var BUILD = '2026-12-22T18:02';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3381,8 +3382,12 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   });
   $('slipStake').addEventListener('input', updateSlipTotals);
   $('slipClear').addEventListener('click', function () { slip = []; saveSlip(); renderSlip(); markSlip(); });
-  $('slipSend').addEventListener('click', function () {
+  $('slipSend').addEventListener('click', function () { sendSlip('montante'); });
+  $('slipSendBank').addEventListener('click', function () { sendSlip('bank'); });
+  function sendSlip(mode) {
     if (!slip.length) return;
+    bkMode = mode; try { localStorage.setItem('montante-mode', mode); } catch (e) {}
+    if (mode === 'bank' && !bkSettings()) { slipOpen = false; showView('montante'); return; }
     var o = Math.round(slipOdds() * 100) / 100, n = slip.length;
     var label = n === 1 ? slip[0].match + ' · ' + slip[0].sel : 'Combiné ' + n + ' : ' + slip.map(function (s) { return s.match.split(' - ')[0]; }).join(' + ');
     var sports = {};
@@ -3403,7 +3408,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     showView('montante');
     var f = bkMode === 'bank' && bkSettings() ? $('bkForm') : $('betForm');
     if (f.scrollIntoView) f.scrollIntoView({ block: 'center' });
-  });
+  }
 
   // ===== Bankroll : gestion pari par pari =====
   var bkMode = 'bank';
