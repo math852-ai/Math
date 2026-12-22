@@ -2692,8 +2692,23 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var a = liveNorm(LIVE_ALIAS[app] || app), e = liveNorm(espn);
     return !!a && !!e && (a === e || (e.length >= 4 && a.indexOf(e) >= 0) || (a.length >= 4 && e.indexOf(a) >= 0));
   }
+  var FIXT = null;
+  function fixTimes(h, a) {
+    if (!FIXT) {
+      FIXT = {};
+      LEAGUES.forEach(function (l) { l.m.forEach(function (m) { (FIXT[m[1] + '|' + m[2]] = FIXT[m[1] + '|' + m[2]] || []).push(Date.parse(m[0])); }); });
+    }
+    return FIXT[h + '|' + a] || [];
+  }
   function liveFind(h, a) {
-    for (var k in LIVE) { var x = LIVE[k]; if (liveSame(h, x.h) && liveSame(a, x.a)) return x; }
+    var ts = fixTimes(h, a);
+    for (var k in LIVE) {
+      var x = LIVE[k];
+      if (!(liveSame(h, x.h) && liveSame(a, x.a))) continue;
+      // même affiche mais autre compétition ou autre jour (ex. coupe ce soir, championnat dimanche) : on ignore
+      if (ts.length && x.d && !ts.some(function (t) { return Math.abs(t - x.d) < 64800000; })) continue;
+      return x;
+    }
     return null;
   }
   function liveLeg() { return '<div class="zleg"><span class="zl"><i class="ldot"></i>Match en direct</span></div>'; }
@@ -3170,7 +3185,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
             if (!h || !a) return;
             var st = ev.status && ev.status.type ? ev.status.type.state : '';
             if (code === 'all' && LIVE[ev.id] && LIVE[ev.id].code !== 'all') return;
-            LIVE[ev.id] = { id: ev.id, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+            LIVE[ev.id] = { id: ev.id, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
           } catch (e) {}
         });
         livePaint();
@@ -3214,7 +3229,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:14';
+  var BUILD = '2026-12-22T20:18';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
