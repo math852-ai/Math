@@ -2468,7 +2468,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (!leagueOn(l.id)) return;
       l.m.forEach(function (m, mi) {
         var t = Date.parse(m[0]);
-        if (t > now - 9000000 && keep(t, [m[1], m[2]], m[3])) list.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
+        if (t > now - 9000000 && !fdone(m[1], m[2]) && keep(t, [m[1], m[2]], m[3])) list.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
       });
     });
     list.sort(cmpDay);
@@ -2656,6 +2656,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     for (var k in LIVE) { var x = LIVE[k]; if (liveSame(h, x.h) && liveSame(a, x.a)) return x; }
     return null;
   }
+  function fdone(h, a) { var x = liveFind(h, a); return !!x && x.state === 'post'; }
+  function xdone(sp, h, a) { var y = LIVEX[sp + ':' + h + '-' + a]; return !!y && y.state === 'post'; }
   var liveList = [], liveSig = '';
   function liveMatches() {
     var now = Date.now(), out = [];
@@ -2730,7 +2732,15 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {});
     });
   }
+  var doneSig = '';
   function livePaint() {
+    try {
+      var ds = [];
+      for (var k1 in LIVE) if (LIVE[k1].state === 'post') ds.push(k1);
+      for (var k2 in LIVEX) if (LIVEX[k2].state === 'post') ds.push(k2);
+      var sg = ds.sort().join(',');
+      if (sg !== doneSig) { doneSig = sg; if (/^(matchs|today|nhl|nba|ol)$/.test(curKey)) refresh(); }
+    } catch (e) {}
     try { renderLive(false); } catch (e) {}
     var xs = document.querySelectorAll('.lvx');
     for (var q = 0; q < xs.length; q++) {
@@ -3027,7 +3037,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:25';
+  var BUILD = '2026-12-22T19:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3203,7 +3213,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       var lid = teamLeagueId(name), t = lid ? teamInfo(lid, name) : null, mine = [];
       LEAGUES.forEach(function (l) {
         l.m.forEach(function (m, mi) {
-          if ((m[1] === name || m[2] === name) && Date.parse(m[0]) > now - 9000000) mine.push({ t: Date.parse(m[0]), l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
+          if ((m[1] === name || m[2] === name) && Date.parse(m[0]) > now - 9000000 && !fdone(m[1], m[2])) mine.push({ t: Date.parse(m[0]), l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
         });
       });
       mine.sort(function (x, y) { return x.t - y.t; });
@@ -3233,7 +3243,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var now = Date.now();
     LEAGUES.forEach(function (l) {
       l.m.forEach(function (m, mi) {
-        if ((m[1] === 'Lyon' || m[2] === 'Lyon') && Date.parse(m[0]) > now - 9000000) olList.push({ t: Date.parse(m[0]), l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
+        if ((m[1] === 'Lyon' || m[2] === 'Lyon') && Date.parse(m[0]) > now - 9000000 && !fdone(m[1], m[2])) olList.push({ t: Date.parse(m[0]), l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
       });
     });
     olList.sort(function (x, y) { return x.t - y.t; });
@@ -3350,7 +3360,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }
   function renderNHL() {
     var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au 20 déc.</div></div>' + fbar() + '</section>', last = '', open = false, n = 0;
-    NHL_GAMES.filter(function (g) { return g.t > now - 10800000 && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
+    NHL_GAMES.filter(function (g) { return g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
       var d = dayLabel(g.t);
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
       html += nCard(g); n++;
@@ -3547,11 +3557,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     LEAGUES.forEach(function (l) {
       l.m.forEach(function (m, mi) {
         var t = Date.parse(m[0]);
-        if (t > now - 9000000 && (norm(m[1]).indexOf(q) >= 0 || norm(m[2]).indexOf(q) >= 0)) items.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi, k: 'f' });
+        if (t > now - 9000000 && !fdone(m[1], m[2]) && (norm(m[1]).indexOf(q) >= 0 || norm(m[2]).indexOf(q) >= 0)) items.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi, k: 'f' });
       });
     });
     NHL_GAMES.forEach(function (g) {
-      if (g.t > now - 10800000 && (norm(NT[g.h][0]).indexOf(q) >= 0 || norm(NT[g.a][0]).indexOf(q) >= 0)) items.push({ t: g.t, g: g, k: 'n' });
+      if (g.t > now - 10800000 && !xdone('n', g.h, g.a) && (norm(NT[g.h][0]).indexOf(q) >= 0 || norm(NT[g.a][0]).indexOf(q) >= 0)) items.push({ t: g.t, g: g, k: 'n' });
     });
     items.sort(function (x, y) { return x.t - y.t; });
     items = items.slice(0, 40);
@@ -4021,11 +4031,11 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       if (!leagueOn(l.id)) return;
       l.m.forEach(function (m, mi) {
         var t = Date.parse(m[0]);
-        if (t > now - 9000000 && keep(t, [m[1], m[2]], m[3])) items.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi, k: 'f' });
+        if (t > now - 9000000 && !fdone(m[1], m[2]) && keep(t, [m[1], m[2]], m[3])) items.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi, k: 'f' });
       });
     });
     NHL_GAMES.forEach(function (g) {
-      if (g.t > now - 10800000 && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100])) items.push({ t: g.t, g: g, k: 'n', h: g.h, a: g.a, nhl: true });
+      if (g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100])) items.push({ t: g.t, g: g, k: 'n', h: g.h, a: g.a, nhl: true });
     });
     items.sort(cmpDay);
     var dayKey = dfKey.format(new Date(now + todayOff * 86400000));
@@ -4150,7 +4160,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function renderNBA() {
     var now = Date.now(), last = null, open = false;
     var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du 22 déc. 2026. Cotes estimées.</div></div></section>';
-    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000; });
+    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000 && !xdone('b', x.g[1], x.g[2]); });
     if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
