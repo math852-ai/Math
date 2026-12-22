@@ -2894,6 +2894,14 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('teamSheet').hidden) closeSheet(); });
   var liveStatKey = '';
+  function posFr(ab) {
+    ab = String(ab || '').toUpperCase();
+    if (!ab) return '';
+    if (/^(GK|G|GARDIEN)/.test(ab)) return 'Gardien';
+    if (/^(DEF|DÉF)/.test(ab) || /^(CD|SW|D)$/.test(ab) || /B$/.test(ab) || /^CD/.test(ab)) return 'Défenseur';
+    if (/^(MIL)/.test(ab) || /M$/.test(ab) || ab === 'M') return 'Milieu';
+    return 'Attaquant';
+  }
   function statBar(label, hv, av, suf) {
     var a = parseFloat(String(hv).replace(',', '.')) || 0, b = parseFloat(String(av).replace(',', '.')) || 0, t = a + b;
     return '<div class="sb"><div class="sb-v"><b>' + esc(hv) + suf + '</b><span>' + esc(label) + '</span><b>' + esc(av) + suf + '</b></div>' +
@@ -2905,7 +2913,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       var all = r.roster || [], st = all.filter(function (p) { return p.starter; }), sub = all.filter(function (p) { return !p.starter; });
       if (!st.length) return '';
       st.sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + (p.position && p.position.abbreviation ? ' <small>' + esc(p.position.abbreviation) + '</small>' : '') + '</li>'; };
+      var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + (ps ? ' <small>' + ps + '</small>' : '') + '</li>'; };
       return '<div class="cp-c"><div class="cp-t">' + esc((r.team && r.team.displayName) || (r.homeAway === 'home' ? 'Domicile' : 'Extérieur')) + (r.formation ? '<small>' + esc(r.formation) + '</small>' : '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul>' +
         (sub.length ? '<details class="cp-s"><summary>Remplaçants (' + sub.length + ')</summary><ul class="cp-l">' + sub.map(li).join('') + '</ul></details>' : '') + '</div>';
     }).filter(Boolean);
@@ -3019,7 +3027,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:22';
+  var BUILD = '2026-12-22T19:25';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3058,7 +3066,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   function probCompo(m) {
     var c = COMPO_PROB[m.h + '|' + m.a];
     if (!c) return '';
-    var li = function (a) { return a.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join(''); };
+    var li = function (a) { return a.map(function (n) { var x = typeof n === 'string' ? [n] : n; return '<li>' + (x[2] ? '<b>' + esc(x[2]) + '</b> ' : '') + esc(x[0]) + (x[1] ? ' <small>' + esc(x[1]) + '</small>' : '') + '</li>'; }).join(''); };
     return '<section class="dsec" id="probCompo" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions probables</h3><div class="cp-cols">' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.h) + '<small>' + esc(c.hf) + '</small></div><ul class="cp-l">' + li(c.h) + '</ul></div>' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.a) + '<small>' + esc(c.af) + '</small></div><ul class="cp-l">' + li(c.a) + '</ul></div></div>' +
@@ -3285,7 +3293,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   // Meilleurs buteurs de la ligue au 20 déc. 2026, par équipe : [joueur, buts, passes, matchs joués].
   // Compos probables (football), clé « domicile|extérieur ». Source : presse, non officielle. Mise à jour par la tâche quotidienne.
   var COMPO_PROB = {
-    'Inter|Lazio': { src: 'Sports Mole', d: '20 déc.', h: ['Provedel', 'Bisseck', 'Akanji', 'Bastoni', 'Spence', 'Barella', 'Zielinski', 'Sucic', 'Dimarco', 'Lautaro Martínez', 'Thuram'], hf: '3-5-2', a: ['Mandas', 'Floriani Mussolini', 'Leite', 'Provstgaard', 'Tavares', 'Frattesi', 'Belahyane', 'Rovella', 'Isaksen', 'Noslin', 'Zaccagni'], af: '4-3-3' }
+    'Inter|Lazio': { src: 'Sports Mole', d: '20 déc.', h: [['Provedel', 'Gardien'], ['Bisseck', 'Défenseur'], ['Akanji', 'Défenseur'], ['Bastoni', 'Défenseur'], ['Spence', 'Milieu'], ['Barella', 'Milieu'], ['Zielinski', 'Milieu'], ['Sucic', 'Milieu'], ['Dimarco', 'Milieu'], ['Lautaro Martínez', 'Attaquant'], ['Thuram', 'Attaquant']], hf: '3-5-2', a: [['Mandas', 'Gardien'], ['Floriani Mussolini', 'Défenseur'], ['Leite', 'Défenseur'], ['Provstgaard', 'Défenseur'], ['Tavares', 'Défenseur'], ['Frattesi', 'Milieu'], ['Belahyane', 'Milieu'], ['Rovella', 'Milieu'], ['Isaksen', 'Attaquant'], ['Noslin', 'Attaquant'], ['Zaccagni', 'Attaquant']], af: '4-3-3' }
   };
   var detX = null;
   var NSC = {
