@@ -255,6 +255,22 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .f5 i { width: 9px; height: 9px; border-radius: 50%; display: block; }
 .f5-0 { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line); }
 .f5-V { background: #1FBF7F; } .f5-N { background: #F2A93B; } .f5-D { background: #E5484D; }
+.tinfo { margin-top: 10px; align-self: flex-start; font: 600 12.5px var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tinfo:hover { border-color: var(--accent); }
+#teamSheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(8, 14, 22, .55); }
+#teamSheet[hidden] { display: none; }
+.ts-box { width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto; background: var(--surface); color: var(--ink); border-radius: 18px 18px 0 0; padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.ts-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ts-top h3 { margin: 0; font: 700 20px var(--font-body); }
+.ts-x { font: 600 13px var(--font-body); color: var(--ink); background: transparent; border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.ts-m { display: block; width: 100%; text-align: left; margin: 0 0 8px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: transparent; color: var(--ink); font: 500 13.5px var(--font-body); cursor: pointer; }
+.ts-m .ts-d { display: block; font: 500 11.5px var(--font-num); color: var(--muted); margin-bottom: 3px; }
+.ts-m .ts-r { display: flex; align-items: center; gap: 8px; }
+.ts-m .ts-r b { font: 700 15px var(--font-num); }
+.ts-m .ts-w { width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 11px var(--font-body); color: #fff; flex: none; }
+.ts-w.V { background: #1FBF7F; } .ts-w.N { background: #F2A93B; } .ts-w.D { background: #E5484D; }
+.ts-st { margin: -2px 0 10px; padding: 8px 12px; border: 1.5px dashed var(--line); border-radius: 12px; }
+.ts-note { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .tf-rec { font: 500 11.5px var(--font-num); color: var(--muted); }
 .tf-h { font: 600 10.5px var(--font-body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
 .tf-sc { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; }
@@ -807,6 +823,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
   <div id="viewOL" hidden></div>
   <div id="viewNHL" hidden><div id="nListView"></div><div id="nDetail" hidden></div></div>
   <div id="viewLive" hidden></div>
+  <div id="teamSheet" hidden role="dialog" aria-modal="true" aria-label="Info équipe"></div>
   <div id="viewNBA" hidden><div id="bListView"></div><div id="bDetail" hidden></div></div>
   <div id="viewRank" hidden></div>
   <div id="viewInfo" hidden></div>
@@ -2036,7 +2053,8 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       '<span class="tf-lb ' + t.form[1] + '">' + t.form[0] + '</span></div>' + recBar(t) +
       '<div class="tf-rec">' + t.w + 'V · ' + t.d + 'N · ' + t.l + 'D</div>' +
       '<div class="tf-more"><div class="tf-h">Buteurs du moment</div>' + sc +
-      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div></div>';
+      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div>' +
+      '<button type="button" class="tinfo" data-tinfo="' + esc(name) + '" data-lg="' + esc(lid) + '">Info équipe <span aria-hidden="true">›</span></button></div>';
   }
   function asCard(name) {
     var l = (typeof ASSISTS !== 'undefined' && ASSISTS[name]) ? ASSISTS[name].slice(0, 2) : [];
@@ -2707,6 +2725,93 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       else ls.innerHTML = '';
     }
   }
+  // ===== Info équipe : derniers matchs et statistiques (site uniquement, source non officielle) =====
+  var TEAM_IDS = {}, TEAM_SCHED = {};
+  function domCode(name, lid) {
+    var code = null;
+    ['l1', 'pl', 'll', 'sa', 'bl', 'pt', 'ch', 'l2', 'ed', 'tr', 'sp', 'be'].forEach(function (x) { if (!code) (STAND[x] || []).forEach(function (r) { if (r[1] === name) code = LIVE_CODES[x]; }); });
+    return code || LIVE_CODES[lid] || null;
+  }
+  function espnTeamId(code, name) {
+    if (TEAM_IDS[code]) return Promise.resolve(pickId(TEAM_IDS[code], name));
+    return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams').then(function (r) { return r.json(); }).then(function (j) {
+      var list = [];
+      ((j.sports || [{}])[0].leagues || [{}])[0].teams.forEach(function (t) { list.push({ id: t.team.id, n: t.team.displayName, s: t.team.shortDisplayName || '' }); });
+      TEAM_IDS[code] = list;
+      return pickId(list, name);
+    });
+  }
+  function pickId(list, name) {
+    for (var i = 0; i < list.length; i++) if (liveSame(name, list[i].n) || (list[i].s && liveSame(name, list[i].s))) return list[i];
+    return null;
+  }
+  function scoreOf(c) { var s = c.score; return s && typeof s === 'object' ? (s.displayValue !== undefined ? s.displayValue : s.value) : s; }
+  function closeSheet() { $('teamSheet').hidden = true; $('teamSheet').innerHTML = ''; }
+  function openTeamInfo(name, lid) {
+    var sh = $('teamSheet');
+    sh.hidden = false;
+    var head = '<div class="ts-top"><h3>' + esc(name) + '</h3><button type="button" class="ts-x" id="tsClose">Fermer</button></div>';
+    var box = function (inner) { sh.innerHTML = '<div class="ts-box">' + head + inner + '</div>'; };
+    if (!SITE) { box('<p class="m-empty">Les derniers matchs et leurs statistiques sont disponibles sur le site, pas dans cette version.</p>'); return; }
+    var code = domCode(name, lid);
+    if (!code) { box('<p class="m-empty">Pas de données pour cette équipe.</p>'); return; }
+    box('<p class="ts-note">Chargement…</p>');
+    var done = function (items) {
+      if (!items || !items.length) { box('<p class="m-empty">Aucun match récent trouvé pour cette équipe.</p>'); return; }
+      sh._items = items; sh._code = code;
+      box('<p class="ts-note" style="margin:0 0 10px">Derniers matchs, du plus récent au plus ancien. Touche un match pour voir ses statistiques.</p>' + items.map(function (m, i) {
+        return '<button type="button" class="ts-m" data-ti="' + i + '"><span class="ts-d">' + esc(m.d) + ' · ' + esc(m.comp) + '</span><span class="ts-r"><span class="ts-w ' + m.res + '">' + (m.res === 'V' ? 'V' : m.res === 'N' ? 'N' : 'D') + '</span><span>' + esc(m.h) + '</span><b>' + esc(m.sh) + ' - ' + esc(m.sa) + '</b><span>' + esc(m.a) + '</span></span></button><div class="ts-st" id="tsSt' + i + '" hidden></div>';
+      }).join('') + '<p class="ts-note">Source non officielle : résultats et statistiques peuvent contenir des erreurs ou manquer.</p>');
+    };
+    if (TEAM_SCHED[code + '|' + name]) { done(TEAM_SCHED[code + '|' + name]); return; }
+    espnTeamId(code, name).then(function (t) {
+      if (!t) throw new Error('id');
+      return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams/' + t.id + '/schedule').then(function (r) { return r.json(); }).then(function (j) {
+        var out = [];
+        (j.events || []).forEach(function (ev) {
+          try {
+            var c = ev.competitions[0];
+            if (!(c.status && c.status.type && c.status.type.completed)) return;
+            var h, a, me = null;
+            c.competitors.forEach(function (x) { if (x.homeAway === 'home') h = x; else a = x; });
+            var sh = parseInt(scoreOf(h), 10), sa = parseInt(scoreOf(a), 10);
+            var isHome = String(h.team.id) === String(t.id);
+            var mine = isHome ? sh : sa, theirs = isHome ? sa : sh;
+            out.push({ id: ev.id, t: Date.parse(ev.date), d: new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Europe/Paris' }).format(new Date(ev.date)), comp: (ev.league && ev.league.abbreviation) || (ev.seasonType && ev.seasonType.name) || '', h: h.team.displayName, a: a.team.displayName, sh: sh, sa: sa, res: mine > theirs ? 'V' : mine < theirs ? 'D' : 'N' });
+          } catch (e) {}
+        });
+        out.sort(function (x, y) { return y.t - x.t; });
+        out = out.slice(0, 6);
+        TEAM_SCHED[code + '|' + name] = out;
+        done(out);
+      });
+    }).catch(function () { box('<p class="m-empty">Impossible de charger les derniers matchs pour l’instant.</p>'); });
+  }
+  function teamMatchStats(i) {
+    var sh = $('teamSheet'), m = sh._items && sh._items[i], el = $('tsSt' + i);
+    if (!m || !el) return;
+    if (!el.hidden) { el.hidden = true; return; }
+    el.hidden = false;
+    if (el.innerHTML) return;
+    el.innerHTML = '<p class="ts-note" style="margin:0">Chargement…</p>';
+    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + sh._code + '/summary?event=' + encodeURIComponent(m.id)).then(function (r) { return r.json(); }).then(function (j) {
+      var by = {};
+      ((j && j.boxscore && j.boxscore.teams) || []).forEach(function (t) { var d = {}; (t.statistics || []).forEach(function (x) { d[x.name] = x.displayValue; }); by[t.homeAway || ''] = d; });
+      var H = by.home, A = by.away;
+      var rows = H && A ? [['Possession', 'possessionPct', '%'], ['Tirs', 'totalShots', ''], ['Tirs cadrés', 'shotsOnTarget', ''], ['Corners', 'wonCorners', ''], ['Fautes', 'foulsCommitted', ''], ['Cartons jaunes', 'yellowCards', ''], ['Cartons rouges', 'redCards', '']].filter(function (r) { return H[r[1]] !== undefined && A[r[1]] !== undefined; }) : [];
+      el.innerHTML = rows.length ? '<div class="cmp-r cmp-h"><div class="ch">' + esc(m.h) + '</div><span></span><div class="ca">' + esc(m.a) + '</div></div>' + rows.map(function (r) { return cmpRow(r[0], '<b>' + esc(H[r[1]]) + r[2] + '</b>', '<b>' + esc(A[r[1]]) + r[2] + '</b>'); }).join('') : '<p class="ts-note" style="margin:0">Statistiques non disponibles pour ce match.</p>';
+    }).catch(function () { el.innerHTML = '<p class="ts-note" style="margin:0">Statistiques non disponibles pour ce match.</p>'; });
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-tinfo]') : null;
+    if (t) { e.stopPropagation(); openTeamInfo(t.getAttribute('data-tinfo'), t.getAttribute('data-lg')); return; }
+    var sh = $('teamSheet');
+    if (sh.hidden) return;
+    if (e.target.id === 'tsClose' || e.target === sh) { closeSheet(); return; }
+    var m = e.target.closest ? e.target.closest('[data-ti]') : null;
+    if (m) teamMatchStats(parseInt(m.getAttribute('data-ti'), 10));
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('teamSheet').hidden) closeSheet(); });
   var liveStatKey = '';
   function liveStats(y, el) {
     var key = y.id + y.sh + y.sa + y.clock;
@@ -2787,7 +2892,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:49';
+  var BUILD = '2026-12-22T18:50';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
