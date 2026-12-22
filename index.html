@@ -646,13 +646,73 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 .mcard .mc-head { background: #101828; color: #fff; margin: -14px -14px 14px; padding: 10px 14px; align-items: center; font-weight: 600; letter-spacing: .02em; }
 .mcard .mc-head .mc-lg { color: #fff; font-weight: 700; }
 
+
+/* Info en couleur */
+#viewInfo .info-hl{font-style:normal;color:#FF7A45}
+#viewInfo .info-c{margin-top:12px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--ic);border-radius:14px;padding:14px 14px 6px;color:var(--ink)}
+#viewInfo .info-c h3{margin:0 0 10px;font:700 20px/1.1 'Barlow Condensed',Inter,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--ic)}
+#viewInfo .info-c .info-l{padding:0;list-style:none;color:var(--ink)}
+#viewInfo .info-c .info-l li{display:flex;gap:12px;align-items:flex-start;margin:0 0 12px}
+#viewInfo .ic{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ic) 14%,transparent);color:var(--ic)}
+#viewInfo .info-c .info-l li>span:last-child{min-width:0;padding-top:5px}
+/* À la une */
+.une{margin:16px 0 4px}
+.une-t{margin:0 0 8px;font:700 20px var(--font-display);letter-spacing:.14em;text-transform:uppercase;color:#FF7A45}
+.une-g{display:flex;flex-direction:column;gap:10px}
+.une-c{display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;background:#101828;color:#fff;border:0;border-left:5px solid var(--lc,#FF7A45);border-radius:14px;padding:14px;font-family:var(--font-body)}
+.une-m{display:flex;align-items:center;gap:6px;font-size:12px;color:#B8C1D1;flex-wrap:wrap}
+.une-tm{font:700 24px/1.05 var(--font-display);text-transform:uppercase;letter-spacing:.02em}
+.une-tm i{font:600 12px var(--font-body);color:#B8C1D1;margin:0 4px}
+.une-o{display:flex;gap:8px}
+.une-o b{flex:1;text-align:center;background:rgba(255,255,255,.1);border-radius:8px;padding:8px 0;font:600 15px var(--font-num)}
+/* Partager */
+.det-share{margin-top:12px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:10px;padding:10px 14px;font:600 14px var(--font-body);min-height:42px}
+.share-msg{display:block;margin-top:8px;font-size:13px;color:#B8C1D1}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+/* Mode sombre */
+html:root[data-mode="dark"] {
+  --bg: #0B1220; --surface: #151F33; --ink: #EEF2FA; --muted: #A9B4CA; --line: #2C3A57; --track: #1E2A44;
+  --tint: rgba(255, 122, 69, .14); color-scheme: dark;
+}
+html[data-mode="dark"] body { background-color: var(--bg); color: var(--ink); }
+html[data-mode="dark"] .tracker, html[data-mode="dark"] .strip-in { background: #1B2740; border: 1px solid #2C3A57; }
+html[data-mode="dark"] .tabs, html[data-mode="dark"] .sub, html[data-mode="dark"] .lchip, html[data-mode="dark"] .fchip,
+html[data-mode="dark"] .mcard, html[data-mode="dark"] .odd, html[data-mode="dark"] .dsec, html[data-mode="dark"] .hlbox,
+html[data-mode="dark"] .modebtn, html[data-mode="dark"] #viewInfo .info-c, html[data-mode="dark"] #viewActus .news-c,
+html[data-mode="dark"] #viewActus .news-team { background: var(--surface); color: var(--ink); border-color: var(--line); }
+html[data-mode="dark"] .tracker .lchip, html[data-mode="dark"] .tracker .fchip { background: rgba(255,255,255,.08); color: #fff; }
+html[data-mode="dark"] .tab[aria-selected="true"] { background: #FF7A45; color: #101828; }
+html[data-mode="dark"] .lchip.on, html[data-mode="dark"] .tracker .lchip.on { color: #101828; }
+html[data-mode="dark"] .odd.fav { background: #FF7A45; border-color: #FF7A45; }
+html[data-mode="dark"] .odd.fav small, html[data-mode="dark"] .odd.fav b { color: #101828; }
+html[data-mode="dark"] .mc-form { border-top-color: #2C3A57; }
+html[data-mode="dark"] .mc-more, html[data-mode="dark"] .info-cta.alt { border-color: #EEF2FA; color: #EEF2FA; background: transparent; }
+html[data-mode="dark"] .mc-more:hover { background: #EEF2FA; color: #101828; }
+html[data-mode="dark"] #viewActus .news-c, html[data-mode="dark"] #viewActus .news-t { color: var(--ink); }
+html[data-mode="dark"] #viewActus .news-d, html[data-mode="dark"] #viewActus .news-src { color: var(--muted); }
+html[data-mode="dark"] #viewActus .news-team.on { background: #FF7A45; border-color: #FF7A45; color: #101828; }
+html[data-mode="dark"] #viewActus .news-tag { background: #2C3A57; }
+html[data-mode="dark"] #viewInfo .info-c .info-l, html[data-mode="dark"] #viewInfo .info-c .info-l b { color: var(--ink); }
+html[data-mode="dark"] #viewInfo .info-cta { background: #FF7A45; border-color: #FF7A45; color: #101828; }
+html[data-mode="dark"] header h1, html[data-mode="dark"] .modebtn { color: var(--ink); }
+html[data-mode="dark"] .mday, html[data-mode="dark"] .dsec-t { color: var(--muted); }
+html[data-mode="dark"] .mcard .tn, html[data-mode="dark"] .mcard .mc-lg { color: var(--ink); }
+html[data-mode="dark"] .mcard .mc-head { color: #fff; }
+html[data-mode="dark"] .pbar-l b, html[data-mode="dark"] .odd b, html[data-mode="dark"] .odd small { color: var(--ink); }
+html[data-mode="dark"] .odd.fav small, html[data-mode="dark"] .odd.fav b { color: #101828; }
+html[data-mode="dark"] .mc-form::before, html[data-mode="dark"] .mc-form::after { background: var(--bg); }
+html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea { background: #0F1930; color: var(--ink); border-color: var(--line); }
+html[data-mode="dark"] .m-empty, html[data-mode="dark"] .hint, html[data-mode="dark"] .tf-na { color: var(--muted); }
+html[data-mode="dark"] #viewInfo .info-c h3, html[data-mode="dark"] #viewInfo .ic { color: color-mix(in srgb, var(--ic) 45%, #fff); }
+html[data-mode="dark"] .mw-l b, html[data-mode="dark"] .mw-l span { color: #7EE8B5; }
+html[data-mode="dark"] .mw-l span { color: var(--ink); }
 </style>
 
 <div class="wrap">
   <header>
     <h1>Coup d’envoi</h1>
     <div class="eyebrow">Actus, matchs, cotes et simulateur de paris sportifs</div>
-    <button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button>
+    <div class="hbtns"><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button></div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Pages">
@@ -2404,6 +2464,18 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var note = ASSIST_FULL[lid] ? 'Meilleurs passeurs du championnat (passes décisives en championnat). Les sources peuvent différer d’une passe.' : 'Je n’ai que les 10 premiers passeurs d’Europe pour ce championnat, donc la liste est incomplète.';
     return '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Passeurs du moment</h3><p class="dsec-s">' + note + '</p><div class="sc-cols">' + asList(lid, m.h, 'var(--c-cyan)') + asList(lid, m.a, 'var(--c-pend)') + '</div></section>';
   }
+  var shareM = null;
+  var SITE_URL = 'https://math852-ai.github.io/Math/';
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('#shareBtn') : null;
+    if (!b || !shareM) return;
+    var m = shareM, tx = m.h + ' - ' + m.a + ' (' + m.l.name + '), ' + dayLabel(m.t).toLowerCase() + ' à ' + dfHour.format(new Date(m.t));
+    if (m.p) tx += '\nCotes estimées : ' + m.h + ' ' + fmtOdd(oddOf(m.p[0])) + ' · nul ' + fmtOdd(oddOf(m.p[1])) + ' · ' + m.a + ' ' + fmtOdd(oddOf(m.p[2])) + ' (à vérifier chez ton bookmaker)';
+    tx += '\n' + SITE_URL;
+    var say = function (t) { var r = $('shareMsg'); if (r) r.textContent = t; };
+    var copy = function () { try { navigator.clipboard.writeText(tx).then(function () { say('Texte copié, colle-le dans ta conversation.'); }, function () { say('Copie impossible : sélectionne le texte de la page.'); }); } catch (x) { say('Copie impossible : sélectionne le texte de la page.'); } };
+    if (navigator.share) { try { navigator.share({ text: tx }).catch(function (er) { if (!er || er.name !== 'AbortError') copy(); }); } catch (x) { copy(); } } else copy();
+  });
   function renderDetail(m) {
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
     var day = dayLabel(m.t);
@@ -2415,6 +2487,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
       '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '<span class="rk">' + (a ? ord(a.rank) + ' du classement' : '') + '</span></div></div>';
     detMarkets = [];
     mkMatch = m.h + ' - ' + m.a;
+    shareM = m;
     var mk = null;
     if (m.p) {
       var tot = m.p[0] + m.p[1] + m.p[2];
@@ -2422,7 +2495,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
         '<i class="pb-h" style="width:' + (m.p[0] / tot * 100).toFixed(1) + '%"></i><i class="pb-d" style="width:' + (m.p[1] / tot * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (m.p[2] / tot * 100).toFixed(1) + '%"></i></div>' +
         '<div class="det-leg"><span class="l-h">' + Math.round(m.p[0]) + ' %</span><span class="l-d">Nul ' + Math.round(m.p[1]) + ' %</span><span class="l-a">' + Math.round(m.p[2]) + ' %</span></div>';
     }
-    html += '</section>';
+    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section>';
 
     if (m.p) {
       mk = marketGroups(m);
@@ -2842,6 +2915,18 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     document.querySelectorAll('details.adv').forEach(function (d) { d.open = !prefs.simple; });
     document.body.classList.toggle('simple', !!prefs.simple);
   }
+  function applyTheme() {
+    var d = false;
+    try { d = localStorage.getItem('montante-theme') === 'dark'; } catch (e) {}
+    document.documentElement.setAttribute('data-mode', d ? 'dark' : 'light');
+    var t = $('themeBtn'); if (t) { t.textContent = d ? 'Mode clair' : 'Mode sombre'; t.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+  }
+  $('themeBtn').addEventListener('click', function () {
+    var d = document.documentElement.getAttribute('data-mode') === 'dark';
+    try { localStorage.setItem('montante-theme', d ? 'light' : 'dark'); } catch (e) {}
+    applyTheme();
+  });
+  applyTheme();
   $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); });
   applyMode();
 
@@ -3283,6 +3368,22 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     if (as3.length) h += '<h4 class="mk-t">Les meilleurs passeurs en jeu</h4>' + as3.map(function (x) { return line(x.it, esc(x.n) + ' (' + x.v + ' passes)'); }).join('');
     return h + '<p class="hint">Sur les 2 prochains jours de matchs. Cotes estimées. Appuie sur une ligne pour ouvrir le match.</p></section>';
   }
+  var UNE_W = { cl: 5, pl: 4, ll: 4, sa: 4, l1: 4, bl: 3.5, el: 3 };
+  function laUne(items, days) {
+    var now = Date.now(), fi = items.filter(function (it) { return it.k === 'f' && it.p && it.t > now; }), ds = [];
+    fi.forEach(function (it) { var k = dfKey.format(new Date(it.t)); if (ds.indexOf(k) < 0 && ds.length < 2) ds.push(k); });
+    var c = fi.filter(function (it) { return ds.indexOf(dfKey.format(new Date(it.t))) >= 0; }).map(function (it) {
+      var sc = (UNE_W[it.l.id] || 2) + (isFav(it.h) || isFav(it.a) ? 6 : 0) + 2 * (1 - Math.abs(it.p[0] - it.p[2]) / 100);
+      return { it: it, sc: sc };
+    }).sort(function (x, y) { return y.sc - x.sc; }).slice(0, 3);
+    if (!c.length) return '';
+    return '<section class="une" aria-label="À la une"><h3 class="une-t">À la une</h3><div class="une-g">' + c.map(function (x) {
+      var m = x.it, o = m.p.map(function (v) { return oddOf(v); });
+      return '<button type="button" class="une-c" data-open="' + m.id + '" style="--lc:' + m.l.color + '"><span class="une-m">' + flag(m.l.id) + esc(m.l.name) + ' · ' + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span>' +
+        '<span class="une-tm">' + esc(m.h) + ' <i>vs</i> ' + esc(m.a) + '</span>' +
+        '<span class="une-o"><b>' + fmtOdd(o[0]) + '</b><b>' + fmtOdd(o[1]) + '</b><b>' + fmtOdd(o[2]) + '</b></span></button>';
+    }).join('') + '</div></section>';
+  }
   function renderToday() {
     var now = Date.now(), items = [];
     LEAGUES.forEach(function (l) {
@@ -3301,6 +3402,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     todayList = [];
     var html = '<section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Les 2 prochains jours avec des matchs. Données du ' + SNAPSHOT + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : 'Aucun match à venir dans mes données.') + '</p>';
+    html += laUne(items, days);
     html += mustWatch(items, days);
     days.slice(0, 2).forEach(function (day) {
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
@@ -3461,21 +3563,36 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
     var g = b.getAttribute('data-go');
     showView(g === 'matchs' ? lastSub : g); window.scrollTo(0, 0);
   });
+  function ico(k, c) {
+    var P = {
+      match: '<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/>',
+      ticket: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+      book: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+      rank: '<path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/>',
+      news: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+      info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'
+    };
+    return '<span class="ic" style="--ic:' + c + '"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[k] + '</svg></span>';
+  }
   function renderInfo() {
+    var G = '#067647', B = '#2E6BB0', O = '#FF7A45';
+    function li(k, c, t) { return '<li>' + ico(k, c) + '<span>' + t + '</span></li>'; }
     $('viewInfo').innerHTML =
-      '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est facultatif.</h2></div></div>' +
+      '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est <em class="info-hl">facultatif</em>.</h2></div></div>' +
       '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
-      '<details class="hlbox info-b" open><summary>Ce que tu peux faire</summary><ul class="info-l">' +
-      '<li><b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.</li>' +
-      '<li><b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.</li>' +
-      '<li><b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.</li>' +
-      '<li><b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.</li>' +
-      '<li><b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.</li></ul></details>' +
-      '<details class="hlbox info-b" open><summary>Bon à savoir</summary><ul class="info-l">' +
-      '<li>Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.</li>' +
-      '<li>Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.</li>' +
-      '<li>L’appli ne prend aucun pari et n’est liée à aucun bookmaker.</li>' +
-      '<li>Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.</li></ul></details>' +
+      '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
+      li('match', G, '<b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.') +
+      li('ticket', G, '<b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.') +
+      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.') +
+      li('rank', G, '<b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.') +
+      li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.') +
+      '</ul></section>' +
+      '<section class="info-c" style="--ic:' + B + '"><h3>Bon à savoir</h3><ul class="info-l">' +
+      li('info', B, 'Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.') +
+      li('info', B, 'Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.') +
+      li('info', B, 'L’appli ne prend aucun pari et n’est liée à aucun bookmaker.') +
+      li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.') +
+      '</ul></section>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
       '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
       '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>' +
