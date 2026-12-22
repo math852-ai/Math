@@ -698,6 +698,8 @@ html[data-mode="dark"] #viewActus .news-tag { background: #2C3A57; }
 html[data-mode="dark"] :is(#viewInfo, #gate) .info-c .info-l, html[data-mode="dark"] :is(#viewInfo, #gate) .info-c .info-l b { color: var(--ink); }
 html[data-mode="dark"] :is(#viewInfo, #gate) .info-cta { background: #FF7A45; border-color: #FF7A45; color: #101828; }
 html[data-mode="dark"] header h1, html[data-mode="dark"] .modebtn { color: var(--ink); }
+html[data-mode="dark"] #dayBar .sub { background: rgba(229,72,77,.18); border-color: rgba(229,72,77,.55); color: #FFD9DA; }
+html[data-mode="dark"] #dayBar .sub[aria-pressed="true"] { background: #E5484D; border-color: #E5484D; color: #fff; }
 html[data-mode="dark"] .mday, html[data-mode="dark"] .dsec-t { color: var(--muted); }
 html[data-mode="dark"] .mcard .tn, html[data-mode="dark"] .mcard .mc-lg { color: var(--ink); }
 html[data-mode="dark"] .mcard .mc-head { color: #fff; }
@@ -2638,7 +2640,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T18:30';
+  var BUILD = '2026-12-22T18:40';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
