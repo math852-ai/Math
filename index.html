@@ -3014,7 +3014,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T19:18';
+  var BUILD = '2026-12-22T19:21';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3057,7 +3057,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     return '<section class="dsec" id="probCompo" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions probables</h3><div class="cp-cols">' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.h) + '<small>' + esc(c.hf) + '</small></div><ul class="cp-l">' + li(c.h) + '</ul></div>' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.a) + '<small>' + esc(c.af) + '</small></div><ul class="cp-l">' + li(c.a) + '</ul></div></div>' +
-      '<p class="hint">Prévision de la presse (' + esc(c.src) + ', ' + esc(c.d) + '), pas la compo officielle. Elle est remplacée par la vraie compo dès qu’elle sort.</p></section>';
+      (c.off ? '<p class="hint">Compo officielle relevée (' + esc(c.src) + ', ' + esc(c.d) + ').</p></section>' : '<p class="hint">Prévision de la presse (' + esc(c.src) + ', ' + esc(c.d) + '), pas la compo officielle. Elle est remplacée par la vraie compo dès qu’elle sort.</p></section>');
   }
   function renderDetail(m) {
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
