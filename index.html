@@ -897,7 +897,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
 
   <nav class="tabs" role="tablist" aria-label="Pages">
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false">Aujourd’hui</button>
-    <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false">En direct<span id="liveDot" class="live-dot" hidden></span></button>
+    <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false">En direct<span id="liveCnt"></span><span id="liveDot" class="live-dot" hidden></span></button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false">Matchs &amp; cotes</button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true">Mes paris</button>
     <button type="button" class="tab" role="tab" id="tabRank" data-view="rank" aria-selected="false">Classement</button>
@@ -2817,6 +2817,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
     var list = liveMatches();
     var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + (m.live.ht ? 'h' : ''); }).join('|');
     var dot = $('liveDot'); if (dot) dot.hidden = !list.length;
+    var lc = $('liveCnt'); if (lc) lc.textContent = list.length ? ' (' + list.length + ')' : '';
     if ($('viewLive').hidden) return;
     if (!force && sig === liveSig) return;
     liveSig = sig; liveList = [];
@@ -3352,7 +3353,7 @@ html[data-mode="dark"] .tabs .tab[aria-selected="true"] { color: var(--ti); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-22T20:57';
+  var BUILD = '2026-12-22T21:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
