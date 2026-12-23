@@ -3962,7 +3962,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:41';
+  var BUILD = '2026-12-23T02:47';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4041,7 +4041,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
     var day = dayLabel(m.t);
     var html = '<button type="button" class="back" id="mBack">← Tous les matchs</button>';
-    html += '<section class="tracker det-hero" style="--lc:' + m.l.color + '" aria-label="Match">' +
+    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:' + m.l.color + '" aria-label="Match">' +
       '<div class="det-meta">' + esc(m.l.name) + ' · ' + esc(day) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</div>' + venueHtml('f', m.h, m.l.id).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '<span class="rk">' + (h ? ord(h.rank) + ' du classement' : '') + '</span></div>' +
       '<span class="vs">vs</span>' +
@@ -4351,7 +4351,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   function renderNDetail(g) {
     var th = NT[g.h], ta = NT[g.a], hn = th[0], an = ta[0], pa = 1 - g.p;
     var html = '<button type="button" class="back" id="nBack">← Tous les matchs NHL</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
-    html += '<section class="tracker det-hero" style="--lc:#7AD7FF"><div class="det-meta">NHL · ' + esc(dayLabel(g.t)) + ' · ' + esc(dfHour.format(new Date(g.t))) + '</div>' + venueHtml('n', g.h).replace('mc-venue', 'mc-venue det-venue') +
+    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#7AD7FF"><div class="det-meta">NHL · ' + esc(dayLabel(g.t)) + ' · ' + esc(dfHour.format(new Date(g.t))) + '</div>' + venueHtml('n', g.h).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="det-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '<span class="rk">' + ord(th[2]) + ' ' + (th[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '<span class="rk">' + ord(ta[2]) + ' ' + (ta[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
@@ -5203,7 +5203,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   function renderBDetail(i) {
     var g = NBA_GAMES[i], q = nbaP(g), p = q.p, pa = 1 - p, th = NBT[g[1]], ta = NBT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
     var html = '<button type="button" class="back" id="bBack">← Tous les matchs NBA</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
-    html += '<section class="tracker det-hero" style="--lc:#FF9B54"><div class="det-meta">NBA · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('b', g[1]).replace('mc-venue', 'mc-venue det-venue') +
+    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">NBA · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('b', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="b" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[4] + 'e ' + (th[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[4] + 'e ' + (ta[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
       last5Html(g[1], g[2], FORMB) +
