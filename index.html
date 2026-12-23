@@ -512,20 +512,26 @@ details.adv[open] { padding-bottom: 14px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .est-note { color: #FF8A94; background: rgba(255, 77, 109, .14); border-color: #FF4D6D; } }
 :root[data-theme="dark"] .est-note { color: #FF8A94; background: rgba(255, 77, 109, .14); border-color: #FF4D6D; }
 
-.pitch { position: relative; width: 100%; max-width: 400px; aspect-ratio: 2 / 3; margin: 10px auto 14px; border-radius: 12px; background: repeating-linear-gradient(180deg, #2C8A4B 0, #2C8A4B 11.1%, #339A54 11.1%, #339A54 22.2%); border: 2px solid #E9F5EC; box-sizing: border-box; overflow: hidden; }
-.pt-mid { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255,255,255,.7); }
-.pt-circle { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,.7); border-radius: 50%; transform: translate(-50%, -50%); }
-.pt-box { position: absolute; left: 25%; right: 25%; height: 13%; border: 2px solid rgba(255,255,255,.7); box-sizing: border-box; }
+.pt-fm { display: flex; justify-content: space-between; align-items: center; max-width: 400px; margin: 10px auto 0; padding: 8px 12px; background: #0c1822; color: #fff; border-radius: 12px 12px 0 0; font: 700 12px var(--font-body); letter-spacing: .06em; }
+.pt-fm b { font-weight: 700; opacity: .85; }
+.pitch { position: relative; width: 100%; max-width: 400px; aspect-ratio: 5 / 8; margin: 0 auto 14px; border-radius: 0 0 12px 12px; background: repeating-linear-gradient(180deg, #0d2230 0, #0d2230 12.5%, #10283a 12.5%, #10283a 25%); border: 2px solid #3b4a58; box-sizing: border-box; overflow: hidden; }
+.pt-mid { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255,255,255,.28); }
+.pt-circle { position: absolute; left: 50%; top: 50%; width: 26%; aspect-ratio: 1; border: 2px solid rgba(255,255,255,.28); border-radius: 50%; transform: translate(-50%, -50%); }
+.pt-box { position: absolute; left: 22%; right: 22%; height: 14%; border: 2px solid rgba(255,255,255,.28); box-sizing: border-box; }
 .pt-top { top: -2px; border-top: 0; }
 .pt-bot { bottom: -2px; border-bottom: 0; }
-.pt-t { position: absolute; left: 8px; font: 700 11px var(--font-body); color: #fff; background: rgba(0,0,0,.45); border-radius: 6px; padding: 2px 8px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-t { position: absolute; left: 8px; font: 700 11px var(--font-body); color: #fff; background: rgba(0,0,0,.5); border-radius: 6px; padding: 2px 8px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; z-index: 2; }
 .pt-tt { top: 6px; }
 .pt-tb { bottom: 6px; }
-.pt-p { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 62px; }
-.pt-p i { display: flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; font: 700 12px var(--font-num); font-style: normal; border: 2px solid #fff; box-sizing: border-box; }
-.pt-p.ph i { background: #0B5CAD; color: #fff; }
-.pt-p.pa i { background: #FFC857; color: #14161A; }
-.pt-p span { font: 600 10.5px var(--font-body); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-p { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; z-index: 1; }
+.pt-f { position: relative; display: block; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #1d3447; border: 2px solid #3b4a58; box-sizing: border-box; }
+.pt-p.ph .pt-f { border-color: #3C8DE0; } .pt-p.pa .pt-f { border-color: #FFC857; }
+.pt-f u { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; font: 700 13px var(--font-num); }
+.pt-f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; background: #1d3447; }
+.pt-n { font: 600 10.5px/1.2 var(--font-body); color: #fff; background: rgba(0,0,0,.6); border-radius: 5px; padding: 1px 5px; max-width: 74px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pt-n i { font-style: normal; font-weight: 400; opacity: .75; }
+.pt-p .pt-g { position: absolute; top: -4px; right: 6px; margin: 0; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.pt-so { position: absolute; top: -4px; left: 2px; background: #D23F45; color: #fff; border-radius: 8px; padding: 0 4px; font: 700 9px/14px var(--font-num); }
 
 .mfav { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; margin: -8px 6px -8px -8px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; border-radius: 50%; vertical-align: middle; }
 .mc-head .mfav { color: #fff; opacity: .75; }
@@ -3506,7 +3512,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       '<div class="sb-bar"><i class="sb-h" style="flex:' + (t ? a : 1) + '"></i><i class="sb-a" style="flex:' + (t ? b : 1) + '"></i></div></div>';
   }
   // Terrain : équipes = [{ n: nom, f: '4-3-3', p: [{ name, num }] }] (gardien en premier), domicile en bas, extérieur en haut.
-  function pitchHtml(teams) {
+  function pitchHtml(teams, prob) {
     var out = '', ok = 0;
     teams.forEach(function (t, ti) {
       var rows = String(t.f || '').split('-').map(function (x) { return parseInt(x, 10); }).filter(function (x) { return x > 0; });
@@ -3517,15 +3523,15 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       rows.forEach(function (c) { lines.push(t.p.slice(k, k + c)); k += c; });
       var n = lines.length;
       lines.forEach(function (ln, li) {
-        var f = li / (n - 1), y = ti === 0 ? 92 - f * 34 : 8 + f * 34;
+        var f = li / (n - 1), y = ti === 0 ? 91 - f * 36 : 9 + f * 36;
         ln.forEach(function (p, pj) {
           var x = (pj + 1) / (ln.length + 1) * 100, nm = String(p.name || '').split(' ').slice(-1)[0];
-          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><i>' + esc(p.num || '') + '</i><span>' + esc(nm) + '</span>' + ballHtml(p.g) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
+          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><span class="pt-f"><u>' + esc(p.num || '') + '</u>' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span><span class="pt-n"><i>' + esc(p.num || '') + '</i> ' + esc(nm) + '</span>' + ballHtml(p.g) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
         });
       });
     });
     if (ok < 2) return '';
-    return '<div class="pitch" role="img" aria-label="Compositions placées sur le terrain"><div class="pt-mid"></div><div class="pt-circle"></div><div class="pt-box pt-top"></div><div class="pt-box pt-bot"></div><span class="pt-t pt-tt">' + esc(teams[1].n) + ' · ' + esc(teams[1].f) + '</span><span class="pt-t pt-tb">' + esc(teams[0].n) + ' · ' + esc(teams[0].f) + '</span>' + out + '</div>';
+    return '<div class="pt-fm"><span>' + esc(teams[1].f) + '</span><b>' + (prob ? 'FORMATION PROBABLE' : 'FORMATION') + '</b><span>' + esc(teams[0].f) + '</span></div><div class="pitch" role="img" aria-label="Compositions placées sur le terrain"><div class="pt-mid"></div><div class="pt-circle"></div><div class="pt-box pt-top"></div><div class="pt-box pt-bot"></div><span class="pt-t pt-tt">' + esc(teams[1].n) + '</span><span class="pt-t pt-tb">' + esc(teams[0].n) + '</span>' + out + '</div>';
   }
   function scorerMap(j) {
     var m = {};
@@ -3588,7 +3594,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     try {
       var tm = ro.slice().sort(function (a, b) { return (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1); }).map(function (r) {
         var st = (r.roster || []).filter(function (p) { return p.starter; }).sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
-        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)], so: (SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)] || {}).m && SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].out ? SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].m : '' }; }) };
+        return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, img: (p.athlete && p.athlete.headshot && p.athlete.headshot.href) || (p.athlete && p.athlete.id ? 'https://a.espncdn.com/i/headshots/soccer/players/full/' + p.athlete.id + '.png' : ''), g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)], so: (SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)] || {}).m && SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].out ? SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].m : '' }; }) };
       });
       if (tm.length === 2) pt = pitchHtml(tm);
     } catch (e) {}
@@ -3925,7 +3931,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:33';
+  var BUILD = '2026-12-23T02:39';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3973,7 +3979,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     if (!c) return '';
     var li = function (a) { return a.map(function (n) { var x = typeof n === 'string' ? [n] : n; return '<li>' + (x[2] ? '<b>' + esc(x[2]) + '</b> ' : '') + esc(x[0]) + (x[1] ? ' <small>' + esc(x[1]) + '</small>' : '') + '</li>'; }).join(''); };
     var pl = function (a) { return a.map(function (n) { var x = typeof n === 'string' ? [n] : n; return { name: x[0], num: x[2] }; }); };
-    var ptc = c.off ? pitchHtml([{ n: m.h, f: c.hf, p: pl(c.h) }, { n: m.a, f: c.af, p: pl(c.a) }]) : '';
+    var ptc = pitchHtml([{ n: m.h, f: c.hf, p: pl(c.h) }, { n: m.a, f: c.af, p: pl(c.a) }], !c.off);
     return '<section class="dsec" id="probCompo" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (c.off ? 'Compositions officielles' : 'Compositions probables') + '</h3>' + ptc + '<div class="cp-cols">' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.h) + '<small>' + esc(c.hf) + '</small></div><ul class="cp-l">' + li(c.h) + '</ul></div>' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.a) + '<small>' + esc(c.af) + '</small></div><ul class="cp-l">' + li(c.a) + '</ul></div></div>' +
