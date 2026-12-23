@@ -3724,14 +3724,16 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var n = Math.max(C.length, L.length, R.length);
     if (n === 0) return '';
     n = Math.min(n, 4);
-    var tabs = '', panels = '';
+    var tabs = '', panels = '', k = 0;
     for (var i = 0; i < n; i++) {
-      var d1 = D[i * 2], d2 = D[i * 2 + 1];
-      tabs += '<button type="button" class="fm-b' + (i === 0 ? ' on' : '') + '" data-fm="' + i + '">Formation ' + (i + 1) + '</button>';
-      panels += '<div class="rk fm-p" data-fm="' + i + '"' + (i === 0 ? '' : ' hidden') + '><div class="rk-ice">'
-        + '<div class="rk-r">' + chip(take(L, i)) + chip(take(C, i)) + chip(take(R, i)) + '</div>'
+      var d1 = D[i * 2], d2 = D[i * 2 + 1], pl = take(L, i), pc = take(C, i), pr = take(R, i);
+      if (i > 0 && (pl ? 1 : 0) + (pc ? 1 : 0) + (pr ? 1 : 0) + (d1 ? 1 : 0) + (d2 ? 1 : 0) < 4) continue;
+      tabs += '<button type="button" class="fm-b' + (k === 0 ? ' on' : '') + '" data-fm="' + k + '">Formation ' + (i + 1) + '</button>';
+      panels += '<div class="rk fm-p" data-fm="' + k + '"' + (k === 0 ? '' : ' hidden') + '><div class="rk-ice">'
+        + '<div class="rk-r">' + chip(pl) + chip(pc) + chip(pr) + '</div>'
         + ((d1 || d2) ? '<div class="rk-r rk-d">' + chip(d1) + chip(d2) + '</div>' : '<div class="rk-r rk-d"></div>')
         + '<div class="rk-r rk-g">' + (i === 0 && G.length ? chip(G[0]) : '') + '</div></div></div>';
+      k++;
     }
     return '<div class="fm-t">' + tabs + '</div>' + panels;
   }
@@ -3978,7 +3980,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:54';
+  var BUILD = '2026-12-23T02:58';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
