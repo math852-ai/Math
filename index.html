@@ -4003,6 +4003,42 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     STAND[lid] = out; STAND_LIVE[lid] = true;
     return JSON.stringify(out) !== before;
   }
+  // Forme (5 derniers matchs de championnat) calculée à partir des résultats ESPN, sur le site seulement. Pas de pastilles si moins de 5 matchs trouvés.
+  function formPoll() {
+    if (!SITE || typeof fetch !== 'function') return;
+    var changed = false, left = 0, dd = function (t) { var d = new Date(t); return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2); };
+    var rng = dd(Date.now() - 60 * 86400000) + '-' + dd(Date.now() + 86400000);
+    Object.keys(STAND_CODES).forEach(function (lid) {
+      left++;
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + STAND_CODES[lid] + '/scoreboard?limit=500&dates=' + rng).then(function (r) { return r.json(); }).then(function (j) {
+        var rows = STAND[lid]; if (!rows) return;
+        var by = {};
+        ((j && j.events) || []).forEach(function (ev) {
+          var c = ev.competitions && ev.competitions[0]; if (!c || !c.status || !c.status.type || !c.status.type.completed) return;
+          var cs = c.competitors || []; if (cs.length !== 2) return;
+          var a = parseFloat(cs[0].score), b = parseFloat(cs[1].score); if (isNaN(a) || isNaN(b)) return;
+          var t = Date.parse(ev.date) || 0;
+          cs.forEach(function (x, i) {
+            var n = x.team && (x.team.displayName || x.team.name); if (!n) return;
+            var mine = i === 0 ? a : b, th = i === 0 ? b : a;
+            (by[n] = by[n] || []).push({ t: t, r: mine > th ? 'V' : mine < th ? 'D' : 'N' });
+          });
+        });
+        var names = Object.keys(by), used = {};
+        rows.forEach(function (r) {
+          var an = liveNorm(LIVE_ALIAS[r[1]] || r[1]), hit = null;
+          for (var k = 0; k < names.length; k++) if (!used[names[k]] && liveNorm(names[k]) === an) { hit = names[k]; break; }
+          if (!hit) for (var k2 = 0; k2 < names.length; k2++) if (!used[names[k2]] && liveSame(r[1], names[k2])) { hit = names[k2]; break; }
+          if (!hit) return;
+          used[hit] = 1;
+          var list = by[hit].sort(function (x, y) { return x.t - y.t; });
+          if (list.length < 5) return;
+          var f = list.slice(-5).map(function (x) { return x.r; }).join('');
+          if (FORM5[r[1]] !== f) { FORM5[r[1]] = f; changed = true; }
+        });
+      }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
+    });
+  }
   function standPoll() {
     if (!SITE || typeof fetch !== 'function') return;
     var changed = false, left = 0;
@@ -4018,7 +4054,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:09';
+  var BUILD = '2026-12-23T15:10';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4046,7 +4082,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       if (m && m[1] !== BUILD) {
         var last = 0; try { last = parseInt(sessionStorage.getItem('montante-rl') || '0', 10); } catch (e) {}
         if (force || now - last > 600000) { try { sessionStorage.setItem('montante-rl', String(now)); } catch (e) {} siteReload(); }
-      } else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); livePoll(); }
+      } else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); formPoll(); livePoll(); }
     }).catch(function () {});
   }
   var shareM = null;
@@ -5697,7 +5733,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     if (/^(ol|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
-  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
+  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
   $('updTxt').textContent = updLabel();
   $('refBtn').addEventListener('click', function () {
     if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel(); } }, 4000); }
