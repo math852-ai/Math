@@ -474,6 +474,7 @@ details.adv[open] { padding-bottom: 14px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
+.info-new { display: inline-block; font: 700 11px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #D9467A; border-radius: 999px; padding: 2px 8px; margin-right: 4px; }
 .bk-save { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(56,152,236,.12); border: 1px solid rgba(56,152,236,.3); font-size: 13px; line-height: 1.4; }
 .bk-save span { flex: 1 1 200px; min-width: 0; }
 .bk-bkbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
@@ -3996,7 +3997,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:09';
+  var BUILD = '2026-12-23T14:12';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5466,7 +5467,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
       li('match', G, '<b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.') +
       li('ticket', G, '<b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.') +
-      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.') +
+      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Les paris que tu as joués sont aussi réglés tout seuls à la fin du match (vainqueur et buteur).' : '')) +
       li('rank', G, '<b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.') +
       li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.') +
       '</ul></section>' +
@@ -5474,7 +5475,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       li('info', B, 'Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.') +
       li('info', B, 'Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.') +
       li('info', B, 'L’appli ne prend aucun pari et n’est liée à aucun bookmaker.') +
-      li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.') +
+      li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.' + (SITE ? ' Pour ne rien perdre, fais une sauvegarde depuis « Mes paris ».' : '')) +
       '</ul></section>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
       '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
