@@ -1828,7 +1828,7 @@ nav.tabs .live-dot { display: none; }
   // ---------- Matchs européens ----------
   // Données du 20 décembre 2026 : [coup d'envoi (UTC), domicile, extérieur, probabilités % domicile / nul / extérieur].
   // Les cotes affichées sont des estimations tirées de ces probabilités, pas des cotes de bookmaker.
-  var SNAPSHOT = '20 déc. 2026';
+  var SNAPSHOT = '20 déc. 2026', STAND_LIVE = '';
   var LEAGUES = [
     { id: 'l1', name: 'Ligue 1', color: '#4CC9F0', m: [
       ['2027-01-02T16:00:00Z', 'Brest', 'Marseille', [36.1, 26.8, 37.1]],
@@ -2596,7 +2596,7 @@ nav.tabs .live-dot { display: none; }
   }
   function renderRank() {
     var sports = [['foot', 'Foot'], ['basket', 'Basket'], ['hockey', 'Hockey sur glace']];
-    var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? 'Football' : rankS === 'basket' ? 'Basket' : 'Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? 'Données du 20 déc. 2026.' : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
+    var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? 'Football' : rankS === 'basket' ? 'Basket' : 'Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? (STAND_LIVE ? 'Actualisé le ' + STAND_LIVE + '.' : 'Données du 20 déc. 2026.') : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
       '<div class="lchips" role="group" aria-label="Sport">' + sports.map(function (x) { return '<button type="button" class="lchip' + (rankS === x[0] ? ' on' : '') + '" data-rs="' + x[0] + '" aria-pressed="' + (rankS === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
     if (rankS === 'foot') {
       var ids = Object.keys(STAND).filter(function (id) { return LEAGUES.some(function (l) { return l.id === id; }); });
@@ -3728,11 +3728,11 @@ nav.tabs .live-dot { display: none; }
           var st = {}; (e.stats || []).forEach(function (x) { st[x.name] = x.value; });
           return { n: e.team && e.team.displayName, rank: st.rank, w: st.wins, d: st.ties, l: st.losses, pts: st.points };
         }).filter(function (e) { return e.n && typeof e.w === 'number' && typeof e.pts === 'number'; });
-        if (standMerge(lid, list)) changed = true;
+        if (standMerge(lid, list)) { changed = true; var dn = new Date(); STAND_LIVE = dn.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][dn.getMonth()] + ' ' + dn.getFullYear() + ' à ' + ('0' + dn.getHours()).slice(-2) + 'h' + ('0' + dn.getMinutes()).slice(-2); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:31';
+  var BUILD = '2026-12-23T01:35';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3880,7 +3880,7 @@ nav.tabs .live-dot { display: none; }
     more += assistSection(m);
     if (mk) more += playerMarkets(m, mk);
     html += '<details class="adv more" data-mcg="stats"' + (prefs.simple ? '' : ' open') + '><summary>Voir plus : penaltys, buteurs, passeurs, face-à-face</summary>' + more + '</details>';
-    html += '<p class="hint m-foot">Classements, bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '. Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
+    html += '<p class="hint m-foot">' + (STAND_LIVE ? 'Classements (points, victoires, nuls, défaites) : actualisés le ' + STAND_LIVE + '. Bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '.' : 'Classements, bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '.') + ' Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
     $('mDetail').innerHTML = html;
   }
 
