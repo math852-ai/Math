@@ -995,6 +995,7 @@ nav.tabs .live-dot { display: none; }
 html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { color: #F97066; }
 .lv-sp { margin: 18px 0 8px; font: 700 15px var(--font-body); display: flex; align-items: baseline; gap: 8px; }
 .lv-sp small { font: 500 12px var(--font-body); color: var(--muted); }
+.lchip small { font-weight: 500; opacity: .75; margin-left: 4px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -2942,9 +2943,11 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     out.sort(function (a, b) { return (a.live.state === 'post' ? 1 : 0) - (b.live.state === 'post' ? 1 : 0) || (isFavM(fk(b)) ? 1 : 0) - (isFavM(fk(a)) ? 1 : 0) || a.t - b.t; });
     return out;
   }
+  var liveSport = null;
+  $('viewLive').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-ls]') : null; if (!b) return; liveSport = b.getAttribute('data-ls'); renderLive(true); });
   function renderLive(force) {
     var list = liveMatches();
-    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : '') + (m.x ? '' : ''); }).join('|') + '#' + favM.join(',');
+    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : '') + (m.x ? '' : ''); }).join('|') + '#' + favM.join(',') + '#' + liveSport;
     var nIn = list.filter(function (m) { return m.live.state === 'in'; }).length;
     var dot = $('liveDot'); if (dot) dot.hidden = !nIn;
     var lc = $('liveCnt'); if (lc) lc.textContent = nIn ? String(nIn) : '';
@@ -2955,12 +2958,15 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     if (!SITE) html += '<p class="m-empty">Le direct fonctionne sur le site, pas dans cette version. Ouvre le site pour voir les matchs en cours.</p>';
     else if (!list.length) html += '<p class="m-empty">Aucun match en cours pour le moment (foot, NHL, NBA). Un match terminé reste affiché ici avec son score pendant environ deux heures. Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
     else {
-      [['f', '⚽ Football'], ['b', '🏀 Basket (NBA)'], ['n', '🏒 Hockey (NHL)']].forEach(function (sp) {
-        var sub = list.filter(function (m) { return (m.x || 'f') === sp[0]; });
-        if (!sub.length) return;
-        var nl = sub.filter(function (m) { return m.live.state === 'in'; }).length;
-        html += '<h3 class="lv-sp">' + sp[1] + ' <small>' + (nl ? nl + ' en direct' : sub.length + (sub.length > 1 ? ' matchs terminés' : ' match terminé')) + '</small></h3><div class="mgrid">' + sub.map(function (m) { return m.x === 'n' ? nCard(m.g) : m.x === 'b' ? nbaCard({ g: m.g, i: m.i, t: m.t }, dayLabel(m.t)) : cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
-      });
+      var SPS = [['f', '⚽ Football'], ['b', '🏀 Basket'], ['n', '🏒 Hockey']], cnt = {}, tot = {};
+      SPS.forEach(function (sp) { var sub = list.filter(function (m) { return (m.x || 'f') === sp[0]; }); tot[sp[0]] = sub.length; cnt[sp[0]] = sub.filter(function (m) { return m.live.state === 'in'; }).length; });
+      var cur = liveSport && tot[liveSport] ? liveSport : null;
+      if (!cur) { var bestK = null; SPS.forEach(function (sp) { var k = sp[0]; if (tot[k] && (bestK === null || cnt[k] > cnt[bestK] || (cnt[k] === cnt[bestK] && tot[k] > tot[bestK]))) bestK = k; }); cur = bestK; }
+      html += '<div class="lchips" role="group" aria-label="Sport">' + SPS.filter(function (sp) { return tot[sp[0]]; }).map(function (sp) {
+        return '<button type="button" class="lchip' + (cur === sp[0] ? ' on' : '') + '" data-ls="' + sp[0] + '" aria-pressed="' + (cur === sp[0]) + '">' + sp[1] + ' <small>' + (cnt[sp[0]] ? cnt[sp[0]] + ' en direct' : tot[sp[0]] + ' fini' + (tot[sp[0]] > 1 ? 's' : '')) + '</small></button>';
+      }).join('') + '</div>';
+      var sub = list.filter(function (m) { return (m.x || 'f') === cur; });
+      html += '<div class="mgrid">' + sub.map(function (m) { return m.x === 'n' ? nCard(m.g) : m.x === 'b' ? nbaCard({ g: m.g, i: m.i, t: m.t }, dayLabel(m.t)) : cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
     }
     if (SITE) html += '<p class="hint m-foot">Foot, NHL et NBA. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
     $('viewLive').innerHTML = html;
@@ -3758,7 +3764,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:41';
+  var BUILD = '2026-12-23T01:43';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
