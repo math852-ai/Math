@@ -1361,14 +1361,14 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stan
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
 
-/* Barre du bas (couleurs) : deux blocs cernés d'un trait noir, crème (Aujourd'hui, Direct, Matchs) et bleu clair (Actus, Mes paris, Classement) */
+/* Barre du bas (couleurs) : un seul rectangle cerné, barre noire entre Matchs et Actus ; crème à gauche, bleu clair à droite */
 html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs { background: #fff !important; gap: 0; padding-left: 8px !important; padding-right: 8px !important; }
 html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab { border: 0 solid #101010 !important; border-top-width: 2px !important; border-bottom-width: 2px !important; border-radius: 0 !important; padding: 4px 0 !important; font-size: 10px !important; }
 html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(-n+3) { background: #FFF3DC !important; }
 html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(n+4) { background: #A9D2FF !important; }
-html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(1), html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(4) { border-left-width: 2px !important; border-radius: 18px 0 0 18px !important; }
-html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(3), html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(6) { border-right-width: 2px !important; border-radius: 0 18px 18px 0 !important; }
-html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(4) { margin-left: 8px; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(1) { border-left-width: 2px !important; border-radius: 18px 0 0 18px !important; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(4) { border-left-width: 3px !important; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(6) { border-right-width: 2px !important; border-radius: 0 18px 18px 0 !important; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4350,7 +4350,7 @@ html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T17:04';
+  var BUILD = '2026-12-23T17:06';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
