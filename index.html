@@ -474,6 +474,8 @@ details.adv[open] { padding-bottom: 14px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
+.bk-bkbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+#bkBackup { width: 100%; font: 12px/1.35 var(--font-num); word-break: break-all; resize: vertical; }
 .bk-auto { display: block; font-size: 11px; opacity: .75; margin: 4px 0 0; }
 .lv-sb { font: 800 18px var(--font-num); color: #111827; margin: 0 6px; white-space: nowrap; }
 .det-hero.live .vs { font: 800 36px var(--font-num); color: var(--tk-ink); letter-spacing: -.02em; white-space: nowrap; }
@@ -1206,6 +1208,14 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
           <button class="btn alt" type="submit">Enregistrer</button>
         </form></div>
         <p class="hint" id="bkStopMsg"></p>
+      </details>
+      <details class="adv" id="bkBackupBox"><summary>Sauvegarde et restauration</summary>
+        <div class="tracker">
+          <p class="hint">Tes données restent sur ce téléphone. Copie ton code de sauvegarde et garde-le dans tes notes. Si Safari efface ses données, ou si tu changes de téléphone, colle-le ici pour tout retrouver : bankroll, paris, montante, équipes favorites.</p>
+          <div class="field wide"><label for="bkBackup">Code de sauvegarde</label><textarea id="bkBackup" class="fld" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Appuie sur « Copier ma sauvegarde », ou colle ici un code à restaurer"></textarea></div>
+          <div class="bk-bkbtns"><button class="btn" type="button" id="bkCopy">Copier ma sauvegarde</button><button class="btn alt" type="button" id="bkRestore">Restaurer</button></div>
+          <p class="hint" id="bkBackupMsg" role="status"></p>
+        </div>
       </details>
     </div>
   </div>
@@ -3983,7 +3993,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T03:29';
+  var BUILD = '2026-12-23T14:06';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5051,6 +5061,45 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     if (r) bkUpdate(b.getAttribute('data-id'), { res: r, auto: r === 'pending' ? 2 : 0 });
     else if (d) bkDelete(d);
   });
+
+  // ===== Sauvegarde et restauration : un code à copier / coller (site uniquement) =====
+  (function () {
+    var box = $('bkBackupBox'); if (!box) return;
+    if (!SITE) { box.hidden = true; return; }
+    var msg = $('bkBackupMsg'), ta = $('bkBackup'), armed = false, LB = 'montante-lastbackup';
+    function keys() { var k = []; try { for (var i = 0; i < localStorage.length; i++) { var n = localStorage.key(i); if (n && n.indexOf('montante-') === 0 && n !== 'montante-gate' && n !== LB) k.push(n); } } catch (e) {} return k; }
+    function enc(t) { return btoa(unescape(encodeURIComponent(t))); }
+    function dec64(t) { return decodeURIComponent(escape(atob(t))); }
+    function say(t) { msg.textContent = t; }
+    function info() {
+      var d = null; try { d = parseInt(localStorage.getItem(LB), 10); } catch (e) {}
+      var has = bkBets().length > 0 || all.length > 0;
+      if (d) say('Dernière sauvegarde : ' + fmtDay(d) + (has && Date.now() - d > 14 * 86400000 ? '. Pense à en refaire une, tes données ont changé depuis.' : '.'));
+      else say(has ? 'Tu n’as pas encore fait de sauvegarde.' : '');
+    }
+    $('bkCopy').addEventListener('click', function () {
+      var o = { v: 1, at: Date.now(), d: {} };
+      keys().forEach(function (k) { try { o.d[k] = localStorage.getItem(k); } catch (e) {} });
+      var code = 'MONT1.' + enc(JSON.stringify(o));
+      ta.value = code; armed = false;
+      try { localStorage.setItem(LB, String(Date.now())); } catch (e) {}
+      var done = function () { say('Code copié (' + keys().length + ' éléments). Colle-le dans tes notes.'); };
+      var fb = function () { try { ta.focus(); ta.select(); ta.setSelectionRange(0, code.length); } catch (e) {} say('Code prêt. Appuie longuement dans la zone, puis « Tout sélectionner » et « Copier ».'); };
+      try { navigator.clipboard.writeText(code).then(done, fb); } catch (e) { fb(); }
+    });
+    $('bkRestore').addEventListener('click', function () {
+      var raw = String(ta.value || '').replace(/\s+/g, ''), o = null;
+      if (!raw) { say('Colle d’abord ton code de sauvegarde dans la zone au-dessus.'); return; }
+      try { if (raw.indexOf('MONT1.') !== 0) throw 0; o = JSON.parse(dec64(raw.slice(6))); if (!o || !o.d || typeof o.d !== 'object') throw 0; } catch (e) { say('Ce code n’est pas valide. Vérifie que tu l’as collé en entier.'); armed = false; return; }
+      var n = Object.keys(o.d).filter(function (k) { return k.indexOf('montante-') === 0 && k !== 'montante-gate' && typeof o.d[k] === 'string'; });
+      if (!n.length) { say('Ce code ne contient aucune donnée.'); armed = false; return; }
+      if (!armed) { armed = true; say('Sauvegarde du ' + fmtDay(o.at || Date.now()) + ' trouvée (' + n.length + ' éléments). Elle va remplacer tes données actuelles. Appuie encore sur « Restaurer » pour confirmer.'); return; }
+      try { keys().forEach(function (k) { localStorage.removeItem(k); }); n.forEach(function (k) { localStorage.setItem(k, o.d[k]); }); say('Restauration faite. Rechargement…'); setTimeout(function () { location.reload(); }, 600); }
+      catch (e) { say('La restauration a échoué. Tes données n’ont peut-être pas été toutes remplacées.'); }
+    });
+    ta.addEventListener('input', function () { armed = false; });
+    info();
+  })();
   function setMode(m) { bkMode = m; try { localStorage.setItem('montante-mode', m); } catch (e) {} showView('montante'); }
   $('mpBank').addEventListener('click', function () { setMode('bank'); });
   $('mpMont').addEventListener('click', function () { setMode('montante'); });
