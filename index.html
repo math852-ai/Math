@@ -2960,12 +2960,14 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     else {
       var SPS = [['f', '⚽ Football'], ['b', '🏀 Basket'], ['n', '🏒 Hockey']], cnt = {}, tot = {};
       SPS.forEach(function (sp) { var sub = list.filter(function (m) { return (m.x || 'f') === sp[0]; }); tot[sp[0]] = sub.length; cnt[sp[0]] = sub.filter(function (m) { return m.live.state === 'in'; }).length; });
-      var cur = liveSport && tot[liveSport] ? liveSport : null;
+      var fkey = function (m) { return m.x === 'n' ? 'n|' + m.g.h + '|' + m.g.a : m.x === 'b' ? 'b|' + m.g[1] + '|' + m.g[2] : 'f|' + m.l.id + '|' + m.h + '|' + m.a; };
+      var favL = list.filter(function (m) { return isFavM(fkey(m)); }), favN = favL.filter(function (m) { return m.live.state === 'in'; }).length;
+      var cur = liveSport === 'fav' && favL.length ? 'fav' : liveSport && tot[liveSport] ? liveSport : null;
       if (!cur) { var bestK = null; SPS.forEach(function (sp) { var k = sp[0]; if (tot[k] && (bestK === null || cnt[k] > cnt[bestK] || (cnt[k] === cnt[bestK] && tot[k] > tot[bestK]))) bestK = k; }); cur = bestK; }
       html += '<div class="lchips" role="group" aria-label="Sport">' + SPS.filter(function (sp) { return tot[sp[0]]; }).map(function (sp) {
         return '<button type="button" class="lchip' + (cur === sp[0] ? ' on' : '') + '" data-ls="' + sp[0] + '" aria-pressed="' + (cur === sp[0]) + '">' + sp[1] + ' <small>' + (cnt[sp[0]] ? cnt[sp[0]] + ' en direct' : tot[sp[0]] + ' fini' + (tot[sp[0]] > 1 ? 's' : '')) + '</small></button>';
-      }).join('') + '</div>';
-      var sub = list.filter(function (m) { return (m.x || 'f') === cur; });
+      }).join('') + (favL.length ? '<button type="button" class="lchip' + (cur === 'fav' ? ' on' : '') + '" data-ls="fav" aria-pressed="' + (cur === 'fav') + '">⭐ Favoris <small>' + (favN ? favN + ' en direct' : favL.length + ' fini' + (favL.length > 1 ? 's' : '')) + '</small></button>' : '') + '</div>';
+      var sub = cur === 'fav' ? favL : list.filter(function (m) { return (m.x || 'f') === cur; });
       html += '<div class="mgrid">' + sub.map(function (m) { return m.x === 'n' ? nCard(m.g) : m.x === 'b' ? nbaCard({ g: m.g, i: m.i, t: m.t }, dayLabel(m.t)) : cardHtml(m, liveList.push(m) - 1); }).join('') + '</div>';
     }
     if (SITE) html += '<p class="hint m-foot">Foot, NHL et NBA. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
@@ -3765,7 +3767,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:45';
+  var BUILD = '2026-12-23T01:47';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
