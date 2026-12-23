@@ -1094,6 +1094,11 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
 .ts-up .tu-pl { display: flex; justify-content: space-between; font: 600 11px var(--font-num); color: var(--muted); }
 .ts-up .tu-v { display: flex; align-items: center; gap: 6px; font: 500 12.5px var(--font-body); color: var(--muted); }
 .ts-up .tu-v .pin { width: 14px; height: 14px; flex: none; }
+
+#infoBtn.modebtn { background: #FFF1C2; border-color: #D99A00; color: #6B4300; }
+#themeBtn.modebtn { background: #ECEEFF; border-color: #5B5FD6; color: #2F2FA3; }
+html[data-mode="dark"] #infoBtn.modebtn { background: rgba(245,176,28,.18); border-color: #F5B01C; color: #FFD36B; }
+html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); border-color: #FFD666; color: #FFE08A; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1101,7 +1106,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   <header>
     <h1>Coup d’envoi</h1>
     <div class="eyebrow">Actus, matchs, cotes et simulateur de paris sportifs</div>
-    <div class="hbtns"><button type="button" class="modebtn" id="refBtn">↻ Actualiser</button><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">Mode sombre</button><button type="button" class="modebtn" id="infoBtn" aria-pressed="false">Info</button></div>
+    <div class="hbtns"><button type="button" class="modebtn" id="refBtn">↻ Actualiser</button><button type="button" class="modebtn" id="modeBtn" aria-pressed="true">Mode complet</button><button type="button" class="modebtn" id="infoBtn" aria-pressed="false">ⓘ Info</button><button type="button" class="modebtn" id="themeBtn" aria-pressed="false">🌙 Mode sombre</button></div>
     <div class="upd" id="updTxt"></div>
   </header>
 
@@ -3997,7 +4002,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:12';
+  var BUILD = '2026-12-23T14:17';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4551,7 +4556,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var d = false;
     try { d = localStorage.getItem('montante-theme') === 'dark'; } catch (e) {}
     document.documentElement.setAttribute('data-mode', d ? 'dark' : 'light');
-    var t = $('themeBtn'); if (t) { t.textContent = d ? 'Mode clair' : 'Mode sombre'; t.setAttribute('aria-pressed', d ? 'true' : 'false'); }
+    var t = $('themeBtn'); if (t) { t.textContent = d ? '☀️ Mode clair' : '🌙 Mode sombre'; t.setAttribute('aria-pressed', d ? 'true' : 'false'); }
   }
   $('themeBtn').addEventListener('click', function () {
     var d = document.documentElement.getAttribute('data-mode') === 'dark';
