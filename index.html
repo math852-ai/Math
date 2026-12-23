@@ -1000,6 +1000,19 @@ nav.tabs .live-dot { display: none; }
 .fm-b { flex: 0 0 auto; border: 0; border-radius: 10px; padding: 8px 12px; font: 700 12px var(--font-body); letter-spacing: .04em; text-transform: uppercase; background: transparent; color: var(--tk-muted, #7a8699); cursor: pointer; }
 .fm-b.on { background: rgba(128,128,128,.28); color: inherit; }
 .rk { position: relative; border-radius: 34px; border: 2px solid #3a4756; background: #0a1822; color: #fff; overflow: hidden; }
+.ct { max-width: 420px; margin: 8px auto 0; }
+.ct-in { position: relative; aspect-ratio: 0.66; background: #1c3552; border: 2px solid #6f8ba6; border-radius: 6px; overflow: hidden; color: #fff; }
+.ct-in::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #6f8ba6; }
+.ct-c { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 2px solid #6f8ba6; border-radius: 50%; }
+.ct-k { position: absolute; left: 34%; width: 32%; height: 22%; border: 2px solid #6f8ba6; }
+.ct-kt { top: 0; } .ct-kb { bottom: 0; }
+.ct-a { position: absolute; left: 12%; width: 76%; height: 40%; border: 2px solid #6f8ba6; }
+.ct-at { top: -2px; border-radius: 0 0 50% 50% / 0 0 100% 100%; border-top: 0; } .ct-ab { bottom: -2px; border-radius: 50% 50% 0 0 / 100% 100% 0 0; border-bottom: 0; }
+.ct-l { position: absolute; left: 8px; font: 800 12px var(--font-body); letter-spacing: .04em; opacity: .85; z-index: 2; }
+.ct-lt { top: 6px; } .ct-lb { bottom: 6px; }
+.ct-p { position: absolute; transform: translate(-50%, -50%); width: 30%; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; z-index: 3; }
+.ct-p b { font: 700 11px/1.15 var(--font-body); background: rgba(0,0,0,.6); border-radius: 6px; padding: 2px 5px; overflow-wrap: anywhere; }
+.ct-p b i { font-style: normal; font-weight: 400; opacity: .8; }
 .rk-ice { position: relative; min-height: 400px; display: flex; flex-direction: column; justify-content: space-around; padding: 14px 6px; }
 .rk-ice::before { content: ""; position: absolute; left: 0; right: 0; top: 30%; height: 2px; background: #3a4756; box-shadow: 0 150px 0 #3a4756; }
 .rk-ice::after { content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border: 2px solid #3a4756; border-radius: 50%; }
@@ -3675,6 +3688,41 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     }
     return '<div class="fm-t">' + tabs + '</div>' + panels;
   }
+  // Terrain de basket : les cinq de départ de chaque équipe, visiteur en haut, domicile en bas.
+  function courtHtml(j, nm) {
+    var teams = (j && j.boxscore && j.boxscore.players) || [];
+    if (teams.length < 2) return '';
+    var homeId = '';
+    ((j.boxscore && j.boxscore.teams) || []).forEach(function (t) { if (t.homeAway === 'home' && t.team) homeId = String(t.team.id); });
+    var starters = function (t) {
+      var l = [];
+      (t.statistics || []).forEach(function (g) { (g.athletes || []).forEach(function (p) { if (p.starter) l.push(p); }); });
+      return l;
+    };
+    var ts = teams.map(function (t) { return { t: t, st: starters(t) }; }).filter(function (x) { return x.st.length; });
+    if (ts.length < 2) return '';
+    var hi = -1; ts.forEach(function (x, i) { if (homeId && x.t.team && String(x.t.team.id) === homeId) hi = i; });
+    if (hi < 0) hi = ts.length - 1;
+    var top = ts[hi === 0 ? 1 : 0], bot = ts[hi];
+    var pos = function (p) { return String(p.athlete && p.athlete.position && p.athlete.position.abbreviation || '').toUpperCase(); };
+    var slots = [['C', 50, 48], ['F', 27, 22], ['F', 73, 22], ['G', 27, 80], ['G', 73, 80]];
+    var kind = function (p) { var a = pos(p); return a.indexOf('C') === 0 ? 'C' : (a === 'G' || a === 'PG' || a === 'SG') ? 'G' : 'F'; };
+    var half = function (x, isTop) {
+      var pool = x.st.slice(0, 5), out = '', used = [];
+      var pick = function (k) { for (var i = 0; i < pool.length; i++) if (used.indexOf(i) < 0 && kind(pool[i]) === k) { used.push(i); return pool[i]; } return null; };
+      var asg = slots.map(function (sl) { return pick(sl[0]); });
+      asg = asg.map(function (p) { if (p) return p; for (var i = 0; i < pool.length; i++) if (used.indexOf(i) < 0) { used.push(i); return pool[i]; } return null; });
+      asg.forEach(function (p, i) {
+        if (!p) return;
+        var a = p.athlete || {}, hs = (a.headshot && a.headshot.href) || (a.id ? 'https://a.espncdn.com/i/headshots/nba/players/full/' + a.id + '.png' : '');
+        var yy = isTop ? slots[i][2] / 2 : 100 - slots[i][2] / 2;
+        out += '<span class="ct-p" style="left:' + slots[i][1] + '%;top:' + yy + '%"><span class="rk-f">' + (hs ? '<img src="' + esc(hs) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span><b><i>' + esc(a.jersey || '') + '</i> ' + esc(a.shortName ? String(a.shortName).replace(/^[A-Z]\.\s*/, '') : nm(p)) + '</b></span>';
+      });
+      return out;
+    };
+    var tn = function (x) { return esc((x.t.team && (x.t.team.abbreviation || x.t.team.displayName)) || ''); };
+    return '<div class="ct"><div class="ct-in"><span class="ct-l ct-lt">' + tn(top) + '</span><span class="ct-l ct-lb">' + tn(bot) + '</span><i class="ct-c"></i><i class="ct-k ct-kt"></i><i class="ct-k ct-kb"></i><i class="ct-a ct-at"></i><i class="ct-a ct-ab"></i>' + half(top, true) + half(bot, false) + '</div></div>';
+  }
   // Tableaux des joueurs (box score) : points, rebonds, passes, minutes…
   function boxHtml(j, y) {
     var bk = y.sp === 'b', out = '';
@@ -3774,7 +3822,9 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
         });
         return body ? '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + body + '</ul></div>' : '';
       }).filter(Boolean);
-      if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Formations') + '</h3><div class="cp-cols">' + cps.join('') + '</div>' + (bk ? '' : '<p class="hint">Formations estimées d’après le temps de glace de chaque joueur : la source ne donne pas les lignes officielles. Les photos viennent d’ESPN.</p>') + '</section>';
+      var ctH = bk ? courtHtml(j, nm) : '';
+      if (ctH) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Cinq de départ</h3>' + ctH + '<p class="hint">Visiteur en haut, domicile en bas. Placement selon le poste de chaque joueur. Les photos viennent d’ESPN.</p></section>';
+      else if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Formations') + '</h3><div class="cp-cols">' + cps.join('') + '</div>' + (bk ? '' : '<p class="hint">Formations estimées d’après le temps de glace de chaque joueur : la source ne donne pas les lignes officielles. Les photos viennent d’ESPN.</p>') + '</section>';
     } catch (e) {}
     try { out += boxHtml(j, y); } catch (e) {}
     return out;
@@ -3875,7 +3925,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:29';
+  var BUILD = '2026-12-23T02:33';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
