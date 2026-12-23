@@ -3776,13 +3776,15 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:55';
+  var BUILD = '2026-12-23T01:58';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
     return 'Données mises à jour le ' + parseInt(m[3], 10) + ' ' + mo + ' à ' + m[4] + 'h' + m[5];
   }
   var lastRef = new Date();
+  function nowFr() { var d = lastRef; return d.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()] + ' à ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2); }
+  function actusRefresh() { try { if (!$('viewActus').hidden) renderActus(); } catch (e) {} }
   function updLabel(pre) {
     var d = lastRef, h = ('0' + d.getHours()).slice(-2), mi = ('0' + d.getMinutes()).slice(-2);
     return (pre ? pre + ' ' : '') + 'Actualisé à ' + h + 'h' + mi + '. ' + buildLabel(BUILD).replace('Données mises à jour', 'Version du site');
@@ -3802,7 +3804,7 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
       if (m && m[1] !== BUILD) {
         var last = 0; try { last = parseInt(sessionStorage.getItem('montante-rl') || '0', 10); } catch (e) {}
         if (force || now - last > 600000) { try { sessionStorage.setItem('montante-rl', String(now)); } catch (e) {} siteReload(); }
-      } else if (force) { var u = $('updTxt'); lastRef = new Date(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); livePoll(); }
+      } else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); livePoll(); }
     }).catch(function () {});
   }
   var shareM = null;
@@ -5073,7 +5075,7 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
   function renderActus() {
     var fv = prefs.favs || [];
     var list = NEWS.filter(function (n) { return !newsOnlyFav || n.teams.some(function (t) { return fv.indexOf(t) >= 0; }); });
-    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Relevé du ' + esc(NEWS_DATE) + '. Mises à jour deux fois par jour.</div></div></section>' +
+    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + ' Mises à jour trois fois par jour.</div></div></section>' +
       '<div class="lchips" role="group" aria-label="Filtre"><button type="button" class="lchip' + (!newsOnlyFav ? ' on' : '') + '" data-nf="0" aria-pressed="' + (!newsOnlyFav) + '">Toutes</button><button type="button" class="lchip' + (newsOnlyFav ? ' on' : '') + '" data-nf="1" aria-pressed="' + newsOnlyFav + '">★ Mes équipes</button></div>';
     if (newsOnlyFav && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
@@ -5257,8 +5259,8 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
   if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
   $('updTxt').textContent = updLabel();
   $('refBtn').addEventListener('click', function () {
-    if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); $('updTxt').textContent = updLabel(); } }, 4000); }
-    else { try { refresh(); } catch (e) {} lastRef = new Date(); $('updTxt').textContent = updLabel('Page actualisée.'); }
+    if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel(); } }, 4000); }
+    else { try { refresh(); } catch (e) {} lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel('Page actualisée.'); }
   });
   if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun ? 'ol' : location.hash.slice(1));
 
