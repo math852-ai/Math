@@ -2682,7 +2682,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
         var ld = liveDot(r[1]);
-        return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D</small></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
+        return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D' + (GOALS[lid] && GOALS[lid][r[1]] ? ' · ' + GOALS[lid][r[1]][0] + ' buts pour · ' + GOALS[lid][r[1]][1] + ' contre (' + (GOALS[lid][r[1]][0] >= GOALS[lid][r[1]][1] ? '+' : '') + (GOALS[lid][r[1]][0] - GOALS[lid][r[1]][1]) + ')' : '') + '</small></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
@@ -2707,9 +2707,11 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
           r.slice(2).map(function (v, i, a) { return '<td>' + (i === a.length - 1 ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>' + (leg ? '<div class="zleg">' + leg + '</div>' : '') + liveLeg() + (note ? '<p class="tf-na">' + esc(note) + '</p>' : '') + '</details>';
   }
+  // Points marqués / encaissés par match (ESPN, saison 2026-27, relevé du 21 déc. 2026)
+  var NBPP = {BOS:[113.8,104.5],PHI:[111.3,112.1],MIA:[118.5,115.6],ATL:[113.7,111.8],DET:[111.0,107.3],NYK:[109.4,106.6],ORL:[108.4,108.7],TOR:[111.9,111.5],CHI:[114.7,118.9],IND:[114.1,113.9],CLE:[115.3,117.6],BKN:[110.5,115.6],WAS:[108.8,115.2],CHA:[103.8,108.9],MIL:[109.8,120.5],SAS:[116.2,106.3],LAL:[117.7,111.9],HOU:[118.0,109.4],MIN:[116.0,108.5],MEM:[115.1,109.5],POR:[113.8,110.4],DAL:[113.7,111.7],DEN:[115.1,116.1],OKC:[113.3,110.7],GSW:[113.2,113.2],PHX:[112.9,113.7],NOP:[113.6,119.5],UTA:[110.8,117.4],LAC:[108.9,115.7],SAC:[106.8,118.1]};
   function nbaRows(conf) {
     return Object.keys(NBT).filter(function (k) { return NBT[k][3] === conf; }).map(function (k) { return NBT[k]; })
-      .sort(function (a, b) { return a[4] - b[4]; }).map(function (t) { return [t[4], t[0], t[1], t[2], pctW(t[1], t[2])]; });
+      .sort(function (a, b) { return a[4] - b[4]; }).map(function (t) { var k = Object.keys(NBT).filter(function (z) { return NBT[z] === t; })[0], p = NBPP[k]; return [t[4], t[0], t[1], t[2], p ? p[0].toFixed(1).replace('.', ',') : '–', p ? p[1].toFixed(1).replace('.', ',') : '–', pctW(t[1], t[2])]; });
   }
   function chipRow(attr, list, cur) {
     return '<div class="lchips" role="group">' + list.map(function (x) {
@@ -2767,8 +2769,8 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, rankT);
     } else if (rankS === 'basket') {
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
-      if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', '%'], nbaRows('E'), Z_BB, 'Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
-      else if (rankB === 'el') h += tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D'], elRows(), Z_BB, 'Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
+      if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('E'), Z_BB, 'PP = points marqués par match, PC = points encaissés par match (relevé du 21 déc. 2026). Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
+      else if (rankB === 'el') h += tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
@@ -3975,6 +3977,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     });
   }
   var STAND_LIVE = {};
+  var GOALS = {};
   var STAND_CODES = { l1: 'fra.1', l2: 'fra.2', pl: 'eng.1', ch: 'eng.2', ll: 'esp.1', sa: 'ita.1', bl: 'ger.1', ed: 'ned.1', pt: 'por.1', tr: 'tur.1', sp: 'sco.1', be: 'bel.1' };
   function standMerge(lid, entries) {
     var rows = STAND[lid]; if (!rows || !entries || !entries.length) return false;
@@ -3989,6 +3992,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     });
     var n = Object.keys(hit).length;
     if (n < rows.length * 0.85 || entries.length < rows.length * 0.85) return false;
+    rows.forEach(function (r, i) { var e = hit[i]; if (e && typeof e.f === 'number' && typeof e.a === 'number') (GOALS[lid] = GOALS[lid] || {})[r[1]] = [e.f, e.a]; });
     var out = rows.map(function (r, i) { var e = hit[i]; return e ? [e.rank || r[0], r[1], e.w, e.d, e.l, e.pts] : r.slice(); });
     out.sort(function (a, b) { return a[0] - b[0]; });
     out.forEach(function (r, i) { r[0] = i + 1; });
@@ -4005,13 +4009,13 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
         var ch = (j && j.children) || [], ent = (ch[0] && ch[0].standings && ch[0].standings.entries) || [];
         var list = ent.map(function (e) {
           var st = {}; (e.stats || []).forEach(function (x) { st[x.name] = x.value; });
-          return { n: e.team && e.team.displayName, rank: st.rank, w: st.wins, d: st.ties, l: st.losses, pts: st.points };
+          return { n: e.team && e.team.displayName, rank: st.rank, w: st.wins, d: st.ties, l: st.losses, pts: st.points, f: st.pointsFor, a: st.pointsAgainst };
         }).filter(function (e) { return e.n && typeof e.w === 'number' && typeof e.pts === 'number'; });
         if (standMerge(lid, list)) { changed = true; var dn = new Date(); STAND_LIVE = dn.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][dn.getMonth()] + ' ' + dn.getFullYear() + ' à ' + ('0' + dn.getHours()).slice(-2) + 'h' + ('0' + dn.getMinutes()).slice(-2); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:50';
+  var BUILD = '2026-12-23T14:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5324,7 +5328,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
 
   // Euroligue 2026-27 : bilans après la 19e journée (22-23 déc. 2026). [nom, V, D, rang, matchs joués]
   var ELT = {
-    OLY:['Olympiakos',15,4,1,19],FBT:['Fenerbahçe',14,5,2,19],PAO:['Panathinaikos',13,5,3,18],VBC:['Valence',12,6,4,18],DUB:['Dubai',12,6,5,18],CZV:['Étoile Rouge',11,7,6,18],ZAL:['Žalgiris',10,8,7,18],PBB:['Paris Basketball',10,8,8,18],RMB:['Real Madrid',10,9,9,19],VIR:['Virtus Bologne',10,9,10,19],PAR:['Partizan',10,9,11,19],HTA:['Hapoel Tel-Aviv',9,10,12,19],BAR:['FC Barcelone',9,10,13,19],MIL:['Olimpia Milan',8,10,14,18],EFS:['Anadolu Efes',7,11,15,18],KBA:['Baskonia',6,12,16,18],BJK:['Beşiktaş',6,13,17,19],BAY:['Bayern Munich',5,14,18,19],MTA:['Maccabi Tel-Aviv',4,14,19,18],ASV:['ASVEL',4,15,20,19]
+    OLY:['Olympiakos',15,4,1,19,1644,1480],FBT:['Fenerbahçe',14,5,2,19,1607,1467],PAO:['Panathinaikos',13,5,3,18,1531,1412],VBC:['Valence',12,6,4,18,1682,1582],DUB:['Dubai',12,6,5,18,1573,1526],CZV:['Étoile Rouge',11,7,6,18,1573,1492],ZAL:['Žalgiris',10,8,7,18,1594,1604],PBB:['Paris Basketball',10,8,8,18,1570,1599],RMB:['Real Madrid',10,9,9,19,1810,1716],VIR:['Virtus Bologne',10,9,10,19,1724,1714],PAR:['Partizan',10,9,11,19,1498,1501],HTA:['Hapoel Tel-Aviv',9,10,12,19,1713,1681],BAR:['FC Barcelone',9,10,13,19,1641,1646],MIL:['Olimpia Milan',8,10,14,18,1483,1509],EFS:['Anadolu Efes',7,11,15,18,1526,1527],KBA:['Baskonia',6,12,16,18,1502,1589],BJK:['Beşiktaş',6,13,17,19,1583,1718],BAY:['Bayern Munich',5,14,18,19,1619,1762],MTA:['Maccabi Tel-Aviv',4,14,19,18,1483,1634],ASV:['ASVEL',4,15,20,19,1642,1839]
   };
   // [coup d'envoi UTC, domicile, extérieur, null]
   var EL_GAMES = [
@@ -5338,7 +5342,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var r = pa * (1 - pb) / (pb * (1 - pa)) * 1.3;
     return { p: Math.min(0.9, Math.max(0.1, r / (1 + r))), est: true };
   }
-  function elRows() { return Object.keys(ELT).map(function (k) { return ELT[k]; }).sort(function (a, b) { return a[3] - b[3]; }).map(function (t) { return [t[3], t[0], t[4], t[1], t[2]]; }); }
+  function elRows() { return Object.keys(ELT).map(function (k) { return ELT[k]; }).sort(function (a, b) { return a[3] - b[3]; }).map(function (t) { var d = t[5] - t[6]; return [t[3], t[0], t[4], t[1], t[2], t[5], t[6], (d > 0 ? '+' : '') + d]; }); }
   function eCard(x, d) {
     var g = x.g, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], q = elP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
     var col = function (t) { return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div></div>'; };
