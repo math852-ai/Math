@@ -3548,8 +3548,55 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {});
     });
   }
+
+  // ===== Direct Euroligue (source officielle euroleague.net, essai : sans effet si le navigateur la refuse) =====
+  var ELMAP = null, ELMAPBUSY = false, ELFAILS = 0, ELKEYS = { OLY: 'olympiac', FBT: 'fenerbah', PAO: 'panathin', VBC: 'valencia', DUB: 'dubai', CZV: 'crvena|red star|zvezda', ZAL: 'zalgiris', PBB: 'paris', RMB: 'real madrid', VIR: 'virtus', PAR: 'partizan', HTA: 'hapoel', BAR: 'barcelona', MIL: 'milan|milano|olimpia', EFS: 'efes', KBA: 'baskonia', BJK: 'besiktas', BAY: 'bayern', MTA: 'maccabi', ASV: 'asvel' };
+  function elNorm(v) { return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  function elKeyOf(o, sideA) {
+    var txt = elNorm((o[sideA ? 'TeamA' : 'TeamB'] || '') + ' ' + (o[sideA ? 'CodeTeamA' : 'CodeTeamB'] || ''));
+    for (var k in ELKEYS) { if (new RegExp(ELKEYS[k]).test(txt)) return k; }
+    return null;
+  }
+  function elState(o, t) {
+    var sh = parseInt(o.ScoreA, 10), sa = parseInt(o.ScoreB, 10), now = Date.now();
+    if (isNaN(sh) || isNaN(sa)) return null;
+    var q = parseInt(o.Quarter != null ? o.Quarter : o.Period, 10) || 0, live = o.Live === true || o.Live === 'true' || o.Live === 1;
+    var st = live ? 'in' : (sh + sa > 0 ? ((q >= 4 || now - t > 8100000) ? 'post' : 'in') : 'pre');
+    var ck = q ? (q > 4 ? 'Prolongation' : q + 'e quart-temps') : '';
+    if (o.Minute != null && o.Minute !== '' && st === 'in') ck += (ck ? ' · ' : '') + o.Minute + '\u2032';
+    return { sh: sh, sa: sa, state: st, clock: ck };
+  }
+  function elHdr(n) {
+    return fetch('https://live.euroleague.net/api/Header?gamecode=' + n + '&seasoncode=E2026', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  function elLivePoll() {
+    if (!SITE || typeof fetch !== 'function' || document.visibilityState === 'hidden' || ELFAILS >= 3) return;
+    var now = Date.now(), act = [];
+    EL_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]); if (t - now < 1800000 && now - t < 12600000) act.push({ g: g, t: t }); });
+    if (!act.length) return;
+    function apply(n, o, g, t) {
+      var r = elState(o, t); if (!r || r.state === 'pre') return;
+      var ka = elKeyOf(o, true), kb = elKeyOf(o, false);
+      if (ka === g[1] && kb === g[2]) LIVEX['e:' + g[1] + '-' + g[2]] = { sp: 'e', h: g[1], a: g[2], sh: r.sh, sa: r.sa, state: r.state, clock: r.clock };
+    }
+    if (!ELMAP) {
+      if (ELMAPBUSY) return; ELMAPBUSY = true;
+      var played = 0; for (var k in ELT) played += ELT[k][4]; played = Math.round(played / 2);
+      var jobs = [], ok = 0, m = {};
+      for (var n = Math.max(1, played - 8); n <= played + 30; n++) (function (n) {
+        jobs.push(elHdr(n).then(function (o) { ok++; var a = elKeyOf(o, true), b = elKeyOf(o, false); if (a && b) m[a + '-' + b] = n; }).catch(function () {}));
+      })(n);
+      Promise.all(jobs).then(function () { ELMAPBUSY = false; if (!ok) { ELFAILS++; return; } ELMAP = m; elLivePoll(); });
+      return;
+    }
+    var jobs2 = act.map(function (a) {
+      var n = ELMAP[a.g[1] + '-' + a.g[2]]; if (!n) return Promise.resolve();
+      return elHdr(n).then(function (o) { apply(n, o, a.g, a.t); }).catch(function () {});
+    });
+    Promise.all(jobs2).then(function () { try { livePaint(); } catch (e) {} });
+  }
   function xClock(c, sp) {
-    c = String(c || '');
+    c = String(c || ''); if (sp === 'e') return c;
     var ord = function (n) { return n === 1 ? '1re' : n + 'e'; };
     if (/halftime/i.test(c)) return 'Mi-temps';
     if (/^final/i.test(c)) return 'Terminé';
@@ -4342,7 +4389,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T19:55';
+  var BUILD = '2026-12-23T20:00';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5693,7 +5740,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
   function renderELDetail(i) {
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
     var html = '<button type="button" class="back" id="bBack">← Tous les matchs d’Euroligue</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button></div>';
-    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">Euroligue · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
+    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">Euroligue · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div><div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[3] + 'e du classement</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[3] + 'e du classement</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
       '<div class="det-leg"><span class="l-h">' + Math.round(p * 100) + ' %</span><span class="l-a">' + Math.round(pa * 100) + ' %</span></div></section>';
@@ -5734,7 +5781,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     var g = x.g, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], q = elP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
     var col = elCol;
     return '<article class="mcard" data-bopen="' + (1000 + x.i) + '" style="--lc:#FF9B54"><div class="mc-head"><span>' + favBtn('b|' + g[1] + '|' + g[2]) + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'Euroligue</span></div>' +
-      '<div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' + venueHtml('e', g[1]) +
+      '<div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' + venueHtml('e', g[1]) +
       '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="pbar-l"><span><b>' + Math.round(q.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - q.p) * 100) + ' %</b></span></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-el="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
@@ -6134,7 +6181,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     if (/^(ol|all|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
-  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
+  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(elLivePoll, 2500); setInterval(elLivePoll, 60000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
   $('updTxt').textContent = updLabel();
   $('refBtn').addEventListener('click', function () {
     if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel(); } }, 4000); }
