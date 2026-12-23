@@ -4342,7 +4342,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T19:52';
+  var BUILD = '2026-12-23T19:55';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4353,7 +4353,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
   function actusRefresh() { try { if (!$('viewActus').hidden) renderActus(); } catch (e) {} }
   function updLabel(pre) {
     var d = lastRef, h = ('0' + d.getHours()).slice(-2), mi = ('0' + d.getMinutes()).slice(-2);
-    return (pre ? pre + ' ' : '') + 'Actualisé à ' + h + 'h' + mi + '. ' + buildLabel(BUILD).replace('Données mises à jour', 'Version du site');
+    return (pre ? pre + ' ' : '') + 'Actualisé à ' + h + 'h' + mi + '.';
   }
   var lastCheck = 0;
   function siteReload() {
