@@ -2610,6 +2610,18 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
         return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + liveScoreX(r[1]) + '</span></td><td><b>' + r[2] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + (rows.length < 5 ? '<p class="tf-na">Très peu de joueurs relevés pour l’instant dans ce championnat.</p>' : '') + '<p class="tf-na">Les meilleurs joueurs de chaque équipe relevés pour ce championnat : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer.</p></details>';
   }
+  function nhlPlayersHtml(kind) {
+    var key = kind === 'scorers' ? 'g' : 'a', rows = [];
+    for (var ab in NSC) (NSC[ab] || []).forEach(function (q) { rows.push({ n: q[0], g: q[1], a: q[2], t: NT[ab] ? NT[ab][0] : ab }); });
+    rows.sort(function (x, y) { return y[key] - x[key] || (y.g + y.a) - (x.g + x.a) || (x.n < y.n ? -1 : 1); });
+    rows = rows.slice(0, 30);
+    var rk = 0, prev = null, shown = 0;
+    return '<details class="hlbox stand" open><summary>' + flag('nhl') + (kind === 'scorers' ? '🏒 Meilleurs buteurs' : '👟 Meilleurs passeurs') + ' : NHL</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        shown++; if (r[key] !== prev) { rk = shown; prev = r[key]; }
+        return '<tr' + (isFav(r.t) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r.n) + '</span></td><td><span class="stn">' + badge(r.t) + esc(r.t) + liveDot(r.t) + liveScoreX(r.t) + '</span></td><td><b>' + r[key] + '</b></td></tr>';
+      }).join('') + '</tbody></table></div><p class="tf-na">Les meilleurs joueurs de chaque équipe relevés au 20 déc. : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer.</p></details>';
+  }
   function renderRank() {
     var sports = [['foot', '⚽ Foot'], ['basket', '🏀 Basket'], ['hockey', '🏒 Hockey sur glace']];
     var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? '⚽ Football' : rankS === 'basket' ? '🏀 Basket' : '🏒 Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? (STAND_LIVE ? 'Actualisé le ' + STAND_LIVE + '.' : 'Données du 20 déc. 2026.') : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
@@ -2634,7 +2646,12 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
-      if (rankH === 'nhl') h += tblHtml('NHL : Conférence Est', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.est, null) + tblHtml('NHL : Conférence Ouest', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.ouest, null, 'DP = défaites en prolongation ou aux tirs au but. Classement du 17 déc. 2026 : les équipes ont joué 31 à 37 matchs.');
+      var nT = rankH === 'nhl' && (rankT === 'scorers' || rankT === 'assists') ? rankT : 'teams';
+      if (rankH === 'nhl') h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', '🏒 Buteurs'], ['assists', '👟 Passeurs']].map(function (x) {
+        return '<button type="button" class="lchip' + (nT === x[0] ? ' on' : '') + '" data-rt="' + x[0] + '" aria-pressed="' + (nT === x[0]) + '">' + x[1] + '</button>';
+      }).join('') + '</div>';
+      if (rankH === 'nhl' && nT !== 'teams') h += nhlPlayersHtml(nT);
+      else if (rankH === 'nhl') h += tblHtml('NHL : Conférence Est', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.est, null) + tblHtml('NHL : Conférence Ouest', flag('nhl'), ['MJ', 'V', 'D', 'DP', 'Pts'], NHLS.ouest, null, 'DP = défaites en prolongation ou aux tirs au but. Classement du 17 déc. 2026 : les équipes ont joué 31 à 37 matchs.');
       else h += tblHtml('Ligue Magnus', flag('magnus'), ['MJ', 'V', 'D', 'Pts'], MAGNUS, null, 'Classement du 15 déc. 2026. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     }
     $('viewRank').innerHTML = h;
@@ -3776,7 +3793,7 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:58';
+  var BUILD = '2026-12-23T01:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
