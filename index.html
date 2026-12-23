@@ -1025,7 +1025,8 @@ html body #subBar .sub[aria-pressed="true"], html body #mpSwitch .sub[aria-press
 html body #subBar .sub[aria-pressed="true"]::before, html body #mpSwitch .sub[aria-pressed="true"]::before { content: none; }
 html body #subBar { gap: 6px; } html body #subBar .sub { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
 #subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
-#mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; }
+#mpSwitch .sub { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 14px; }
+#mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; } #mpSim { --sc: #B7791F; }
 html[data-mode="dark"] body #subBar .sub, html[data-mode="dark"] body #mpSwitch .sub { background: color-mix(in srgb, var(--sc) 22%, transparent); color: var(--ink); border-color: var(--sc); }
 html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="dark"] body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); color: #fff; }
 html body .ts-up { gap: 6px; padding: 12px 0; }
@@ -1065,7 +1066,6 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   <div id="moreSheet" hidden><div class="mo-box" role="dialog" aria-label="Autres rubriques"><div class="mo-grip"></div>
     <button type="button" class="mo-i" data-view="actus"><b>Actus</b><small>Les nouvelles du sport</small></button>
     <button type="button" class="mo-i" data-view="favs"><b>Favoris</b><small>Tes matchs en étoile et leurs alertes</small></button>
-    <button type="button" class="mo-i" data-view="sim"><b>Simulateur</b><small>Essaie un pari sans risque</small></button>
     <button type="button" class="mo-x" id="moClose">Fermer</button><span hidden id="tabRank"></span><span hidden id="tabActus"></span><span hidden id="tabFavs"></span><span hidden id="tabSim"></span></div></div>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">⚽ Foot</button>
@@ -1113,6 +1113,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   <div id="mpSwitch" class="subtabs" role="group" aria-label="Mode" hidden>
     <button type="button" class="sub" id="mpBank" aria-pressed="true">💰 Bankroll</button>
     <button type="button" class="sub" id="mpMont" aria-pressed="false">📈 Montante</button>
+    <button type="button" class="sub" id="mpSim" aria-pressed="false">🧪 Simulateur</button>
   </div>
   <div id="viewBank" hidden>
     <p class="priv-note"></p>
@@ -3861,7 +3862,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:17';
+  var BUILD = '2026-12-23T02:19';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4871,6 +4872,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   function setMode(m) { bkMode = m; try { localStorage.setItem('montante-mode', m); } catch (e) {} showView('montante'); }
   $('mpBank').addEventListener('click', function () { setMode('bank'); });
   $('mpMont').addEventListener('click', function () { setMode('montante'); });
+  $('mpSim').addEventListener('click', function () { showView('sim'); });
   function bkFill(o, label, sport, stake) {
     $('bkOdds').value = fmtIn(o); $('bkLabel').value = String(label || '').slice(0, 60); $('bkSport').value = sport || '';
     if (stake > 0) $('bkStake').value = fmtIn(stake);
@@ -5290,9 +5292,10 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     $('viewMatchs').hidden = v !== 'matchs';
     $('viewMontante').hidden = !(v === 'montante' && bkMode === 'montante');
     $('viewBank').hidden = !(v === 'montante' && bkMode === 'bank');
-    $('mpSwitch').hidden = v !== 'montante';
-    $('mpBank').setAttribute('aria-pressed', bkMode === 'bank' ? 'true' : 'false');
-    $('mpMont').setAttribute('aria-pressed', bkMode === 'montante' ? 'true' : 'false');
+    $('mpSwitch').hidden = v !== 'montante' && v !== 'sim';
+    $('mpBank').setAttribute('aria-pressed', v === 'montante' && bkMode === 'bank' ? 'true' : 'false');
+    $('mpMont').setAttribute('aria-pressed', v === 'montante' && bkMode === 'montante' ? 'true' : 'false');
+    $('mpSim').setAttribute('aria-pressed', v === 'sim' ? 'true' : 'false');
     $('viewOL').hidden = v !== 'ol';
     $('viewNBA').hidden = v !== 'nba';
     $('viewRank').hidden = v !== 'rank';
@@ -5301,7 +5304,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     $('viewSim').hidden = v !== 'sim';
     $('viewFavs').hidden = v !== 'favs';
     $('tabFavs').setAttribute('aria-selected', v === 'favs' ? 'true' : 'false');
-    $('tabMore').setAttribute('aria-selected', (v === 'actus' || v === 'favs' || v === 'sim') ? 'true' : 'false');
+    $('tabMore').setAttribute('aria-selected', (v === 'actus' || v === 'favs') ? 'true' : 'false');
     $('tabRankB').setAttribute('aria-selected', v === 'rank' ? 'true' : 'false');
     $('moreSheet').hidden = true;
     if (v === 'favs') renderFavs();
@@ -5329,7 +5332,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     $('subBar').hidden = !(grp && !det && !ndet && bi < 0);
     $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || v === 'sim' || v === 'live' || v === 'favs' || !!det || !!ndet || bi >= 0;
     if (!det && !ndet && bi < 0) baseV = v;
-    $('tabMontante').setAttribute('aria-selected', v === 'montante' ? 'true' : 'false');
+    $('tabMontante').setAttribute('aria-selected', v === 'montante' || v === 'sim' ? 'true' : 'false');
     $('mListView').hidden = !!det;
     $('mDetail').hidden = !det;
     if (v === 'montante' && bkMode === 'bank') { curKey = 'montante'; renderBank(); }
