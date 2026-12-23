@@ -2599,7 +2599,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     return '<svg class="sico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="' + label + '">' + SICO[k] + '</svg>';
   }
   // 5 derniers matchs (du plus ancien au plus récent) : V victoire, N nul, D défaite. Premier League au 22 déc. 2026 (footballwebpages.co.uk).
-  var FORM5 = {'Leeds':'VDVNV','Newcastle':'VVDVV','Hull':'VNVVD','Aston Villa':'NVNVV','Brentford':'VNNVD','Liverpool':'NVDNV','Arsenal':'NNNVV','Man City':'NVNNV','Nottingham Forest':'VNNNV','Brighton':'DNNVV','Tottenham':'VNNDD','Bournemouth':'VNDDN','Chelsea':'DVVND','Coventry':'DVDDN','Sunderland':'DDVNN','Crystal Palace':'DDNVN','Fulham':'DNNDD','Man United':'DDVDD','Everton':'NDNDD','Ipswich':'NDDDD'};
+  var FORM5 = {'PSG':'VVVVV','Marseille':'VDVVV','Brest':'VVVDD','Paris FC':'VVDND','Lorient':'VNDVV','Nice':'VDVDD','Troyes':'DVDDV','Lyon':'DVDVD','Monaco':'NNVVD','Toulouse':'VNVDN','Le Mans':'NVVND','Lens':'DNVDV','Rennes':'DNDVV','Lille':'VDDND','Strasbourg':'DDVDD','Le Havre':'DDDVV','Auxerre':'DNDNN','Angers':'DDDDV','Leeds':'VDVNV','Newcastle':'VVDVV','Hull':'VNVVD','Aston Villa':'NVNVV','Brentford':'VNNVD','Liverpool':'NVDNV','Arsenal':'NNNVV','Man City':'NVNNV','Nottingham Forest':'VNNNV','Brighton':'DNNVV','Tottenham':'VNNDD','Bournemouth':'VNDDN','Chelsea':'DVVND','Coventry':'DVDDN','Sunderland':'DDVNN','Crystal Palace':'DDNVN','Fulham':'DNNDD','Man United':'DDVDD','Everton':'NDNDD','Ipswich':'NDDDD'};
   // NHL et NBA (clé = abréviation) : résultats trouvés du 19 au 22 déc. 2026, complétés à chaque mise à jour jusqu'à 5 matchs (V/D, prolongation comptée comme défaite).
   var FORMN = {ANA:'D',BOS:'DD',BUF:'V',CAR:'D',CBJ:'VV',CGY:'D',CHI:'D',COL:'V',DAL:'DV',DET:'V',EDM:'VV',FLA:'VD',LA:'DD',MIN:'D',MTL:'V',NJ:'VD',NSH:'V',NYI:'V',NYR:'D',OTT:'V',PHI:'VD',SEA:'D',SJ:'V',STL:'VV',TB:'VD',TOR:'DD',UTA:'DD',VAN:'DV',VGK:'V',WPG:'VD',WSH:'DV'};
   var FORMB = {ATL:'D',BKN:'VV',BOS:'V',CHA:'V',CHI:'D',CLE:'VV',DEN:'V',DET:'D',GSW:'V',HOU:'D',IND:'VD',LAC:'DD',LAL:'V',MEM:'DV',MIA:'VV',MIL:'DD',MIN:'D',NOP:'DD',NYK:'D',OKC:'V',ORL:'V',PHI:'D',PHX:'VV',POR:'D',SAC:'DD',SAS:'VV',TOR:'V',UTA:'D',WAS:'D'};
@@ -4069,7 +4069,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:23';
+  var BUILD = '2026-12-23T15:24';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
