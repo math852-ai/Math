@@ -1133,7 +1133,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">⚽ Foot</button>
     <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">🏒 NHL</button>
-    <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 NBA</button>
+    <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 Basket</button>
     <button type="button" class="sub" id="tabOL" data-view="ol" aria-pressed="false">🦁 OL</button>
   </div>
   <div class="searchbar" id="searchBar" hidden>
@@ -2766,8 +2766,9 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).join('') + '</div>';
       h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, rankT);
     } else if (rankS === 'basket') {
-      h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
+      h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', '%'], nbaRows('E'), Z_BB, 'Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
+      else if (rankB === 'el') h += tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D'], elRows(), Z_BB, 'Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
@@ -4010,7 +4011,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:46';
+  var BUILD = '2026-12-23T14:50';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5204,6 +5205,10 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       var t = Date.parse(g[0]), q = nbaP(g);
       if (t > now - 10200000 && !xdone('b', g[1], g[2]) && keep(t, [NBT[g[1]][0], NBT[g[2]][0]], [q.p * 100, (1 - q.p) * 100])) items.push({ t: t, k: 'b', nba: true, h: g[1], a: g[2], x: { g: g, i: i, t: t } });
     });
+    if (typeof EL_GAMES !== 'undefined') EL_GAMES.forEach(function (g, i) {
+      var t = Date.parse(g[0]), q = elP(g);
+      if (t > now - 9000000 && keep(t, [ELT[g[1]][0], ELT[g[2]][0]], [q.p * 100, (1 - q.p) * 100])) items.push({ t: t, k: 'b', el: true, h: ELT[g[1]][0], a: ELT[g[2]][0], x: { g: g, i: i, t: t } });
+    });
     items.sort(cmpDay);
     var dayKey = dfKey.format(new Date(now + todayOff * 86400000));
     var nextKey = dfKey.format(new Date(now + 86400000));
@@ -5219,7 +5224,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
       if (!dayItems.length) return;
       html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + '</h3><div class="mgrid">' + dayItems.map(function (it) {
-        return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : it.k === 'b' ? nbaCard(it.x, dayLabel(it.t)) : nCard(it.g);
+        return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : it.k === 'b' ? (it.el ? eCard(it.x, dayLabel(it.t)) : nbaCard(it.x, dayLabel(it.t))) : nCard(it.g);
       }).join('') + '</div>';
     });
     html += '<p class="hint m-foot">Les cotes sont des estimations : vérifie toujours la cote réelle avant de parier. Les heures sont celles de Paris. Les matchs de tes équipes ★ passent en premier.</p>';
@@ -5231,6 +5236,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var b = e.target.closest ? e.target.closest('button.odd') : null;
     if (b) {
       var k = parseInt(b.getAttribute('data-k'), 10);
+      if (b.getAttribute('data-el') !== null) { elPick(b); return; }
       if (b.getAttribute('data-nb') !== null) {
         var gb = NBA_GAMES[parseInt(b.getAttribute('data-nb'), 10)], qb = nbaP(gb), hb = NBT[gb[1]][0], ab = NBT[gb[2]][0];
         prefillBet({ h: hb, a: ab }, (k === 0 ? hb : ab) + ' gagne', oddOf((k === 0 ? qb.p : 1 - qb.p) * 100), 'Basket');
@@ -5315,6 +5321,56 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var t = NBT[ab];
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[4] + 'e ' + (t[3] === 'O' ? 'Ouest' : 'Est') + '</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div>' + (NBA_TOP[ab] ? '<div class="tf-h">Meilleur marqueur</div><div class="tf-sc"><span>' + esc(NBA_TOP[ab][0]) + '</span><b>' + NBA_TOP[ab][1].toFixed(1).replace('.', ',') + ' pts</b></div>' : '') + '</div>';
   }
+
+  // Euroligue 2026-27 : bilans après la 19e journée (22-23 déc. 2026). [nom, V, D, rang, matchs joués]
+  var ELT = {
+    OLY:['Olympiakos',15,4,1,19],FBT:['Fenerbahçe',14,5,2,19],PAO:['Panathinaikos',13,5,3,18],VBC:['Valence',12,6,4,18],DUB:['Dubai',12,6,5,18],CZV:['Étoile Rouge',11,7,6,18],ZAL:['Žalgiris',10,8,7,18],PBB:['Paris Basketball',10,8,8,18],RMB:['Real Madrid',10,9,9,19],VIR:['Virtus Bologne',10,9,10,19],PAR:['Partizan',10,9,11,19],HTA:['Hapoel Tel-Aviv',9,10,12,19],BAR:['FC Barcelone',9,10,13,19],MIL:['Olimpia Milan',8,10,14,18],EFS:['Anadolu Efes',7,11,15,18],KBA:['Baskonia',6,12,16,18],BJK:['Beşiktaş',6,13,17,19],BAY:['Bayern Munich',5,14,18,19],MTA:['Maccabi Tel-Aviv',4,14,19,18],ASV:['ASVEL',4,15,20,19]
+  };
+  // [coup d'envoi UTC, domicile, extérieur, null]
+  var EL_GAMES = [
+    ['2026-12-23T16:00:00Z','DUB','PAO',null],['2026-12-23T18:00:00Z','ZAL','VBC',null],['2026-12-23T19:00:00Z','CZV','KBA',null],['2026-12-23T19:05:00Z','MTA','EFS',null],['2026-12-23T19:30:00Z','MIL','PBB',null],
+    ['2026-12-29T16:45:00Z','FBT','PAO',null],['2026-12-29T18:00:00Z','HTA','MTA',null],['2026-12-29T18:30:00Z','KBA','VBC',null],['2026-12-29T18:45:00Z','PAR','ZAL',null],['2026-12-29T19:00:00Z','RMB','DUB',null],
+    ['2026-12-30T16:30:00Z','EFS','BAR',null],['2026-12-30T18:00:00Z','ASV','OLY',null],['2026-12-30T18:00:00Z','BAY','BJK',null],['2026-12-30T18:30:00Z','VIR','MIL',null],['2026-12-30T18:45:00Z','PBB','CZV',null]
+  ];
+  function elP(g) {
+    var a = ELT[g[1]], b = ELT[g[2]], pa = a[1] / (a[1] + a[2]), pb = b[1] / (b[1] + b[2]);
+    pa = Math.min(0.95, Math.max(0.05, pa)); pb = Math.min(0.95, Math.max(0.05, pb));
+    var r = pa * (1 - pb) / (pb * (1 - pa)) * 1.3;
+    return { p: Math.min(0.9, Math.max(0.1, r / (1 + r))), est: true };
+  }
+  function elRows() { return Object.keys(ELT).map(function (k) { return ELT[k]; }).sort(function (a, b) { return a[3] - b[3]; }).map(function (t) { return [t[3], t[0], t[4], t[1], t[2]]; }); }
+  function eCard(x, d) {
+    var g = x.g, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], q = elP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
+    var col = function (t) { return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div></div>'; };
+    return '<article class="mcard" style="--lc:#FF9B54"><div class="mc-head"><span>' + favBtn('b|' + g[1] + '|' + g[2]) + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'Euroligue</span></div>' +
+      '<div class="mc-teams"><div class="team">' + badge(hn) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(an) + '<span class="tn">' + esc(an) + '</span></div></div>' +
+      '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="pbar-l"><span><b>' + Math.round(q.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - q.p) * 100) + ' %</b></span></div>' +
+      '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-el="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
+      '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-el="' + x.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - q.p) * 100) + ' %</i></button></div>' +
+      '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli d’après les bilans, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
+      '<div class="mc-form">' + col(th) + col(ta) + '</div></article>';
+  }
+  function elPick(b) {
+    var g = EL_GAMES[parseInt(b.getAttribute('data-el'), 10)], k = parseInt(b.getAttribute('data-k'), 10), q = elP(g), hn = ELT[g[1]][0], an = ELT[g[2]][0];
+    prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
+  }
+  var bLg = 'nba';
+  function renderEL() {
+    var now = Date.now(), last = null, open = false;
+    var html = chipRow('data-bl', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el']], bLg) + '<section class="tracker" aria-label="Euroligue"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">Euroligue</h2></div><div class="mh-note">Bilans du 23 déc. Cotes estimées.</div></div></section>';
+    var list = EL_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 9000000; });
+    if (!list.length) html += '<p class="m-empty">Aucun match d’Euroligue à venir dans mes données. Elles sont mises à jour par les tâches planifiées.</p>';
+    list.forEach(function (x) {
+      var d = dayLabel(x.t);
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
+      html += eCard(x, d);
+    });
+    if (open) html += '</div>';
+    html += '<p class="hint m-foot">Les matchs de l’Euroligue n’ont pas de page détaillée. Heures de Paris. Vérifie la cote réelle avant de parier.</p>';
+    $('bListView').innerHTML = html;
+    markSlip();
+  }
   function nbaCard(x, d) {
       var g = x.g, hn = NBT[g[1]][0], an = NBT[g[2]][0], q = nbaP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
     var html = '';
@@ -5332,8 +5388,9 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     return html;
   }
   function renderNBA() {
+    if (bLg === 'el') { renderEL(); return; }
     var now = Date.now(), last = null, open = false;
-    var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du ' + snapDay() + '. Cotes estimées.</div></div></section>';
+    var html = chipRow('data-bl', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el']], bLg) + '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du ' + snapDay() + '. Cotes estimées.</div></div></section>';
     var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000 && !xdone('b', x.g[1], x.g[2]); });
     if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
     list.forEach(function (x) {
@@ -5401,6 +5458,8 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   }
   $('viewNBA').addEventListener('click', function (e) {
     var bb = e.target.closest ? e.target.closest('button') : null;
+    if (bb && bb.getAttribute('data-bl')) { bLg = bb.getAttribute('data-bl'); renderNBA(); return; }
+    if (bb && bb.getAttribute('data-el') !== null && bb.classList.contains('odd')) { elPick(bb); return; }
     if (bb && bb.id === 'bBack') { showView(fromB); window.scrollTo(0, listScroll); return; }
     if (bb && bb.getAttribute('data-mk') !== null) {
       var mk = detMarkets[parseInt(bb.getAttribute('data-mk'), 10)];
