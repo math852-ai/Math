@@ -2884,12 +2884,13 @@ nav.tabs .live-dot { display: none; }
     });
     NHL_GAMES.forEach(function (g) { var y = LIVEX['n:' + g.h + '-' + g.a]; if (y && (y.state === 'in' || y.state === 'post') && Math.abs(now - g.t) < 14400000) out.push({ x: 'n', g: g, t: g.t, id: 'n' + g.i, live: y }); });
     NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]), y = LIVEX['b:' + g[1] + '-' + g[2]]; if (y && (y.state === 'in' || y.state === 'post') && Math.abs(now - t) < 14400000) out.push({ x: 'b', g: g, i: i, t: t, id: 'b' + i, live: y }); });
-    out.sort(function (a, b) { return (a.live.state === 'post' ? 1 : 0) - (b.live.state === 'post' ? 1 : 0) || a.t - b.t; });
+    var fk = function (m) { return m.x === 'n' ? 'n|' + m.g.h + '|' + m.g.a : m.x === 'b' ? 'b|' + m.g[1] + '|' + m.g[2] : 'f|' + m.l.id + '|' + m.h + '|' + m.a; };
+    out.sort(function (a, b) { return (a.live.state === 'post' ? 1 : 0) - (b.live.state === 'post' ? 1 : 0) || (isFavM(fk(b)) ? 1 : 0) - (isFavM(fk(a)) ? 1 : 0) || a.t - b.t; });
     return out;
   }
   function renderLive(force) {
     var list = liveMatches();
-    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : ''); }).join('|');
+    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : '') + (m.x ? '' : ''); }).join('|') + '#' + favM.join(',');
     var nIn = list.filter(function (m) { return m.live.state === 'in'; }).length;
     var dot = $('liveDot'); if (dot) dot.hidden = !nIn;
     var lc = $('liveCnt'); if (lc) lc.textContent = nIn ? String(nIn) : '';
@@ -2986,6 +2987,7 @@ nav.tabs .live-dot { display: none; }
     if (i >= 0) { favM.splice(i, 1); delete favNoti[k]; } else favM.push(k);
     favSave(); favRefreshStars();
     if (curKey === 'favs') renderFavs();
+    if (curKey === 'live') { try { renderLive(true); } catch (x) {} }
   }, true);
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#favTestBtn')) { favNotify('Test', 'Si tu vois ceci, les alertes marchent.'); return; }
@@ -3577,7 +3579,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:09';
+  var BUILD = '2026-12-23T01:10';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
