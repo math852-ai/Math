@@ -474,7 +474,8 @@ details.adv[open] { padding-bottom: 14px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
-.det-hero.live .vs { font: 800 44px var(--font-num); color: var(--tk-ink); letter-spacing: -.02em; white-space: nowrap; }
+.lv-sb { font: 800 18px var(--font-num); color: #111827; margin: 0 6px; white-space: nowrap; }
+.det-hero.live .vs { font: 800 36px var(--font-num); color: var(--tk-ink); letter-spacing: -.02em; white-space: nowrap; }
 .sbs { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
 .sb-v { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font: 500 13px var(--font-num); }
 .sb-v b { font-size: 15px; min-width: 40px; }
@@ -3319,8 +3320,9 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
       var xnote = '';
-      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-ck">' + esc(xClock(y.clock, y.sp)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
-      else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b>';
+      var xsc = y && y.sh != null && y.sa != null ? ' <b class="lv-sb">' + esc(String(y.sh)) + ' – ' + esc(String(y.sa)) + '</b>' : '';
+      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b>' + xsc + ' <span class="lv-ck">' + esc(xClock(y.clock, y.sp)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
+      else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b>' + xsc;
       var vs = xe.nextElementSibling && xe.nextElementSibling.querySelector ? xe.nextElementSibling.querySelector('.vs') : null;
       if (vs) { var vt = y && (y.state === 'in' || y.state === 'post') ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs'; if (vs.innerHTML !== vt) vs.innerHTML = vt; vs.classList.toggle('vs-sc', vt !== 'vs'); }
       if (y && (y.state === 'in' || y.state === 'post')) { xdet(y); xt += (XDET[y.id] || '') + xnote; }
@@ -3976,7 +3978,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:52';
+  var BUILD = '2026-12-23T02:54';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
