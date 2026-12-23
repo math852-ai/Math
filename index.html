@@ -959,6 +959,16 @@ nav.tabs .live-dot { display: none; }
 .mc-tabbed [data-mcg]:not(.mcg-on) { display: none; }
 .nx-tabs { margin: 0 0 12px; }
 .cp-grp { list-style: none; margin: 8px 0 2px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+/* Patinoire */
+.rink { min-width: 0; }
+.rk { background: linear-gradient(180deg, #EAF4FB, #DCEBF7); border: 2px solid #9CC3E4; border-radius: 26px; padding: 10px 8px; display: flex; flex-direction: column; gap: 8px; color: #101828; }
+.rk-r { display: flex; align-items: flex-start; justify-content: center; gap: 6px; position: relative; padding-left: 0; }
+.rk-r em { position: absolute; left: 4px; top: 0; font: 600 10.5px var(--font-body); font-style: normal; color: #4A6A86; text-transform: uppercase; letter-spacing: .04em; }
+.rk-p { flex: 0 1 30%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.rk-p i { font-style: normal; font: 700 13px var(--font-num); width: 32px; height: 32px; border-radius: 50%; background: #0B5CAD; color: #fff; display: flex; align-items: center; justify-content: center; }
+.rk-p b { font: 600 11.5px/1.15 var(--font-body); overflow-wrap: anywhere; }
+.rk-e { visibility: hidden; }
+.cp-cols:has(.rink) { grid-template-columns: 1fr; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3459,6 +3469,34 @@ nav.tabs .live-dot { display: none; }
       el.innerHTML = out; mcApply();
     }).catch(function () { el.innerHTML = ''; });
   }
+  // Patinoire NHL : lignes estimées d'après le temps de glace (la source ne donne pas les lignes officielles).
+  function rinkTeam(t, nm) {
+    var grp = function (key) {
+      var l = [];
+      (t.statistics || []).forEach(function (g) {
+        if (String(g.name || g.type || g.text || '').toLowerCase().indexOf(key) < 0) return;
+        var lb = g.labels || [], it = lb.indexOf('TOI');
+        (g.athletes || []).forEach(function (p) {
+          var tv = it >= 0 ? String((p.stats || [])[it] || '') : '', mm = /^(\d+):(\d+)/.exec(tv);
+          l.push({ n: nm(p), j: p.athlete && p.athlete.jersey || '', pos: String(p.athlete && p.athlete.position && p.athlete.position.abbreviation || '').toUpperCase(), toi: mm ? (+mm[1]) * 60 + (+mm[2]) : 0, o: l.length });
+        });
+      });
+      return l.sort(function (a, b) { return b.toi - a.toi || a.o - b.o; });
+    };
+    var F = grp('forward'), D = grp('defens'), G = grp('goal');
+    if (!F.length || !D.length) return '';
+    var C = F.filter(function (p) { return p.pos === 'C'; }), L = F.filter(function (p) { return p.pos === 'LW' || p.pos === 'L'; }), R = F.filter(function (p) { return p.pos === 'RW' || p.pos === 'R'; });
+    var rest = F.filter(function (p) { return C.indexOf(p) < 0 && L.indexOf(p) < 0 && R.indexOf(p) < 0; });
+    var chip = function (p) { return p ? '<span class="rk-p"><i>' + esc(p.j) + '</i><b>' + esc(p.n) + '</b></span>' : '<span class="rk-p rk-e"></span>'; };
+    var rows = '';
+    if (G.length) rows += '<div class="rk-r"><em>Gardien</em>' + chip(G[0]) + '</div>';
+    for (var d = 0; d < D.length; d += 2) rows += '<div class="rk-r"><em>Paire ' + (d / 2 + 1) + '</em>' + chip(D[d]) + chip(D[d + 1]) + '</div>';
+    var n = Math.max(C.length, L.length, R.length);
+    if (n === 0) return '';
+    var take = function (a, i) { return a[i] || rest.shift() || null; };
+    for (var i = 0; i < n; i++) rows += '<div class="rk-r"><em>Ligne ' + (i + 1) + '</em>' + chip(take(L, i)) + chip(take(C, i)) + chip(take(R, i)) + '</div>';
+    return rows;
+  }
   function xExtra(j, y) {
     var out = '';
     try {
@@ -3508,6 +3546,8 @@ nav.tabs .live-dot { display: none; }
         var li = function (p) { var ps = p.athlete && p.athlete.position && p.athlete.position.abbreviation; return '<li>' + (p.athlete && p.athlete.jersey ? '<b>' + esc(p.athlete.jersey) + '</b> ' : '') + esc(nm(p)) + (ps ? ' <small>' + esc(ps) + '</small>' : '') + '</li>'; };
         if (st.length) return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul></div>';
         if (bk) return '';
+        var rk = rinkTeam(t, nm);
+        if (rk) return '<div class="cp-c rink"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><div class="rk">' + rk + '</div></div>';
         var body = '';
         [['forward', 'Attaquants'], ['defens', 'Défenseurs'], ['goal', 'Gardiens']].forEach(function (gr) {
           var l = [];
@@ -3516,7 +3556,7 @@ nav.tabs .live-dot { display: none; }
         });
         return body ? '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + body + '</ul></div>' : '';
       }).filter(Boolean);
-      if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Joueurs du match') + '</h3><div class="cp-cols">' + cps.join('') + '</div></section>';
+      if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Lignes du match') + '</h3><div class="cp-cols">' + cps.join('') + '</div>' + (bk ? '' : '<p class="hint">Lignes estimées d’après le temps de glace de chaque joueur : la source ne donne pas les lignes officielles.</p>') + '</section>';
     } catch (e) {}
     return out;
   }
@@ -3543,7 +3583,7 @@ nav.tabs .live-dot { display: none; }
         if (!top.length) return '';
         return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + top.map(function (p) { return '<li>' + esc(p.n) + '<br><small>' + esc(p.t) + '</small></li>'; }).join('') + '</ul></div>';
       }).filter(Boolean);
-      el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint">Joueurs du match pas encore disponibles.</p>'); mcApply();
+      el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint" data-mcg="stats">Joueurs du match pas encore disponibles.</p>'); mcApply();
     }).catch(function () { el.innerHTML = ''; });
   }
   function livePoll() {
@@ -3615,7 +3655,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:19';
+  var BUILD = '2026-12-23T01:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
