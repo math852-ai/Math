@@ -1099,6 +1099,14 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
 #themeBtn.modebtn { background: #ECEEFF; border-color: #5B5FD6; color: #2F2FA3; }
 html[data-mode="dark"] #infoBtn.modebtn { background: rgba(245,176,28,.18); border-color: #F5B01C; color: #FFD36B; }
 html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); border-color: #FFD666; color: #FFE08A; }
+
+/* Cartes de match : fond crème (mode clair) */
+html:not([data-mode="dark"]) .mcard { background: #FFF3DC; border-color: #EBCF93; box-shadow: 0 1px 0 #E3C27A; }
+html:not([data-mode="dark"]) .mcard .mc-head { background: #F6E0AE; color: #5A3E10; }
+html:not([data-mode="dark"]) .mcard .mc-head .mc-lg, html:not([data-mode="dark"]) .mc-head .mfav { color: #5A3E10; }
+html:not([data-mode="dark"]) .mcard .mc-head .mfav.on { color: #D98A00; }
+html:not([data-mode="dark"]) .mcard .odd { background: #FFFBF1; border-color: #E8CC8C; }
+html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4002,7 +4010,7 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:22';
+  var BUILD = '2026-12-23T14:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
