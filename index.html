@@ -2960,8 +2960,8 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
 
   // Meilleurs passeurs par équipe (classements de passes décisives en championnat, relevés le 21 déc. 2026).
   var ASSISTS = {
-    'Lens':[['Florian Thauvin',9]],'Toulouse':[['Cristian Cásseres',6]],'Rennes':[['Albert Nagida',5],['Adrien Thomasson',3]],'Paris FC':[['Lucas Sinayoko',5]],
-    'Lyon':[['Corentin Tolisso',4],['Pavel Šulc',3]],'Strasbourg':[['Gary Yassine',4],['Sebastian Nanasi',3]],'Nice':[['Jonathan Clauss',4],['Sofiane Diop',3],['Gaëtan Hein',3],['Mohamed Amoura',3]],
+    'Lens':[['Florian Thauvin',9]],'Toulouse':[['Cristian Cásseres',6]],'Rennes':[['Albert Nagida',5],['Adrien Thomasson',3],['Estéban Lepaul',2]],'Paris FC':[['Lucas Sinayoko',5]],
+    'Lyon':[['Corentin Tolisso',4],['Pavel Šulc',3]],'Strasbourg':[['Gary Yassine',4],['Sebastian Nanasi',3]],'Nice':[['Jonathan Clauss',4],['Elye Wahi',2],['Sofiane Diop',3],['Gaëtan Hein',3],['Mohamed Amoura',3]],
     'Marseille':[['Amine Gouiri',4],['Emerson',3]],'Lorient':[['Panos Katseris',3]],'PSG':[['Ousmane Dembélé',3],['Mathias Godts',3],['Achraf Hakimi',3]],'Le Havre':[['Kento Mizuta',3]],
     'Troyes':[['Karim Diawara',3],['Abdoulaye Ouzenadji',3]],'Auxerre':[['Rayan Faivre',3]],'Monaco':[['Alexander Golovin',3]],'Brest':[['Kamory Doumbia',3]],
     'Arsenal':[['Declan Rice',6],['Ben White',5]],'Liverpool':[['Florian Wirtz',6],['Bradley Barcola',5]],'Bournemouth':[['Evanilson',5]],'Chelsea':[['Pedro Neto',5],['João Pedro',3]],
@@ -4080,7 +4080,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:29';
+  var BUILD = '2026-12-23T15:31';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
