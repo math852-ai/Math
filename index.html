@@ -4002,7 +4002,7 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:17';
+  var BUILD = '2026-12-23T14:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4480,7 +4480,7 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
     return '<button type="button" class="star' + (on ? ' on' : '') + '" data-fav="' + esc(n) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' + esc(n) + ' de mes équipes' : 'Ajouter ' + esc(n) + ' à mes équipes') + '">★</button>';
   }
   function favOf(x) {
-    var h = x.nhl ? NT[x.h][0] : x.h, a = x.nhl ? NT[x.a][0] : x.a;
+    var h = x.nhl ? NT[x.h][0] : x.nba ? NBT[x.h][0] : x.h, a = x.nhl ? NT[x.a][0] : x.nba ? NBT[x.a][0] : x.a;
     return isFav(h) || isFav(a);
   }
   function cmpDay(x, y) {
@@ -5191,6 +5191,10 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
     NHL_GAMES.forEach(function (g) {
       if (g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100])) items.push({ t: g.t, g: g, k: 'n', h: g.h, a: g.a, nhl: true });
     });
+    if (typeof NBA_GAMES !== 'undefined') NBA_GAMES.forEach(function (g, i) {
+      var t = Date.parse(g[0]), q = nbaP(g);
+      if (t > now - 10200000 && !xdone('b', g[1], g[2]) && keep(t, [NBT[g[1]][0], NBT[g[2]][0]], [q.p * 100, (1 - q.p) * 100])) items.push({ t: t, k: 'b', nba: true, h: g[1], a: g[2], x: { g: g, i: i, t: t } });
+    });
     items.sort(cmpDay);
     var dayKey = dfKey.format(new Date(now + todayOff * 86400000));
     var nextKey = dfKey.format(new Date(now + 86400000));
@@ -5206,7 +5210,7 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
       if (!dayItems.length) return;
       html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + '</h3><div class="mgrid">' + dayItems.map(function (it) {
-        return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : nCard(it.g);
+        return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : it.k === 'b' ? nbaCard(it.x, dayLabel(it.t)) : nCard(it.g);
       }).join('') + '</div>';
     });
     html += '<p class="hint m-foot">Les cotes sont des estimations : vérifie toujours la cote réelle avant de parier. Les heures sont celles de Paris. Les matchs de tes équipes ★ passent en premier.</p>';
@@ -5218,7 +5222,10 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
     var b = e.target.closest ? e.target.closest('button.odd') : null;
     if (b) {
       var k = parseInt(b.getAttribute('data-k'), 10);
-      if (b.getAttribute('data-ni') !== null) {
+      if (b.getAttribute('data-nb') !== null) {
+        var gb = NBA_GAMES[parseInt(b.getAttribute('data-nb'), 10)], qb = nbaP(gb), hb = NBT[gb[1]][0], ab = NBT[gb[2]][0];
+        prefillBet({ h: hb, a: ab }, (k === 0 ? hb : ab) + ' gagne', oddOf((k === 0 ? qb.p : 1 - qb.p) * 100), 'Basket');
+      } else if (b.getAttribute('data-ni') !== null) {
         var g = NHL_GAMES[parseInt(b.getAttribute('data-ni'), 10)];
         nPick(g, NT[k === 0 ? g.h : g.a][0] + ' gagne', oddOf((k === 0 ? g.p : 1 - g.p) * 100));
       } else {
@@ -5229,6 +5236,8 @@ html[data-mode="dark"] #themeBtn.modebtn { background: rgba(255,214,102,.14); bo
     }
     var nc = e.target.closest ? e.target.closest('[data-nopen]') : null;
     if (nc) { fromN = 'today'; listScroll = window.pageYOffset || 0; showView('nhl-' + nc.getAttribute('data-nopen')); window.scrollTo(0, 0); return; }
+    var bo2 = e.target.closest ? e.target.closest('[data-bopen]') : null;
+    if (bo2) { fromB = 'today'; listScroll = window.pageYOffset || 0; showView('nba-' + bo2.getAttribute('data-bopen')); window.scrollTo(0, 0); return; }
     var oc = e.target.closest ? e.target.closest('[data-open]') : null;
     if (oc) openMatch(oc.getAttribute('data-open'), 'today');
   });
