@@ -955,6 +955,7 @@ nav.tabs .live-dot { display: none; }
 .ntopd > summary::after { content: "▾"; transition: transform .15s; }
 .ntopd[open] > summary::after { transform: rotate(180deg); }
 .ntopd > summary:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.vs.vs-sc { font: 800 26px var(--font-num, inherit); color: var(--ink); letter-spacing: .02em; white-space: nowrap; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3063,8 +3064,7 @@ nav.tabs .live-dot { display: none; }
     else if ((m = /\bQ(\d)/i.exec(c))) lab = ord(+m[1]) + ' quart-temps';
     else if (/\bOT\b|overtime/i.test(c)) lab = 'Prolongation';
     else if (/\bSO\b|shootout/i.test(c)) lab = 'Tirs au but';
-    if (!lab && !t) return c;
-    return (lab || '') + (lab && t ? ' · ' : '') + (t ? t + ' restantes' : '');
+    return lab;
   }
   var XDET = {}, XDETK = {};
   function xdet(y) {
@@ -3124,8 +3124,10 @@ nav.tabs .live-dot { display: none; }
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
       var xnote = '';
-      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span> <span class="lv-ck">' + esc(xClock(y.clock)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
-      else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span>';
+      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-ck">' + esc(xClock(y.clock)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
+      else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b>';
+      var vs = xe.nextElementSibling && xe.nextElementSibling.querySelector ? xe.nextElementSibling.querySelector('.vs') : null;
+      if (vs) { var vt = y && (y.state === 'in' || y.state === 'post') ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs'; if (vs.innerHTML !== vt) vs.innerHTML = vt; vs.classList.toggle('vs-sc', vt !== 'vs'); }
       if (y && (y.state === 'in' || y.state === 'post')) { xdet(y); xt += (XDET[y.id] || '') + xnote; }
       xe.className = xt ? 'lvx on' : 'lvx';
       if (xe.innerHTML !== xt) xe.innerHTML = xt;
@@ -3597,7 +3599,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:13';
+  var BUILD = '2026-12-23T01:14';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
