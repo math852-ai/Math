@@ -1123,9 +1123,9 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     <button type="button" class="tab" role="tab" id="tabToday" data-view="today" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg><span class="tl-l">Aujourd’hui</span></button>
     <button type="button" class="tab" role="tab" id="tabLive" data-view="live" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M6 6a8 8 0 000 12M18 6a8 8 0 010 12"/></svg><span class="tl-l">Direct</span><span id="liveCnt"></span><span id="liveDot" class="live-dot" hidden></span></button>
     <button type="button" class="tab" role="tab" id="tabMatchs" data-view="matchs" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span class="tl-l">Matchs</span></button>
+    <button type="button" class="tab" role="tab" id="tabMore" data-view="actus" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="tl-l">Actus</span></button>
     <button type="button" class="tab" role="tab" id="tabMontante" data-view="montante" aria-selected="true"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l5-6 4 3 7-9"/></svg><span class="tl-l">Mes paris</span></button>
     <button type="button" class="tab" role="tab" id="tabRankB" data-view="rank" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/></svg><span class="tl-l">Classement</span></button>
-    <button type="button" class="tab" role="tab" id="tabMore" data-view="actus" aria-selected="false"><svg class="ti" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="tl-l">Actus</span></button>
   </nav>
   <div id="moreSheet" hidden><div class="mo-box" role="dialog" aria-label="Autres rubriques"><div class="mo-grip"></div>
     <button type="button" class="mo-i" data-view="actus"><b>Actus</b><small>Les nouvelles du sport</small></button>
@@ -4010,7 +4010,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:42';
+  var BUILD = '2026-12-23T14:44';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
