@@ -2970,6 +2970,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     }
     if (SITE) html += '<p class="hint m-foot">Foot, NHL et NBA. Score et minute viennent d’une source non officielle et peuvent avoir quelques minutes de retard. Les cotes affichées sont celles d’avant-match.</p>';
     $('viewLive').innerHTML = html;
+    try { livePaint(); } catch (e) {}
   }
   function listClick(from) { return function (e) {
     var b = e.target.closest ? e.target.closest('button.odd') : null;
@@ -3764,7 +3765,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:43';
+  var BUILD = '2026-12-23T01:45';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
