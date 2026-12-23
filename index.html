@@ -3824,7 +3824,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:02';
+  var BUILD = '2026-12-23T02:06';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4814,7 +4814,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var n = $('bkNote'); n.textContent = 'Pari prérempli depuis ton coupon, cote ' + fmtOdd(o) + '. Vérifie la cote réelle de ton bookmaker.'; n.hidden = false;
   }
   function postView(v) {
-    $('strip').hidden = v === 'montante' || v === 'info' || v === 'actus' || v === 'sim';
+    $('strip').hidden = true;
     if (v !== 'montante') renderStrip();
     syncSlipUi(); markSlip();
   }
