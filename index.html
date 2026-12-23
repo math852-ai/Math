@@ -865,6 +865,7 @@ html[data-mode="dark"] .mw-l span { color: var(--ink); }
 .lv-ck { font: 600 13px var(--font-num); color: var(--muted); }
 .lv-d .lv-ck, .lv-d small { color: #B8C1D1; }
 .lv.lv-d .lv-g, .det-hero .lv .lv-g { color: #fff; font-weight: 600; }
+.lvx .lv-g { font-size: 13.5px; } .lvx .lv-ck { font-weight: 600; }
 .lvx .lv-g, .lv .lv-g, .hero-goals .lv-g { flex-basis: 100%; display: block; font-size: 12.5px; line-height: 1.45; color: var(--ink); }
 .hero-goals { text-align: center; padding: 6px 12px 0; }
 .hero-goals .lv-g { color: inherit; }
@@ -3049,6 +3050,22 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {});
     });
   }
+  function xClock(c) {
+    c = String(c || '');
+    var ord = function (n) { return n === 1 ? '1re' : n + 'e'; };
+    if (/halftime/i.test(c)) return 'Mi-temps';
+    if (/^final/i.test(c)) return 'Terminé';
+    var end = /^end\s+(?:of\s+)?(\d)(?:st|nd|rd|th)?/i.exec(c);
+    if (end) return 'Fin de la ' + ord(+end[1]) + ' période';
+    var tm = /(\d{1,2}:\d{2}|\d+\.\d)/.exec(c), t = tm ? tm[1] : '';
+    var lab = '', m;
+    if ((m = /(\d)(?:st|nd|rd|th)/i.exec(c))) lab = ord(+m[1]) + ' période';
+    else if ((m = /\bQ(\d)/i.exec(c))) lab = ord(+m[1]) + ' quart-temps';
+    else if (/\bOT\b|overtime/i.test(c)) lab = 'Prolongation';
+    else if (/\bSO\b|shootout/i.test(c)) lab = 'Tirs au but';
+    if (!lab && !t) return c;
+    return (lab || '') + (lab && t ? ' · ' : '') + (t ? t + ' restantes' : '');
+  }
   var XDET = {}, XDETK = {};
   function xdet(y) {
     if (!SITE || !y || !y.id || typeof fetch !== 'function') return;
@@ -3081,7 +3098,7 @@ nav.tabs .live-dot { display: none; }
             if (!who) return;
             var as = pa.slice(1), per = q.period && (q.period.displayValue || q.period.number), ck = q.clock && q.clock.displayValue;
             var tm = q.team && (q.team.abbreviation || q.team.displayName) || '';
-            h += '<small class="lv-g">🏒 ' + esc(tm ? tm + ' · ' : '') + '<b>B</b> : ' + esc(who) + (ck ? ' ' + esc(ck) : '') + (per ? ' (période ' + esc(per) + ')' : '') + (as.length ? ' · <b>P</b> : ' + esc(as.join(', ')) : '') + '</small>';
+            h += '<small class="lv-g">🏒 ' + esc(tm ? tm + ' · ' : '') + (ck ? esc(ck) + ' · ' : '') + '<b>B</b> : ' + esc(who) + (per ? ' (' + esc(xClock(String(per) + (/\D/.test(String(per)) ? '' : 'th'))) + ')' : '') + (as.length ? ' · <b>P</b> : ' + esc(as.join(', ')) : '') + '</small>';
           });
         }
       } catch (e) {}
@@ -3106,9 +3123,10 @@ nav.tabs .live-dot { display: none; }
     var xs = document.querySelectorAll('.lvx');
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
-      if (y && y.state === 'in') xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span> <span class="lv-ck">' + esc(y.clock) + '</span><small>Cotes d’avant-match</small>';
+      var xnote = '';
+      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span> <span class="lv-ck">' + esc(xClock(y.clock)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
       else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b> <span class="lv-sc">' + esc(y.sh) + ' - ' + esc(y.sa) + '</span>';
-      if (y && (y.state === 'in' || y.state === 'post')) { xdet(y); xt += XDET[y.id] || ''; }
+      if (y && (y.state === 'in' || y.state === 'post')) { xdet(y); xt += (XDET[y.id] || '') + xnote; }
       xe.className = xt ? 'lvx on' : 'lvx';
       if (xe.innerHTML !== xt) xe.innerHTML = xt;
     }
@@ -3579,7 +3597,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:10';
+  var BUILD = '2026-12-23T01:13';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
