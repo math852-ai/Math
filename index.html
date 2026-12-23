@@ -2676,6 +2676,14 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     z.forEach(function (x) { if (seen[x[3]]) return; seen[x[3]] = 1; out += '<span class="zl"><span class="zd z-' + x[2] + '"></span>' + esc(x[3]) + '</span>'; });
     return '<div class="zleg">' + out + '</div>' + (/^(l1|pl|ll|sa|bl)$/.test(lid) ? '<p class="tf-na">Places européennes indicatives : leur nombre pour la saison prochaine dépend du classement UEFA.</p>' : '');
   }
+  function formDiag(lid) {
+    if (!SITE) return '';
+    var d = FORM_DIAG[lid];
+    if (!d) return '<p class="tf-na">Forme : chargement…</p>';
+    if (d.err) return '<p class="tf-na">Forme : erreur (' + esc(d.err) + ')</p>';
+    if (d.nul >= 3) return '<p class="tf-na">Forme : ESPN ne répond pas.</p>';
+    return '<p class="tf-na">Forme : ' + d.ev + ' matchs lus, ' + d.ok + ' équipes avec 5 matchs' + (d.fnd != null ? ' (' + d.fnd + ' reconnues)' : ', aucune reconnue') + '.</p>';
+  }
   function standHtml(lid, force) {
     var rows = STAND[lid];
     if (!rows || (curL === 'all' && !force)) return '';
@@ -2686,7 +2694,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
         var z = zoneOf(lid, r[0]);
         var ld = liveDot(r[1]);
         return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D' + '</small></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td class="nm">' + (r[2] + r[3] + r[4]) + '</td>' + (hasG ? '<td class="nm">' + (GOALS[lid] && GOALS[lid][r[1]] ? GOALS[lid][r[1]][0] + ':' + GOALS[lid][r[1]][1] : '–') + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
+      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + formDiag(lid) + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
   // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
@@ -4004,6 +4012,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     return JSON.stringify(out) !== before;
   }
   // Forme (5 derniers matchs de championnat) calculée à partir des résultats ESPN, sur le site seulement. Pas de pastilles si moins de 5 matchs trouvés.
+  var FORM_DIAG = {};
   function formPoll() {
     if (!SITE || typeof fetch !== 'function') return;
     var changed = false, left = 0, dd = function (t) { var d = new Date(t); return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2); };
@@ -4011,9 +4020,10 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     Object.keys(STAND_CODES).forEach(function (lid) {
       left++;
       Promise.all(wins.map(function (w) { return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + STAND_CODES[lid] + '/scoreboard?limit=300&dates=' + w).then(function (r) { return r.json(); }).catch(function () { return null; }); })).then(function (js) {
-        var seen = {}, evs = [];
+        var seen = {}, evs = [], nul = js.filter(function (x) { return !x; }).length;
         js.forEach(function (j) { ((j && j.events) || []).forEach(function (ev) { if (!seen[ev.id || ev.date + ev.name]) { seen[ev.id || ev.date + ev.name] = 1; evs.push(ev); } }); });
         var j = { events: evs };
+        var dg = FORM_DIAG[lid] = { ev: evs.length, nul: nul, ok: 0 };
         var rows = STAND[lid]; if (!rows) return;
         var by = {};
         ((j && j.events) || []).forEach(function (ev) {
@@ -4035,11 +4045,13 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
           if (!hit) return;
           used[hit] = 1;
           var list = by[hit].sort(function (x, y) { return x.t - y.t; });
+          dg.fnd = (dg.fnd || 0) + 1;
           if (list.length < 5) return;
+          dg.ok++;
           var f = list.slice(-5).map(function (x) { return x.r; }).join('');
           if (FORM5[r[1]] !== f) { FORM5[r[1]] = f; changed = true; }
         });
-      }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
+      }).catch(function (e) { FORM_DIAG[lid] = { err: String(e && e.message || e).slice(0, 60) }; }).then(function () { if (--left === 0) { try { refresh(); } catch (e) {} } });
     });
   }
   function standPoll() {
@@ -4057,7 +4069,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:20';
+  var BUILD = '2026-12-23T15:23';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
