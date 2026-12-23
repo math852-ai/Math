@@ -3996,7 +3996,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var n = Object.keys(hit).length;
     if (n < rows.length * 0.85 || entries.length < rows.length * 0.85) return false;
     rows.forEach(function (r, i) { var e = hit[i]; if (e && typeof e.f === 'number' && typeof e.a === 'number') (GOALS[lid] = GOALS[lid] || {})[r[1]] = [e.f, e.a]; });
-    var out = rows.map(function (r, i) { var e = hit[i]; return e ? [e.rank || r[0], r[1], e.w, e.d, e.l, e.pts] : r.slice(); });
+    var out = rows.map(function (r, i) { var e = hit[i]; return e ? [e.rank || r[0], r[1], e.w, e.d, e.l, (e.pts === 3 * e.w + e.d && r[5] < 3 * r[2] + r[3] && r[2] === e.w && r[3] === e.d) ? r[5] : e.pts] : r.slice(); }); // garde un retrait de points déjà connu (ex. Marseille −1) que la source ne montre pas
     out.sort(function (a, b) { return a[0] - b[0]; });
     out.forEach(function (r, i) { r[0] = i + 1; });
     var before = JSON.stringify(rows);
@@ -4018,7 +4018,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:07';
+  var BUILD = '2026-12-23T15:09';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
