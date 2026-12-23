@@ -958,6 +958,7 @@ nav.tabs .live-dot { display: none; }
 .vs.vs-sc { font: 800 26px var(--font-num, inherit); color: var(--ink); letter-spacing: .02em; white-space: nowrap; }
 .mc-tabbed [data-mcg]:not(.mcg-on) { display: none; }
 .nx-tabs { margin: 0 0 12px; }
+.cp-grp { list-style: none; margin: 8px 0 2px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3504,10 +3505,18 @@ nav.tabs .live-dot { display: none; }
       var cps = ((j && j.boxscore && j.boxscore.players) || []).map(function (t) {
         var st = [];
         (t.statistics || []).forEach(function (g) { (g.athletes || []).forEach(function (p) { if (p.starter) st.push(p); }); });
-        if (!st.length) return '';
-        return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + st.map(function (p) { var ps = p.athlete && p.athlete.position && p.athlete.position.abbreviation; return '<li>' + (p.athlete && p.athlete.jersey ? '<b>' + esc(p.athlete.jersey) + '</b> ' : '') + esc(nm(p)) + (ps ? ' <small>' + esc(ps) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+        var li = function (p) { var ps = p.athlete && p.athlete.position && p.athlete.position.abbreviation; return '<li>' + (p.athlete && p.athlete.jersey ? '<b>' + esc(p.athlete.jersey) + '</b> ' : '') + esc(nm(p)) + (ps ? ' <small>' + esc(ps) + '</small>' : '') + '</li>'; };
+        if (st.length) return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul></div>';
+        if (bk) return '';
+        var body = '';
+        [['forward', 'Attaquants'], ['defens', 'Défenseurs'], ['goal', 'Gardiens']].forEach(function (gr) {
+          var l = [];
+          (t.statistics || []).forEach(function (g) { if (String(g.name || g.type || g.text || '').toLowerCase().indexOf(gr[0]) >= 0) (g.athletes || []).forEach(function (p) { l.push(p); }); });
+          if (l.length) body += '<li class="cp-grp"><strong>' + gr[1] + '</strong></li>' + l.map(li).join('');
+        });
+        return body ? '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + body + '</ul></div>' : '';
       }).filter(Boolean);
-      if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Joueurs de départ') + '</h3><div class="cp-cols">' + cps.join('') + '</div></section>';
+      if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Joueurs du match') + '</h3><div class="cp-cols">' + cps.join('') + '</div></section>';
     } catch (e) {}
     return out;
   }
@@ -3606,7 +3615,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:17';
+  var BUILD = '2026-12-23T01:19';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
