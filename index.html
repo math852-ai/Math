@@ -3742,6 +3742,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var starters = function (t) {
       var l = [];
       (t.statistics || []).forEach(function (g) { (g.athletes || []).forEach(function (p) { if (p.starter) l.push(p); }); });
+      if (!l.length) (t.statistics || []).forEach(function (g) { (g.athletes || []).forEach(function (p) { if (l.length < 5 && !p.didNotPlay && (p.stats || []).length) l.push(p); }); });
       return l;
     };
     var ts = teams.map(function (t) { return { t: t, st: starters(t) }; }).filter(function (x) { return x.st.length; });
@@ -3899,8 +3900,12 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
         return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + top.map(function (p) { return '<li>' + esc(p.n) + '<br><small>' + esc(p.t) + '</small></li>'; }).join('') + '</ul></div>';
       }).filter(Boolean);
       el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint" data-mcg="stats">Joueurs du match pas encore disponibles.</p>'); mcApply();
-      if (el.innerHTML.indexOf('data-mcg="joueurs"') < 0) el.innerHTML += '<p class="hint" data-mcg="joueurs">ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.</p>';
-    }).catch(function () { el.innerHTML = '<p class="hint" data-mcg="joueurs">Impossible de charger les stats des joueurs pour le moment.</p>'; liveXKey = ''; });
+      if (el.innerHTML.indexOf('data-mcg="joueurs"') < 0) {
+        var pls = (j && j.boxscore && j.boxscore.players) || [], dbg = pls.length ? ' (reçu : ' + pls.length + ' équipes, colonnes ' + (((pls[0].statistics || [])[0] || {}).labels || []).slice(0, 8).join(' ') + ')' : '';
+        el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="joueurs compos">ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.' + esc(dbg) + '</p>');
+      }
+      mcApply();
+    }).catch(function () { el.innerHTML = '<p class="hint" data-mcg="joueurs compos">Impossible de charger les stats des joueurs pour le moment.</p>'; liveXKey = ''; mcApply(); });
   }
   function livePoll() {
     if (!SITE || document.visibilityState === 'hidden' || typeof fetch !== 'function') return;
@@ -3971,7 +3976,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:51';
+  var BUILD = '2026-12-23T02:52';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
