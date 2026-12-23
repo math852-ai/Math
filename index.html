@@ -821,6 +821,41 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 #viewActus .news-team{font:600 13px Inter,sans-serif;border:1.5px solid #D9DEE7;background:#fff;color:#101828;border-radius:999px;padding:6px 11px;min-height:34px}
 #viewActus .news-team.on{background:#FF7A45;border-color:#FF7A45;color:#101828}
 #viewActus .news-src{font:600 13px Inter,sans-serif;color:#3B4A63}
+
+#viewActus .nw-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#viewActus .nw-sum div{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;color:#101010}
+#viewActus .nw-sum b{font:800 26px/1 'Space Grotesk',Inter,sans-serif}
+#viewActus .nw-sum span{font-size:12px}
+#viewActus .nw-day{display:flex;align-items:center;gap:10px;margin:14px 0 2px}
+#viewActus .nw-day h3{margin:0;font:700 17px 'Space Grotesk',Inter,sans-serif;color:#101010}
+#viewActus .nw-day i{flex:1;height:2px;background:#101010}
+#viewActus .nw-day span{font-size:12px;font-weight:800;color:#101010}
+#viewActus .nw-c{border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;color:#101010;background:#fff;border:2px solid #101010}
+#viewActus .nw-c.res{background:#FFD23F;border-color:#FFD23F}
+#viewActus .nw-c.tr{background:#A9D2FF;border-color:#A9D2FF}
+#viewActus .nw-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#viewActus .nw-tag{background:#101010;color:#fff;font:800 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:6px}
+#viewActus .res .nw-tag{color:#FFD23F}
+#viewActus .tr .nw-tag{color:#A9D2FF}
+#viewActus .nw-tag.rum{background:#fff;color:#101010}
+#viewActus .nw-sc{margin-left:auto;font:800 26px/1 'Space Grotesk',Inter,sans-serif;background:#fff;border-radius:12px;padding:6px 12px}
+#viewActus .nw-t{margin:0;font-size:14.5px;line-height:1.5}
+#viewActus .nw-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#viewActus .nw-teams{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+#viewActus .nw-team{font:600 12.5px Inter,sans-serif;border:0;background:#101010;color:#fff;border-radius:999px;padding:0 12px;min-height:44px}
+#viewActus .res .nw-team{color:#FFD23F}
+#viewActus .tr .nw-team{color:#A9D2FF}
+#viewActus .nw-team.on{background:#FF7A45;color:#101010}
+#viewActus .nw-src{font:800 13px Inter,sans-serif;color:#101010;min-height:44px;display:inline-flex;align-items:center}
+#viewActus .nw-chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+#viewActus .nw-chips button{flex:none;border:2px solid #101010;background:transparent;color:#101010;border-radius:10px;padding:8px 14px;font:800 14px Inter,sans-serif;min-height:44px}
+#viewActus .nw-chips button.on{background:#101010;color:#fff}
+html[data-mode="dark"] #viewActus .nw-day h3,html[data-mode="dark"] #viewActus .nw-day span{color:var(--ink)}
+html[data-mode="dark"] #viewActus .nw-day i{background:var(--ink)}
+html[data-mode="dark"] #viewActus .nw-chips button{border-color:var(--ink);color:var(--ink)}
+html[data-mode="dark"] #viewActus .nw-chips button.on{background:var(--ink);color:var(--bg,#101010)}
+html[data-mode="dark"] #viewActus .nw-c:not(.res):not(.tr){background:var(--surface);color:var(--ink);border-color:var(--ink)}
+html[data-mode="dark"] #viewActus .nw-c:not(.res):not(.tr) .nw-src{color:var(--ink)}
 #viewActus .m-empty{color:#101828}
 
 :is(#viewInfo, #gate) .info-go{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 28px}
@@ -4081,7 +4116,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:35';
+  var BUILD = '2026-12-23T15:45';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5594,25 +5629,51 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     { d: '21 déc.', tag: 'Info', teams: ['Chelsea', 'Aston Villa'], t: 'Alejandro Garnacho, prêté par Chelsea à Aston Villa, est écarté du groupe depuis le 3 novembre et ne devrait pas rejouer avec Unai Emery.' },
     { d: '21 déc.', tag: 'Info', teams: ['Gladbach'], t: 'Gladbach termine la phase aller à la dernière place de la Bundesliga.' }
   ];
-  var newsOnlyFav = false;
+  var newsF = 'all';
+  var NW_MOIS = { 'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5, 'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11 };
+  var NW_JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  var NW_MOIS_L = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  function nwDay(d) {
+    var m = /^(\d{1,2}) (\S+)$/.exec(d || ''); if (!m || NW_MOIS[m[2]] == null) return d || '';
+    var yr = (/\d{4}/.exec(NEWS_DATE) || ['2026'])[0], dt = new Date(+yr, NW_MOIS[m[2]], +m[1]);
+    return NW_JOURS[dt.getDay()] + ' ' + m[1] + ' ' + NW_MOIS_L[NW_MOIS[m[2]]];
+  }
+  function nwCls(n) { return n.tag === 'Résultat' ? 'res' : n.tag === 'Transfert' ? 'tr' : 'inf'; }
   function renderActus() {
     var fv = prefs.favs || [];
-    var list = NEWS.filter(function (n) { return !newsOnlyFav || n.teams.some(function (t) { return fv.indexOf(t) >= 0; }); });
+    var nRes = NEWS.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS.filter(function (n) { return n.tag === 'Transfert'; }).length;
+    var list = NEWS.filter(function (n) {
+      if (newsF === 'res') return n.tag === 'Résultat';
+      if (newsF === 'tr') return n.tag === 'Transfert';
+      if (newsF === 'fav') return n.teams.some(function (t) { return fv.indexOf(t) >= 0; });
+      return true;
+    });
+    var chip = function (k, l) { return '<button type="button" class="' + (newsF === k ? 'on' : '') + '" data-nf="' + k + '" aria-pressed="' + (newsF === k) + '">' + l + '</button>'; };
     var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + ' Mises à jour trois fois par jour.</div></div></section>' +
-      '<div class="lchips" role="group" aria-label="Filtre"><button type="button" class="lchip' + (!newsOnlyFav ? ' on' : '') + '" data-nf="0" aria-pressed="' + (!newsOnlyFav) + '">Toutes</button><button type="button" class="lchip' + (newsOnlyFav ? ' on' : '') + '" data-nf="1" aria-pressed="' + newsOnlyFav + '">★ Mes équipes</button></div>';
-    if (newsOnlyFav && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
+      '<div class="nw-sum"><div style="background:#101010;color:#fff"><b>' + NEWS.length + '</b><span>actus récentes</span></div><div style="background:#FFD23F"><b>' + nRes + '</b><span>résultats</span></div><div style="background:#A9D2FF"><b>' + nTr + '</b><span>transferts</span></div></div>' +
+      '<div class="nw-chips" role="group" aria-label="Filtre">' + chip('all', 'Toutes') + chip('res', 'Résultats') + chip('tr', 'Transferts') + chip('fav', '★ Mes équipes') + '</div>';
+    if (newsF === 'fav' && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
-    h += '<div class="news-l">' + list.map(function (n) {
-      return '<article class="news-c"><div class="news-top"><span class="news-tag">' + esc(n.tag) + '</span><span class="news-d">' + esc(n.d || NEWS_DATE) + '</span></div><p class="news-t">' + esc(n.t) + '</p><div class="news-f"><div class="news-teams">' +
-        n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="news-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + esc(t) + '</button>'; }).join('') +
-        '</div><a class="news-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">' + esc(NEWS_SRC) + ' ↗</a></div></article>';
-    }).join('') + '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Ouvre le lien pour lire l’article complet.</p>';
+    var days = [], by = {};
+    list.forEach(function (n) { var d = n.d || NEWS_DATE.replace(/ \d{4}$/, ''); if (!by[d]) { by[d] = []; days.push(d); } by[d].push(n); });
+    h += '<div class="news-l">';
+    days.forEach(function (d) {
+      h += '<div class="nw-day"><h3>' + esc(nwDay(d)) + '</h3><i></i><span>' + by[d].length + (by[d].length > 1 ? ' actus' : ' actu') + '</span></div>';
+      h += by[d].map(function (n) {
+        var sc = n.tag === 'Résultat' ? /\b(\d{1,2})-(\d{1,2})\b/.exec(n.t) : null;
+        var rum = n.tag === 'Transfert' && /serait|aurait|selon/.test(n.t);
+        return '<article class="nw-c ' + nwCls(n) + '"><div class="nw-top"><span class="nw-tag">' + esc(n.tag) + '</span>' + (rum ? '<span class="nw-tag rum">Rumeur</span>' : '') + (sc ? '<span class="nw-sc">' + sc[1] + ' – ' + sc[2] + '</span>' : '') + '</div><p class="nw-t">' + esc(n.t) + '</p><div class="nw-f"><div class="nw-teams">' +
+          n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="nw-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + esc(t) + '</button>'; }).join('') +
+          '</div><a class="nw-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">Lire ↗</a></div></article>';
+      }).join('');
+    });
+    h += '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Les rumeurs de transfert ne sont pas confirmées.</p>';
     $('viewActus').innerHTML = h;
   }
   $('viewActus').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-nf]') : null;
     if (!b) return;
-    newsOnlyFav = b.getAttribute('data-nf') === '1';
+    newsF = b.getAttribute('data-nf');
     renderActus();
   });
   $('viewInfo').addEventListener('click', function (e) {
