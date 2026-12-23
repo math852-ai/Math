@@ -4010,7 +4010,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:44';
+  var BUILD = '2026-12-23T14:46';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4364,6 +4364,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
       last5Html(g.h, g.a, FORMN) + venueHtml('n', g.h) +
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="pbar-l"><span><b>' + Math.round(g.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - g.p) * 100) + ' %</b></span></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(g.p * 100) + ' %</i></button>' +
       '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-ni="' + g.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - g.p) * 100) + ' %</i></button></div>' +
       '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
@@ -5321,6 +5322,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
         '<div class="lvx" data-sp="b" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' +
         last5Html(g[1], g[2], FORMB) + venueHtml('b', g[1]) +
         '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="pbar-l"><span><b>' + Math.round(q.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - q.p) * 100) + ' %</b></span></div>' +
         '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
         '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-nb="' + x.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - q.p) * 100) + ' %</i></button></div>' +
         '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
