@@ -418,6 +418,8 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .stand-t th:nth-child(2), .stand-t td:nth-child(2) { text-align: left; }
 .stand-t th:nth-child(n+3), .stand-t td:nth-child(n+3) { width: 34px; }
 .stand-t th:first-child, .stand-t td:first-child { text-align: center; color: var(--muted); }
+.stand-t th.nm, .stand-t td.nm { width: auto; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+.stand-t td.nm { font-size: 14px; }
 .stand-t tr.me td { background: rgba(255, 193, 7, .14); }
 .zd { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; background: transparent; }
 .z-blue { background: #2f7bff; } .z-sky { background: #6cc3ff; } .z-orange { background: #ff9b3d; } .z-green { background: #2fbf71; } .z-amber { background: #e5b53a; } .z-red { background: #e5484d; }
@@ -2677,12 +2679,12 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var rows = STAND[lid];
     if (!rows || (curL === 'all' && !force)) return '';
     var lg = LEAGUES.filter(function (l) { return l.id === lid; })[0];
-    var fv = prefs.favs || [], pj = liveProj(lid, rows), hasF = rows.some(function (r) { return FORM5[r[1]]; });
-    return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t' + (hasF ? ' has-f' : '') + '"><thead><tr><th>#</th><th>Équipe</th>' + (hasF ? '<th class="fm">Forme</th>' : '') + '<th>Pts</th></tr></thead><tbody>' +
+    var fv = prefs.favs || [], pj = liveProj(lid, rows), hasF = rows.some(function (r) { return FORM5[r[1]]; }), hasG = rows.some(function (r) { return GOALS[lid] && GOALS[lid][r[1]]; });
+    return '<details class="hlbox stand" open><summary>' + flag(lid) + 'Classement : ' + esc(lg ? lg.name : '') + '</summary><div class="stand-w"><table class="stand-t' + (hasF ? ' has-f' : '') + '"><thead><tr><th>#</th><th>Équipe</th>' + (hasF ? '<th class="fm">Forme</th>' : '') + '<th class="nm">MJ</th>' + (hasG ? '<th class="nm">Buts</th>' : '') + '<th>Pts</th></tr></thead><tbody>' +
       rows.map(function (r) {
         var z = zoneOf(lid, r[0]);
         var ld = liveDot(r[1]);
-        return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D' + (GOALS[lid] && GOALS[lid][r[1]] ? ' · ' + GOALS[lid][r[1]][0] + ' buts pour · ' + GOALS[lid][r[1]][1] + ' contre (' + (GOALS[lid][r[1]][0] >= GOALS[lid][r[1]][1] ? '+' : '') + (GOALS[lid][r[1]][0] - GOALS[lid][r[1]][1]) + ')' : '') + '</small></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
+        return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D' + '</small></td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td class="nm">' + (r[2] + r[3] + r[4]) + '</td>' + (hasG ? '<td class="nm">' + (GOALS[lid] && GOALS[lid][r[1]] ? GOALS[lid][r[1]][0] + ':' + GOALS[lid][r[1]][1] : '–') + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
@@ -4015,7 +4017,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:02';
+  var BUILD = '2026-12-23T15:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
