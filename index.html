@@ -1148,7 +1148,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     <p><b>Exemple :</b> 10 € à la cote 1,80. Palier 1 gagné : tu as 18 €. Tu les remets au palier 2, toujours à 1,80 : 32,40 €. Au palier 3 : 58,32 €. Plus tu enchaînes, plus le gain monte vite.</p>
     <p><b>Le risque :</b> il suffit d’un seul pari perdu pour que la série s’arrête. Tu perds alors ce que tu avais engagé depuis le début de la série (ou ce que tu n’avais pas mis de côté). Plus il y a de paliers, plus la chance de tous les gagner est faible : à la cote 1,80, une chance sur deux environ à chaque palier, donc environ 1 sur 32 pour cinq paliers.</p>
     <p><b>Mettre de côté :</b> tu peux sécuriser une partie du gain à chaque palier. Tu gagnes moins au final, mais tu perds moins si ça s’arrête.</p>
-    <p class="mt-tip">Dans l’appli : le <b>Simulateur</b> montre ce que donnerait une montante, et cet onglet suit celles que tu joues vraiment. Les paris restent un jeu de hasard : ne mise que ce que tu peux te permettre de perdre.</p>
+    <p class="mt-tip"><b>Le simulateur :</b> tu choisis une mise, une cote, un nombre de paliers et la part du gain à mettre de côté. Il te montre ce que rapporterait la montante si tout passe, combien tu perdrais si elle s’arrête, et la chance d’aller au bout. Rien n’est joué pour de vrai. Cet onglet sert ensuite à suivre les montantes que tu joues réellement.</p>
   </details>
   <section class="tracker" aria-label="Suivi de mes paris">
     <div class="mlist" id="mList" role="group" aria-label="Mes montantes"></div>
@@ -3837,7 +3837,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:10';
+  var BUILD = '2026-12-23T02:12';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
