@@ -4342,7 +4342,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T17:07';
+  var BUILD = '2026-12-23T17:11';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5984,9 +5984,12 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     return '<section class="tracker" aria-label="À propos"><div class="mh-top"><div><div class="trk-eyebrow">À propos</div><h2 class="mh-title">Ici, on regarde le jeu.<br>Parier est <em class="info-hl">facultatif</em>.</h2></div></div>' +
       '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
       '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
-      li('match', G, '<b>Suivre les matchs</b> : foot, basket et hockey, avec les probabilités et les cotes moyennes des bookmakers.') +
+      li('match', G, '<b>Suivre les matchs</b> : foot, basket (NBA et Euroligue) et hockey, avec les probabilités et des cotes estimées.') +
+      li('match', G, '<b>Le direct et la page d’un match</b> : score, buteurs et passeurs en direct (sur le site), puis cotes, forme des équipes et meilleurs marqueurs.') +
+      li('rank', G, '<b>Buteurs et passeurs</b> : une rubrique dans chaque classement de championnat.') +
+      li('info', G, '<b>Mes équipes</b> : choisis tes équipes favorites, puis le filtre « ★ Mes équipes » ne garde que leurs matchs.') +
       li('ticket', G, '<b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.') +
-      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Les paris que tu as joués sont aussi réglés tout seuls à la fin du match (vainqueur et buteur).' : '')) +
+      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » a trois onglets : Bankroll, Montante et Simulateur. Il garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Les paris que tu as joués sont aussi réglés tout seuls à la fin du match (vainqueur et buteur).' : '')) +
       li('rank', G, '<b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.') +
       li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.') +
       '</ul></section>' +
@@ -5994,6 +5997,9 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       li('info', B, 'Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.') +
       li('info', B, 'Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.') +
       li('info', B, 'L’appli ne prend aucun pari et n’est liée à aucun bookmaker.') +
+      li('info', B, 'Euroligue : la forme des équipes, les compos et le direct ne sont pas encore disponibles.') +
+      li('info', B, 'Une montante, c’est rejouer ses gains pari après pari. L’explication est en haut de l’onglet Montante.') +
+      li('info', B, 'Un bouton en haut permet de passer en mode sombre.') +
       li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.' + (SITE ? ' Pour ne rien perdre, fais une sauvegarde depuis « Mes paris ».' : '')) +
       '</ul></section>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
