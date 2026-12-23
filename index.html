@@ -1361,8 +1361,11 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stan
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
 
-/* Barre du bas : crème (Aujourd'hui, Direct, Matchs), bleu clair (Actus, Mes paris, Classement) */
-html:root:not([data-theme="none"]):not([data-mode="dark"]) nav.tabs { background: linear-gradient(90deg, #FFF3DC 0 50%, #A9D2FF 50% 100%) !important; }
+/* Barre du bas (couleurs) : fond blanc, chaque bouton cerné ; crème (Aujourd'hui, Direct, Matchs), bleu clair (Actus, Mes paris, Classement) */
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs { background: #fff !important; gap: 4px; padding-left: 4px !important; padding-right: 4px !important; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab { border: 2px solid #101010 !important; border-radius: 14px !important; font-size: 9.5px !important; letter-spacing: -.03em !important; padding: 4px 0 !important; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(-n+3) { background: #FFF3DC !important; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body nav.tabs button.tab:nth-child(n+4) { background: #A9D2FF !important; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4344,7 +4347,7 @@ html:root:not([data-theme="none"]):not([data-mode="dark"]) nav.tabs { background
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T17:01';
+  var BUILD = '2026-12-23T17:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
