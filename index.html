@@ -3384,7 +3384,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     if ($('viewLive').hidden) return;
     if (!force && sig === liveSig) return;
     liveSig = sig; liveList = [];
-    var html = '<section class="tracker" aria-label="En direct"><div class="mh-top"><div><div class="trk-eyebrow">Matchs en cours</div><h2 class="mh-title">En direct</h2></div><div class="mh-note">' + (SITE ? 'Mis à jour toutes les 10 à 30 secondes.' : '') + '</div></div></section>';
+    var html = '<section class="tracker" aria-label="En direct"><div class="mh-top"><div><div class="trk-eyebrow">Matchs en cours</div><h2 class="mh-title">En direct</h2></div><div class="mh-note">' + (SITE ? 'Mis à jour toutes les 10 à 15 secondes.' : '') + '</div></div></section>';
     if (!SITE) html += '<p class="m-empty">Le direct fonctionne sur le site, pas dans cette version. Ouvre le site pour voir les matchs en cours.</p>';
     else if (!list.length) html += '<p class="m-empty">Aucun match en cours pour le moment (foot, NHL, NBA). Un match terminé reste affiché ici avec son score pendant environ deux heures. Les matchs apparaissent ici dès le coup d’envoi, avec le score et la minute.</p>';
     else {
@@ -4390,7 +4390,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T20:05';
+  var BUILD = '2026-12-23T20:07';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6182,7 +6182,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     if (/^(ol|all|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
-  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 30000); setTimeout(elLivePoll, 2500); setInterval(elLivePoll, 10000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
+  if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 15000); setTimeout(elLivePoll, 2500); setInterval(elLivePoll, 10000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
   $('updTxt').textContent = updLabel();
   $('refBtn').addEventListener('click', function () {
     if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel(); } }, 4000); }
