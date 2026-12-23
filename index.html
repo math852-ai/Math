@@ -2246,7 +2246,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   };
   // Meilleurs buteurs de chaque championnat (classement des 19 et 20 déc. 2026), regroupés par équipe : [joueur, buts].
   var SCORERS = {
-    l1: { 'Rennes': [['E. Lepaul', 12], ['B. Dia', 7]], 'Marseille': [['A. Gouiri', 11]], 'Nice': [['E. Wahi', 9]], 'Paris FC': [['L. Sinayoko', 9]], 'Auxerre': [['C. Archer', 7]], 'Lens': [['A. Sima', 6], ['F. Thauvin', 5]], 'PSG': [['Ferran Torres', 6], ['S. Mayulu', 4]], 'Le Havre': [['J. Maja', 6]], 'Toulouse': [['C. Tengstedt', 6]], 'Le Mans': [['L. Mafouta', 6]], 'Brest': [['L. Ajorque', 6]], 'Angers': [['A. El Ouazzani', 5]] },
+    l1: { 'Rennes': [['E. Lepaul', 12], ['B. Dia', 7], ['S. Szymański', 4]], 'Marseille': [['A. Gouiri', 11], ['Igor Paixão', 4]], 'Nice': [['E. Wahi', 9], ['J. Clauss', 4]], 'Monaco': [['F. Balogun', 4], ['P. Brunner', 4], ['M. Abline', 4]], 'Lille': [['A. Ueda', 4]], 'Lyon': [['E. Nuamah', 4]], 'Strasbourg': [['G. Yassine', 4]], 'Paris FC': [['L. Sinayoko', 9]], 'Auxerre': [['C. Archer', 7]], 'Lens': [['A. Sima', 6], ['F. Thauvin', 5]], 'PSG': [['Ferran Torres', 6], ['S. Mayulu', 4]], 'Le Havre': [['J. Maja', 6]], 'Toulouse': [['C. Tengstedt', 6]], 'Le Mans': [['L. Mafouta', 6]], 'Brest': [['L. Ajorque', 6], ['K. Doumbia', 4]], 'Angers': [['A. El Ouazzani', 5]] },
     pl: { 'Man City': [['E. Haaland', 13], ['R. Cherki', 5]], 'Aston Villa': [['N. Jackson', 9], ['Alysson', 6]], 'Leeds': [['D. Calvert-Lewin', 7]], 'Everton': [['T. Barry', 7]], 'Hull': [['O. McBurnie', 7]], 'Liverpool': [['A. Isak', 7]], 'Chelsea': [['M. Rogers', 6], ['João Pedro', 5]], 'Newcastle': [['H. Barnes', 6]], 'Bournemouth': [['Evanilson', 6], ['M. Tavernier', 6]], 'Brighton': [['P. Gross', 5]], 'Arsenal': [['M. Ødegaard', 5], ['K. Havertz', 5]], 'Man United': [['B. Mbeumo', 5], ['B. Fernandes', 5]], 'Brentford': [['K. Lewis-Potter', 5]], 'Crystal Palace': [['J.-P. Mateta', 5]] },
     ll: { 'Barcelone': [['Raphinha', 22], ['L. Yamal', 12], ['Fermín López', 10]], 'Real Madrid': [['K. Mbappé', 15]], 'Racing Santander': [['Y. Zabiri', 13]], 'Osasuna': [['A. Budimir', 11]], 'Espanyol': [['R. Fernández', 9]], 'Atlético': [['A. Grimaldo', 8], ['Á. Baena', 7]], 'Villarreal': [['G. Mikautadze', 7]], 'Alavés': [['L. Boyé', 7]], 'Deportivo': [['P.-E. Aubameyang', 7]], 'Málaga': [['Adrián', 7]], 'Rayo Vallecano': [['S. Camello', 7]] },
     sa: { 'Roma': [['D. Malen', 14]], 'Monza': [['G. Varela', 12]], 'Inter': [['M. Thuram-Ulien', 10], ['F. Esposito', 9], ['Lautaro Martínez', 7]], 'Atalanta': [['N. Krstović', 10]], 'Frosinone': [['A. Raimondo', 9]], 'Milan': [['C. Pulisic', 7], ['A. Rabiot', 6], ['A. Cissé', 6]], 'Lazio': [['T. Noslin', 7]], 'Torino': [['C. Adams', 6]] },
@@ -2737,7 +2737,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       (l || []).forEach(function (x) { var k = x[0] + '|' + tn; if (!seen[k]) { seen[k] = 1; rows.push([x[0], tn, x[1]]); } });
     });
     rows.sort(function (a, b) { return b[2] - a[2] || (a[0] < b[0] ? -1 : 1); });
-    rows = rows.slice(0, 20);
+    rows = rows.slice(0, 25);
     var lg = LEAGUES.filter(function (x) { return x.id === lid; })[0];
     var title = (kind === 'scorers' ? '⚽ Meilleurs buteurs' : '👟 Meilleurs passeurs') + ' : ' + (lg ? lg.name : '');
     if (!rows.length) return '<p class="m-empty">Pas encore de données pour ce championnat.</p>';
@@ -4069,7 +4069,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:24';
+  var BUILD = '2026-12-23T15:26';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
