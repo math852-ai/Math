@@ -497,6 +497,11 @@ details.adv[open] { padding-bottom: 14px; }
 
 .priv-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/1.45 var(--font-body); color: var(--muted); }
 .priv-note b { color: var(--ink); }
+.mt-pills { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 12px; padding-bottom: 2px; scrollbar-width: none; }
+.mt-pill { flex: none; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 6px 14px 6px 8px; font: 700 14px var(--font-body); cursor: pointer; min-height: 40px; }
+.mt-pill:not(:has(.badge, svg, img)) { padding-left: 14px; }
+.mt-pill .badge { width: 26px; height: 26px; }
+.mt-pill.on { background: #FF7A45; border-color: #FF7A45; color: #101828; }
 .mt-expl { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: rgba(56, 152, 236, .12); border: 1px solid rgba(56, 152, 236, .35); font: 400 14px/1.5 var(--font-body); color: var(--ink); }
 .mt-expl summary { cursor: pointer; font-weight: 700; font-size: 15px; }
 .mt-expl p { margin: 8px 0 0; }
@@ -3869,7 +3874,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:21';
+  var BUILD = '2026-12-23T02:23';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4058,8 +4063,10 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     for (var i = 0; i < PICK_LG.length; i++) if ((STAND[PICK_LG[i][0]] || []).some(function (r) { return r[1] === n; })) return PICK_LG[i][0];
     return null;
   }
+  var myTeamSel = null;
   function renderMyTeams() {
     if (pickOpen === null) pickOpen = prefs.favs.length === 0;
+    if (myTeamSel !== '' && (myTeamSel === null || prefs.favs.indexOf(myTeamSel) < 0)) myTeamSel = prefs.favs[0] || '';
     var html = '<section class="tracker"><div class="mh-top"><div><div class="trk-eyebrow">Mon équipe</div><h2 class="mh-title">Mes équipes</h2></div><div class="mh-note">Choisis les équipes que tu suis. Leurs matchs passent en premier dans toute la page.</div></div></section>';
     html += '<details class="hlbox" id="pickBox"' + (pickOpen ? ' open' : '') + '><summary>Choisir mes équipes' + (prefs.favs.length ? ' (' + prefs.favs.length + ')' : '') + '</summary>' + PICK_LG.map(function (lg) {
       var teams = (STAND[lg[0]] || []).map(function (r) { return r[1]; }).sort();
@@ -4071,7 +4078,9 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     olList = [];
     var now = Date.now();
     if (!prefs.favs.length) html += '<p class="ol-empty">Choisis au moins une équipe pour voir ses prochains matchs ici.</p>';
+    if (prefs.favs.length > 1) html += '<div class="mt-pills" role="group" aria-label="Mes équipes">' + prefs.favs.map(function (n) { return '<button type="button" class="mt-pill' + (myTeamSel === n ? ' on' : '') + '" data-mts="' + esc(n) + '" aria-pressed="' + (myTeamSel === n) + '">' + badge(n) + '<span>' + esc(n) + '</span></button>'; }).join('') + '<button type="button" class="mt-pill' + (myTeamSel === '' ? ' on' : '') + '" data-mts="" aria-pressed="' + (myTeamSel === '') + '"><span>Toutes</span></button></div>';
     prefs.favs.forEach(function (name) {
+      if (myTeamSel && name !== myTeamSel) return;
       var lid = teamLeagueId(name), t = lid ? teamInfo(lid, name) : null, mine = [];
       LEAGUES.forEach(function (l) {
         l.m.forEach(function (m, mi) {
@@ -4097,6 +4106,11 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var pb = $('pickBox');
     if (pb) pb.addEventListener('toggle', function () { pickOpen = pb.open; });
   }
+  $('viewOL').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-mts]') : null;
+    if (!b) return;
+    myTeamSel = b.getAttribute('data-mts'); renderMyTeams();
+  });
   function renderOL() {
     if (SITE) { renderMyTeams(); return; }
     var t = teamInfo('l1', 'Lyon');
