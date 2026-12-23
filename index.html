@@ -1077,7 +1077,7 @@ html body #subBar .sub, html body #mpSwitch .sub { border-color: var(--sc); back
 html body #subBar .sub[aria-pressed="true"], html body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); color: #fff; }
 html body #subBar .sub[aria-pressed="true"]::before, html body #mpSwitch .sub[aria-pressed="true"]::before { content: none; }
 html body #subBar { gap: 6px; } html body #subBar .sub { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
-#subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
+#tabAll { --sc: #6B4EFF; } #subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
 #mpSwitch .sub { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 14px; }
 #mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; } #mpSim { --sc: #B7791F; }
 html[data-mode="dark"] body #subBar .sub, html[data-mode="dark"] body #mpSwitch .sub { background: color-mix(in srgb, var(--sc) 22%, transparent); color: var(--ink); border-color: var(--sc); }
@@ -1136,6 +1136,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     <button type="button" class="mo-i" data-view="actus"><b>Actus</b><small>Les nouvelles du sport</small></button>
     <button type="button" class="mo-x" id="moClose">Fermer</button><span hidden id="tabRank"></span><span hidden id="tabActus"></span><span hidden id="tabFavs"></span><span hidden id="tabSim"></span></div></div>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
+    <button type="button" class="sub" id="tabAll" data-view="all" aria-pressed="false">🌐 Tout</button>
     <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">⚽ Foot</button>
     <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">🏒 NHL</button>
     <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 Basket</button>
@@ -4080,7 +4081,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:31';
+  var BUILD = '2026-12-23T15:32';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4623,7 +4624,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'hlBox') hlOpen = e.target.open; }, true);
 
   // ===== Mode simple, recherche d'équipe, résultat en un tap =====
-  var lastSub = 'matchs', baseV = 'today', searchQ = '', searchList = [];
+  var lastSub = 'all', baseV = 'today', searchQ = '', searchList = [];
   function applyMode() {
     var b = $('modeBtn');
     b.textContent = prefs.simple ? 'Mode complet' : 'Mode simple';
@@ -5257,7 +5258,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
         '<span class="une-o"><b>' + fmtOdd(o[0]) + '</b><b>' + fmtOdd(o[1]) + '</b><b>' + fmtOdd(o[2]) + '</b></span></button>';
     }).join('') + '</div></section>';
   }
-  var todayOff = 0;
+  var todayOff = 0, allMode = false;
   function renderToday() {
     var now = Date.now(), items = [];
     LEAGUES.forEach(function (l) {
@@ -5283,16 +5284,18 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var nextKey = dfKey.format(new Date(now + 86400000));
     var nT = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dfKey.format(new Date(now)); }).length;
     var nM = items.filter(function (it) { return dfKey.format(new Date(it.t)) === nextKey; }).length;
-    items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
-    var days = [dayKey];
+    var allDays = [];
+    if (allMode) { items.forEach(function (it) { var k = dfKey.format(new Date(it.t)); if (allDays.indexOf(k) < 0) allDays.push(k); }); allDays = allDays.slice(0, 7); items = items.filter(function (it) { return allDays.indexOf(dfKey.format(new Date(it.t))) >= 0; }); }
+    else items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
+    var days = allMode ? allDays : [dayKey];
     todayList = [];
-    var html = '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
+    var html = allMode ? '<section class="tracker" aria-label="Tous les matchs"><div class="mh-top"><div><div class="trk-eyebrow">Foot, NHL, basket</div><h2 class="mh-title">Tous les matchs à venir</h2></div><div class="mh-note">' + items.length + ' matchs sur ' + allDays.length + ' jour' + (allDays.length > 1 ? 's' : '') + '</div></div></section>' : '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
-    html += mustWatch(items, days);
-    days.slice(0, 1).forEach(function (day) {
+    if (!allMode) html += mustWatch(items, days);
+    days.slice(0, allMode ? 7 : 1).forEach(function (day) {
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
       if (!dayItems.length) return;
-      html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + '</h3><div class="mgrid">' + dayItems.map(function (it) {
+      html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + (allMode ? ' <small>(' + dayItems.length + ')</small>' : '') + '</h3><div class="mgrid">' + dayItems.map(function (it) {
         return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : it.k === 'b' ? (it.el ? eCard(it.x, dayLabel(it.t)) : nbaCard(it.x, dayLabel(it.t))) : nCard(it.g);
       }).join('') + '</div>';
     });
@@ -5319,11 +5322,11 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       return;
     }
     var nc = e.target.closest ? e.target.closest('[data-nopen]') : null;
-    if (nc) { fromN = 'today'; listScroll = window.pageYOffset || 0; showView('nhl-' + nc.getAttribute('data-nopen')); window.scrollTo(0, 0); return; }
+    if (nc) { fromN = allMode ? 'all' : 'today'; listScroll = window.pageYOffset || 0; showView('nhl-' + nc.getAttribute('data-nopen')); window.scrollTo(0, 0); return; }
     var bo2 = e.target.closest ? e.target.closest('[data-bopen]') : null;
-    if (bo2) { fromB = 'today'; listScroll = window.pageYOffset || 0; showView('nba-' + bo2.getAttribute('data-bopen')); window.scrollTo(0, 0); return; }
+    if (bo2) { fromB = allMode ? 'all' : 'today'; listScroll = window.pageYOffset || 0; showView('nba-' + bo2.getAttribute('data-bopen')); window.scrollTo(0, 0); return; }
     var oc = e.target.closest ? e.target.closest('[data-open]') : null;
-    if (oc) openMatch(oc.getAttribute('data-open'), 'today');
+    if (oc) openMatch(oc.getAttribute('data-open'), allMode ? 'all' : 'today');
   });
 
   var listScroll = 0, fromView = 'matchs';
@@ -5670,7 +5673,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
     var bm = /^nba-(\d+)$/.exec(v || '');
     var bi = bm && NBA_GAMES[parseInt(bm[1], 10)] ? parseInt(bm[1], 10) : -1;
-    if (ndet) { v = 'nhl'; det = null; } else if (bi >= 0) { v = 'nba'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim' && v !== 'live' && v !== 'favs') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (bi >= 0) { v = 'nba'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'all' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim' && v !== 'live' && v !== 'favs') v = 'montante';
     curN = ndet; curB = bi;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -5711,11 +5714,12 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     $('bListView').hidden = bi >= 0;
     $('bDetail').hidden = bi < 0;
     if (v === 'nba') { if (bi >= 0) renderBDetail(bi); else renderNBA(); }
-    $('viewToday').hidden = v !== 'today';
+    $('viewToday').hidden = !(v === 'today' || v === 'all');
     $('tabToday').setAttribute('aria-selected', v === 'today' ? 'true' : 'false');
+    $('tabAll').setAttribute('aria-pressed', v === 'all' ? 'true' : 'false');
     $('tabOL').setAttribute('aria-pressed', v === 'ol' ? 'true' : 'false');
     $('subFoot').setAttribute('aria-pressed', v === 'matchs' ? 'true' : 'false');
-    var grp = v === 'ol' || v === 'matchs' || v === 'nhl' || v === 'nba';
+    var grp = v === 'ol' || v === 'matchs' || v === 'nhl' || v === 'nba' || v === 'all';
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet && bi < 0);
@@ -5726,9 +5730,10 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     $('mDetail').hidden = !det;
     if (v === 'montante' && bkMode === 'bank') { curKey = 'montante'; renderBank(); }
     if (v === 'ol') renderOL();
-    if (v === 'today') renderToday();
+    allMode = v === 'all';
+    if (v === 'today' || v === 'all') renderToday();
     if (v === 'matchs') { if (det) renderDetail(det); else renderMatches(); }
-    $('modeBtn').hidden = !(v === 'today' || v === 'matchs');
+    $('modeBtn').hidden = !(v === 'today' || v === 'matchs' || v === 'all');
     try { livePaint(); } catch (e) {}
     var target = ndet ? 'nhl-' + ndet.i : bi >= 0 ? 'nba-' + bi : det ? 'match-' + det.id : v;
     curKey = target; postView(v);
@@ -5756,7 +5761,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
-    if (/^(ol|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
+    if (/^(ol|all|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
   if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
