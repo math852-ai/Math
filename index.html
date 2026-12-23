@@ -3875,7 +3875,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:27';
+  var BUILD = '2026-12-23T02:29';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4248,7 +4248,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     return '<details class="ntopd"><summary>🏒 Meilleurs buteurs et passeurs 👟</summary><div class="ntops">' + blk('🏒 Meilleurs buteurs', 'g') + blk('👟 Meilleurs passeurs', 'a') + '</div><p class="ntop-h">Top 15 des joueurs relevés au 20 déc. Les meilleurs de chaque équipe sont suivis : un joueur plus bas dans son équipe peut manquer.</p></details>';
   }
   function renderNHL() {
-    var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au 20 déc.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
+    var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au ' + snapDay() + '.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
     NHL_GAMES.filter(function (g) { return g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
       var d = dayLabel(g.t);
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
@@ -5094,7 +5094,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   }
   function renderNBA() {
     var now = Date.now(), last = null, open = false;
-    var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du 22 déc. 2026. Cotes estimées.</div></div></section>';
+    var html = '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du ' + snapDay() + '. Cotes estimées.</div></div></section>';
     var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000 && !xdone('b', x.g[1], x.g[2]); });
     if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
     list.forEach(function (x) {
@@ -5153,7 +5153,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       return '<div class="sc-col" style="--bc:var(--c-cyan)"><h4 class="sc-h">' + esc(nm) + '</h4>' + (t ? '<div class="sc-l"><div><span>' + esc(t[0]) + '</span><b>' + t[1].toFixed(1).replace('.', ',') + ' pts</b></div><div class="sc-bar"><i style="width:' + Math.min(100, t[1] / 40 * 100).toFixed(0) + '%"></i></div></div>' : '<p class="tf-na">Meilleur marqueur non disponible.</p>') + '</div>';
     };
     html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 19 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + col(g[1]) + col(g[2]) + '</div></section>';
-    html += '<p class="hint m-foot">Bilans du 22 déc. 2026. Cotes estimées : vérifie toujours la cote réelle avant de parier.</p>';
+    html += '<p class="hint m-foot">Bilans du ' + snapDay() + '. Cotes estimées : vérifie toujours la cote réelle avant de parier.</p>';
     html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
     detX = { sp: 'b', h: g[1], a: g[2] };
     detLive = null;
