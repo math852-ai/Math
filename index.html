@@ -3370,7 +3370,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     if (lx && detX) {
       var yx = LIVEX[detX.sp + ':' + detX.h + '-' + detX.a];
       if (yx && yx.id && (yx.state === 'in' || yx.state === 'post')) liveX(yx, lx);
-      else { var hx = SITE ? '<p class="hint" data-mcg="stats compos resume joueurs">Les joueurs du match (points, passes, rebonds…) s’affichent ici dès que le match a commencé.</p>' : '<p class="hint" data-mcg="joueurs">Les stats des joueurs en direct ne marchent que sur le site public, pas dans cette version.</p>'; if (lx.innerHTML !== hx) { lx.innerHTML = hx; mcApply(); } }
+      else { var bk = detX.sp === 'b', hx = SITE ? '<p class="hint" data-mcg="stats resume">Les stats du match s’affichent ici dès que le match a commencé.</p><p class="hint" data-mcg="joueurs"><b>Stats des joueurs en direct</b> : ' + (bk ? 'points, rebonds, passes…' : 'buts, passes, tirs…') + ' Elles apparaissent dès que le match a commencé.</p><p class="hint" data-mcg="compos">' + (bk ? '<b>Cinq majeur</b> : les cinq joueurs de départ de chaque équipe apparaissent ici dès que le match a commencé.' : '<b>Formations</b> : les lignes d’attaque et de défense apparaissent ici dès que le match a commencé.') + '</p>' : '<p class="hint" data-mcg="joueurs compos">Les stats des joueurs et les compos en direct ne marchent que sur le site public, pas dans cette version.</p>'; if (lx.innerHTML !== hx) { lx.innerHTML = hx; mcApply(); } }
       var vx = document.querySelector('.det-hero .vs');
       if (vx) { var hr2 = vx.closest('.det-hero'), isX = yx && (yx.state === 'in' || yx.state === 'post'); if (hr2) hr2.classList.toggle('live', !!isX); var tx2 = isX ? esc(yx.sh) + ' – ' + esc(yx.sa) : 'vs'; if (vx.innerHTML !== tx2) vx.innerHTML = tx2; }
     }
@@ -4011,7 +4011,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:38';
+  var BUILD = '2026-12-23T14:39';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
