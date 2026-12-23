@@ -1148,6 +1148,193 @@ html:not([data-mode="dark"]) .mcard .odd { background: #FFFBF1; border-color: #E
 html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   .stand-t .bp { display: block; font-size: 12px; line-height: 1.35; color: var(--ink); white-space: nowrap; margin-top: 1px; }
   .stand-t .bp i { font-style: normal; font-weight: 800; display: inline-block; min-width: 13px; color: var(--mute, #8a8f98); }
+/* ---------- Mes paris : style Couleurs franches ---------- */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) {
+  --cf-ink: #101010; --cf-card: #FFFFFF; --cf-mut: #4A4640; --cf-soft: #FBF8F4; --cf-track: #E6DFD4; --cf-field: #FFFFFF;
+  --tk-ink: #101010; --tk-muted: #4A4640; --tk-line: #E6DFD4; --tk-field: #FFFFFF;
+  --c-win: #0A56C2; --c-loss: #B3261E; --c-pend: #6B4A00; --c-cyan: #101010;
+  --win: #0A56C2; --loss: #B3261E; --warn: #6B4A00; --ink: #101010; --muted: #4A4640; --line: #101010; --surface: #FFFFFF; --track: #E6DFD4;
+  --accent: #101010; --accent-ink: #FFD23F; --bg: #F7F3EE; --tint: transparent;
+}
+html[data-mode="dark"]:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) {
+  --cf-ink: #F4F1EA; --cf-card: #1A1D24; --cf-mut: #C4BEB2; --cf-soft: #22262F; --cf-track: #3A3F4A; --cf-field: #12151B;
+  --tk-ink: #F4F1EA; --tk-muted: #C4BEB2; --tk-line: #3A3F4A; --tk-field: #12151B;
+  --c-win: #8FC2FF; --c-loss: #FF9B8A; --c-pend: #FFD23F; --c-cyan: #F4F1EA;
+  --win: #8FC2FF; --loss: #FF9B8A; --warn: #FFD23F; --ink: #F4F1EA; --muted: #C4BEB2; --line: #F4F1EA; --surface: #1A1D24; --track: #3A3F4A;
+  --accent: #F4F1EA; --accent-ink: #101010; --bg: #101216;
+}
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.tracker, .panel, .ticket, .priv-note) {
+  background: var(--cf-card); color: var(--cf-ink); border: 2px solid var(--cf-ink); border-radius: 20px; box-shadow: none; padding: 16px;
+}
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .ticket { padding: 0; overflow: hidden; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .priv-note { padding: 10px 14px; font-size: 13px; border-radius: 14px; }
+/* Bandeaux jaunes */
+html:root:not([data-theme="none"]) #viewBank #bkTop,
+html:root:not([data-theme="none"]) #viewMontante .trk-top { background: #FFD23F; color: #101010; --tk-muted: #3A3000; --tk-ink: #101010; --c-win: #101010; --c-loss: #B3261E; }
+html:root:not([data-theme="none"]) #viewMontante .trk-top { margin: -4px -4px 16px; padding: 16px; border: 2px solid #101010; border-radius: 16px; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-net, html:root:not([data-theme="none"]) #viewMontante .trk-net { color: #101010; font-weight: 800; letter-spacing: -.02em; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .trk-net.neg { color: #B3261E; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .trk-eyebrow { font: 800 11px var(--font-body); letter-spacing: .14em; color: var(--tk-muted); }
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-eyebrow, html:root:not([data-theme="none"]) #viewMontante .trk-top .trk-eyebrow { display: inline-block; background: #101010; color: #FFD23F; padding: 5px 10px; border-radius: 6px; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-netlabel, html:root:not([data-theme="none"]) #viewMontante .trk-netlabel { color: #3A3000; font-weight: 600; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .mh-title { color: #101010; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .hint { color: #3A3000; }
+/* Titres, libellés */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.panel h2, .sect h3, .mday, .tk-title, .mh-title) { font-family: var(--font-body); font-weight: 800; text-transform: none; letter-spacing: 0; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.panel h2, .sect h3, .tk-title) { font-size: 18px; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .mday { font-size: 19px; margin: 18px 0 10px; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.tracker, .panel) label { font: 800 11.5px var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--cf-mut); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .hint { color: var(--cf-mut); font-size: 13px; line-height: 1.45; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tracker .hint.pick { color: var(--cf-ink); font-weight: 700; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tracker .err { color: var(--c-loss); font-weight: 700; }
+/* Champs */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.tracker, .panel) :is(input[type="text"], select.fld, textarea.fld) {
+  background: var(--cf-field); color: var(--cf-ink); border: 2px solid var(--cf-ink); border-radius: 12px; min-height: 48px; padding: 10px 12px; font: 700 17px var(--font-num);
+}
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.tracker, .panel) :is(input[type="text"], select.fld)::placeholder { color: #7A736A; font-weight: 500; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) :is(.tracker, .panel) :is(input, select, button):focus-visible { outline: 3px solid #FFD23F; outline-offset: 2px; box-shadow: 0 0 0 5px #101010; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .tracker select.fld option { color: #101010; background: #fff; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) input[type="range"] { accent-color: #101010; height: 28px; }
+/* Boutons */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .btn { background: #101010; color: #FFD23F; border: 2px solid #101010; border-radius: 12px; min-height: 48px; font: 800 15px var(--font-body); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .btn.alt { background: transparent; color: var(--cf-ink); border: 2px solid var(--cf-ink); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .btn.ghost { background: transparent; color: var(--cf-ink); border: 2px solid var(--cf-ink); font-weight: 700; min-height: 44px; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante, #viewSim) .btn.ghost.warn { color: var(--c-loss); border-color: var(--c-loss); }
+html[data-mode="dark"] :is(#viewBank, #viewMontante, #viewSim) .btn:not(.alt):not(.ghost) { background: #FFD23F; color: #101010; border-color: #FFD23F; }
+/* Formulaire bankroll */
+html:root:not([data-theme="none"]) #viewBank .bkf-seg { background: var(--cf-track); border: 0; border-radius: 12px; padding: 4px; }
+html:root:not([data-theme="none"]) #viewBank .bkf-seg button { color: var(--cf-ink); border-radius: 9px; min-height: 44px; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewBank .bkf-seg button.on { background: #101010; color: #fff; }
+html:root:not([data-theme="none"]) #viewBank .bkf-more summary { color: var(--cf-ink); font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+html:root:not([data-theme="none"]) #viewBank .bkf-q span { color: var(--cf-mut); font-weight: 700; }
+html:root:not([data-theme="none"]) #viewBank .bkf-q button { border: 2px solid var(--cf-ink); background: transparent; color: var(--cf-ink); border-radius: 10px; min-height: 44px; min-width: 56px; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewBank .bkf-prev div { background: var(--cf-soft); border: 2px solid var(--cf-ink); border-radius: 12px; }
+html:root:not([data-theme="none"]) #viewBank .bkf-prev b { color: var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewBank .bkf-prev small { color: var(--cf-mut); font-weight: 600; }
+/* Tuiles */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tile { background: var(--cf-card); border: 2px solid var(--cf-ink); border-top-width: 2px; border-radius: 16px; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tile.t-win { background: #A9D2FF; color: #101010; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tile.t-pend { background: #FFD23F; color: #101010; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tile .tv { color: inherit; font-weight: 800; }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) .tile .tl { color: inherit; font-weight: 600; opacity: .85; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .tiles { margin-top: 14px; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .btn, html:root:not([data-theme="none"]) #viewBank #bkTop .bk-b { border: 2px solid #101010; background: #fff; color: #101010; }
+html:root:not([data-theme="none"]) #viewBank #bkTop .bk-b.w { background: #101010; color: #FFD23F; }
+/* Filtres de la liste */
+.bk-flt { display: flex; gap: 6px; margin: 0 0 12px; }
+.bk-fc { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; border-radius: 10px; border: 2px solid var(--cf-ink, #101010); background: transparent; color: var(--cf-ink, #101010); font: 800 13px var(--font-body); cursor: pointer; }
+.bk-fc.on { background: var(--cf-ink, #101010); color: var(--bg, #fff); }
+html:root:not([data-theme="none"]) #viewBank .bk-fc.on { color: #fff; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bk-fc.on { color: #101010; }
+/* Lignes de paris */
+html:root:not([data-theme="none"]) #viewBank .bk-row { background: var(--cf-soft); border: 0; border-left: 8px solid #FFD23F; border-radius: 12px; padding: 12px 14px; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-won { border-left-color: #A9D2FF; }
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-lost { border-left-color: #FF9B8A; }
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-void { border-left-color: #B8B2A7; }
+html:root:not([data-theme="none"]) #viewBank .bk-top b { font-size: 16px; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewBank :is(.bk-top small, .bk-sub, .bk-pick) { color: var(--cf-mut); font-weight: 600; }
+html:root:not([data-theme="none"]) #viewBank .bk-tags i { background: #E6DFD4; color: #101010; font-weight: 700; }
+html:root:not([data-theme="none"]) #viewBank .bk-nums { font-weight: 700; font-size: 14px; }
+html:root:not([data-theme="none"]) #viewBank .bk-b { border: 2px solid var(--cf-ink); background: var(--cf-card); color: var(--cf-ink); border-radius: 10px; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewBank .bk-b.w { background: #A9D2FF; border-color: #101010; color: #101010; }
+html:root:not([data-theme="none"]) #viewBank .bk-b.l { background: #FF9B8A; border-color: #101010; color: #101010; }
+html:root:not([data-theme="none"]) #viewBank .bk-b.x { color: var(--cf-mut); background: transparent; }
+html:root:not([data-theme="none"]) #viewBank .bk-pill { color: #101010; font-weight: 800; background: #E6DFD4; border-radius: 6px; padding: 5px 10px; }
+html:root:not([data-theme="none"]) #viewBank .bk-pill.won { background: #A9D2FF; color: #101010; }
+html:root:not([data-theme="none"]) #viewBank .bk-pill.lost { background: #FF9B8A; color: #101010; }
+html:root:not([data-theme="none"]) #viewBank .bk-st th { color: var(--cf-mut); }
+html:root:not([data-theme="none"]) #viewBank .bk-st td { border-top-color: var(--cf-track); }
+html:root:not([data-theme="none"]) #viewBank .bk-sec { color: var(--cf-mut); }
+html:root:not([data-theme="none"]) #viewBank .bk-save { background: #A9D2FF; border: 2px solid #101010; color: #101010; border-radius: 14px; font-weight: 600; }
+html:root:not([data-theme="none"]) #viewBank .bk-save .btn { background: #101010; color: #FFD23F; }
+html:root:not([data-theme="none"]) #viewBank .strip-al { border: 2px solid #101010; border-radius: 14px; background: #FFD23F; color: #101010; font-weight: 700; padding: 10px 14px; margin-top: 12px; }
+html:root:not([data-theme="none"]) #viewBank .strip-al.bad { background: #FF9B8A; }
+/* Repliables (Dépôts, Bilan, Alerte, Retraits, Courbe) */
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) details.adv { background: var(--cf-card); border: 2px solid var(--cf-ink); border-radius: 20px; padding: 0 16px; margin: 0 0 12px; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) details.adv > summary { min-height: 52px; display: flex; align-items: center; font: 800 15px var(--font-body); cursor: pointer; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) :is(#viewBank, #viewMontante) details.adv[open] { padding-bottom: 14px; }
+html:root:not([data-theme="none"]) #viewMontante details.adv { background: var(--cf-card); }
+html:root:not([data-theme="none"]) #viewMontante details.adv :is(.chartbox) { background: var(--cf-soft); border: 2px solid var(--cf-ink); border-radius: 14px; }
+html:root:not([data-theme="none"]) #viewMontante .chart .ln { stroke: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .chart .ar { fill: rgba(255, 210, 63, .45); }
+html:root:not([data-theme="none"]) #viewMontante .chart .dw { fill: #A9D2FF; stroke: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .chart .dl { fill: #FF9B8A; stroke: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .chart .zero { stroke: #7A736A; }
+html:root:not([data-theme="none"]) #viewMontante .chart-title { color: var(--cf-mut); font-weight: 800; }
+/* Montante : choix, pastilles, tableau */
+html:root:not([data-theme="none"]) #viewMontante .mchip { background: transparent; color: var(--cf-ink); border: 2px solid var(--cf-ink); border-radius: 999px; min-height: 44px; font-weight: 800; padding: 0 14px; }
+html:root:not([data-theme="none"]) #viewMontante .mchip.on { background: #101010; color: #fff; border-color: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .mchip.on b { color: #FFD23F; }
+html:root:not([data-theme="none"]) #viewMontante .mchip b.pos { color: var(--c-win); } 
+html:root:not([data-theme="none"]) #viewMontante .mchip.new { border-style: dashed; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewMontante .pip { width: 36px; height: 36px; border-radius: 10px; border: 2px solid #101010; color: #101010; font-weight: 800; background: #FFD23F; }
+html:root:not([data-theme="none"]) #viewMontante .pip.won { background: #A9D2FF; }
+html:root:not([data-theme="none"]) #viewMontante .pip.lost { background: #FF9B8A; }
+html:root:not([data-theme="none"]) #viewMontante .pip.out { background: #fff; }
+html:root:not([data-theme="none"]) #viewMontante .pip.pending { background: #fff; color: #101010; border: 2px dashed #101010; }
+html:root:not([data-theme="none"]) #viewMontante .pips-empty { color: #3A3000; font-weight: 600; }
+html:root:not([data-theme="none"]) #viewMontante .tracker th { color: var(--cf-mut); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewMontante .tracker td { border-top: 1px solid var(--cf-track); color: var(--cf-ink); font-weight: 600; }
+html:root:not([data-theme="none"]) #viewMontante .tracker td.pos { color: var(--c-win); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewMontante .tracker td.neg { color: var(--c-loss); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.won td:first-child { box-shadow: inset 6px 0 #A9D2FF; }
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.lost td:first-child { box-shadow: inset 6px 0 #FF9B8A; }
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.pending td:first-child { box-shadow: inset 6px 0 #FFD23F; }
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.out td:first-child { box-shadow: inset 6px 0 #101010; }
+html:root:not([data-theme="none"]) #viewMontante select.res { color: #101010; background: #FFD23F; border: 2px solid #101010; font-weight: 800; border-radius: 8px; min-height: 36px; }
+html:root:not([data-theme="none"]) #viewMontante select.res.won { background: #A9D2FF; }
+html:root:not([data-theme="none"]) #viewMontante select.res.lost { background: #FF9B8A; }
+html:root:not([data-theme="none"]) #viewMontante .del { color: var(--cf-mut); min-height: 44px; min-width: 44px; }
+html:root:not([data-theme="none"]) #viewMontante .goalbox { border-top: 2px dashed var(--cf-track); }
+html:root:not([data-theme="none"]) #viewMontante .tracker .star { color: var(--cf-mut); }
+/* Cartes d’explication, en bleu clair, tout en haut */
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl { background: #A9D2FF; color: #101010; border: 2px solid #101010; border-radius: 20px; padding: 14px 16px; margin: 0 0 14px; font-size: 14.5px; line-height: 1.55; }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl summary { display: flex; align-items: center; gap: 10px; min-height: 44px; list-style: none; cursor: pointer; font: 800 17px var(--font-body); color: #101010; }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl summary::-webkit-details-marker { display: none; }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl summary::before { content: "?"; flex: none; width: 32px; height: 32px; border-radius: 50%; background: #101010; color: #A9D2FF; display: flex; align-items: center; justify-content: center; font: 800 17px var(--font-body); }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl summary::after { content: "▾"; margin-left: auto; font-size: 16px; transition: transform .15s; }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl[open] summary::after { transform: rotate(180deg); }
+html:root:not([data-theme="none"]) :is(#viewMontante, #viewSim) details.mt-expl p { color: #101010; margin: 8px 0 0; }
+/* Simulateur */
+html:root:not([data-theme="none"]) #viewSim .sim-intro { color: var(--cf-mut); font-size: 14px; margin: 0 0 12px; }
+html:root:not([data-theme="none"]) #viewSim .presets button { min-height: 44px; border: 2px solid var(--cf-ink); border-radius: 10px; font: 800 13.5px var(--font-body); color: var(--cf-ink); padding: 0 12px; }
+html:root:not([data-theme="none"]) #viewSim .presets button[aria-pressed="true"] { background: #101010; color: #fff; border-color: #101010; }
+html:root:not([data-theme="none"]) #viewSim output { color: var(--cf-ink); font-weight: 800; background: #FFD23F; padding: 2px 8px; border-radius: 6px; color: #101010; }
+html:root:not([data-theme="none"]) #viewSim .field-head label { font-weight: 800; text-transform: none; letter-spacing: 0; font-size: 14.5px; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewSim .sect { padding: 16px; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child { background: #FFD23F; color: #101010; --muted: #3A3000; --win: #101010; --loss: #8F1D16; --warn: #101010; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child :is(.tk-title, .tk-odds, .tk-odds b, .big, .big-sub, .stat .k, .stat .v) { color: #101010; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child :is(.tk-odds, .big-sub, .stat .k) { color: #3A3000; font-weight: 600; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .big { font-weight: 800; letter-spacing: -.02em; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .stats { border-top: 2px dashed #101010; padding-top: 14px; }
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .stat .v.loss { color: #8F1D16; }
+html:root:not([data-theme="none"]) #viewSim .sect + .sect { border-top: 2px dashed var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewSim .sect + .sect::before, html:root:not([data-theme="none"]) #viewSim .sect + .sect::after { background: var(--bg, #F7F3EE); border: 2px solid var(--cf-ink); top: -12px; }
+html:root:not([data-theme="none"]) #viewSim .sect + .sect::before { left: -12px; } html:root:not([data-theme="none"]) #viewSim .sect + .sect::after { right: -12px; }
+html:root:not([data-theme="none"]) #viewSim th { color: var(--cf-mut); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewSim td { border-top: 1px solid var(--cf-track); font-weight: 600; color: var(--cf-ink); }
+html:root:not([data-theme="none"]) #viewSim .track { height: 12px; border-radius: 6px; background: var(--cf-track); }
+html:root:not([data-theme="none"]) #viewSim .fill { border-radius: 6px; background: #FF7A6B; }
+html:root:not([data-theme="none"]) #viewSim .fill.win { background: #5B9BE8; }
+html:root:not([data-theme="none"]) #viewSim .scen-label { font-weight: 700; }
+html:root:not([data-theme="none"]) #viewSim .scen-res.win { color: var(--c-win); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewSim .scen-res.loss { color: var(--c-loss); font-weight: 800; }
+html:root:not([data-theme="none"]) #viewSim .scen-p { color: var(--cf-mut); font-weight: 700; }
+html:root:not([data-theme="none"]) #viewSim .verdict { font-size: 14.5px; line-height: 1.55; }
+html:root:not([data-theme="none"]) #viewSim .grid { gap: 14px; }
+/* Onglets Bankroll / Montante / Simulateur */
+html body #mpSwitch .sub { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; min-height: 44px; border: 2px solid #101010; background: transparent; color: var(--ink); border-radius: 12px; font-weight: 800; padding: 0 8px; }
+html body #mpSwitch .sub[aria-pressed="true"] { background: #101010; border-color: #101010; color: #fff; }
+html[data-mode="dark"] body #mpSwitch .sub { border-color: #F4F1EA; background: transparent; color: #F4F1EA; }
+html[data-mode="dark"] body #mpSwitch .sub[aria-pressed="true"] { background: #FFD23F; border-color: #FFD23F; color: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .pend { background: #FFD23F; border: 2px solid #101010; border-radius: 16px; color: #101010; }
+html:root:not([data-theme="none"]) #viewMontante .pend-t span { color: #3A3000; font-weight: 600; }
+html:root:not([data-theme="none"]) #viewMontante .qbtn { border: 2px solid #101010; border-radius: 12px; color: #101010; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewMontante .qbtn.w { background: #A9D2FF; }
+html:root:not([data-theme="none"]) #viewMontante .qbtn.l { background: #FF9B8A; }
+html:root:not([data-theme="none"]) #viewSim table { min-width: 0; font-size: 13px; }
+html:root:not([data-theme="none"]) #viewSim th { white-space: normal; padding: 4px 4px 8px; font-size: 11.5px; line-height: 1.2; vertical-align: bottom; }
+html:root:not([data-theme="none"]) #viewSim td { padding: 8px 4px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1215,9 +1402,9 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   </div>
 
   <div id="mpSwitch" class="subtabs" role="group" aria-label="Mode" hidden>
-    <button type="button" class="sub" id="mpBank" aria-pressed="true">💰 Bankroll</button>
-    <button type="button" class="sub" id="mpMont" aria-pressed="false">📈 Montante</button>
-    <button type="button" class="sub" id="mpSim" aria-pressed="false">🧪 Simulateur</button>
+    <button type="button" class="sub" id="mpBank" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg>Bankroll</button>
+    <button type="button" class="sub" id="mpMont" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M4 18l5-6 4 3 7-9"/></svg>Montante</button>
+    <button type="button" class="sub" id="mpSim" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>Simulateur</button>
   </div>
   <div id="viewBank" hidden>
     <p class="priv-note"></p>
@@ -1250,6 +1437,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     </section>
     <div id="bkBody" hidden>
       <h3 class="mday">Mes paris</h3>
+      <div id="bkFlt" class="bk-flt" role="group" aria-label="Filtrer mes paris"></div>
       <div id="bkList"></div>
       <details class="adv"><summary>Dépôts et retraits</summary>
         <div class="tracker"><form id="bkMoveForm" class="betform" autocomplete="off">
@@ -1281,12 +1469,11 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   <div id="viewMontante">
   <p class="priv-note"></p>
   <details class="mt-expl" id="mtExpl" open>
-    <summary>📘 Qu’est-ce qu’une montante ?</summary>
+    <summary>Qu’est-ce qu’une montante ?</summary>
     <p>Une montante, c’est une série de paris où tu <b>rejoues le gain</b> du pari précédent. Tu commences avec une petite mise. Si le pari passe, tu remets tout (mise + gain) sur le pari suivant, et ainsi de suite. À chaque palier gagné, la somme grossit.</p>
     <p><b>Exemple à la cote 1,50 :</b> à chaque palier, tu multiplies ce que tu as par la cote.<br>Palier 1 : 10 € × 1,50 = <b>15 €</b>.<br>Palier 2 : tu remets les 15 €, 15 € × 1,50 = <b>22,50 €</b>.<br>Palier 3 : tu remets les 22,50 €, 22,50 € × 1,50 = <b>33,75 €</b>.<br>Plus tu enchaînes, plus la somme monte vite.</p>
     <p><b>Le risque :</b> il suffit d’un seul pari perdu pour que la série s’arrête. Tu perds alors ce que tu avais engagé depuis le début de la série (ou ce que tu n’avais pas mis de côté). Plus il y a de paliers, plus la chance de tous les gagner est faible.</p>
     <p><b>Mettre de côté :</b> tu peux sécuriser une partie du gain à chaque palier. Tu gagnes moins au final, mais tu perds moins si ça s’arrête.</p>
-    <p class="mt-tip"><b>Le simulateur :</b> tu choisis une mise, une cote, un nombre de paliers et la part du gain à mettre de côté. Il te montre ce que rapporterait la montante si tout passe, combien tu perdrais si elle s’arrête, et la chance d’aller au bout. Rien n’est joué pour de vrai. Cet onglet sert ensuite à suivre les montantes que tu joues réellement.</p>
   </details>
   <section class="tracker" aria-label="Suivi de mes paris">
     <div class="mlist" id="mList" role="group" aria-label="Mes montantes"></div>
@@ -1371,10 +1558,14 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
 
   </div>
   <div id="viewSim" hidden>
+  <details class="mt-expl" id="simExpl" open>
+    <summary>Qu’est-ce que le simulateur ?</summary>
+    <p>Il te montre ce que donnerait une montante <b>avant de jouer</b> : tu choisis une mise, une cote, un nombre de paliers et la part du gain à mettre de côté. Tu vois le gain possible, la perte maximale et tes chances d’aller au bout. Rien n’est joué pour de vrai.</p>
+  </details>
   <div class="grid">
     <section class="panel" aria-label="Paramètres">
       <h2>Simulateur</h2>
-      <p class="sim-intro">Ici, tu simules une montante : tu choisis une mise, une cote et un nombre de paliers, et tu vois ce que ça donnerait. Tu peux ensuite la jouer pour de vrai, si tu veux, ou juste la garder comme simulation.</p>
+      <p class="sim-intro">Règle ta montante ci-dessous, ou pars d’un exemple.</p>
       <div class="presets" role="group" aria-label="Exemples">
         <button type="button" data-p="prudente">Prudente</button>
         <button type="button" data-p="classique">Classique</button>
@@ -4116,7 +4307,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:45';
+  var BUILD = '2026-12-23T16:01';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5046,6 +5237,8 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   function pct1(x) { return (Math.round(x * 10) / 10).toLocaleString('fr-FR') + ' %'; }
 
   var bkEditing = false;
+  var bkFilter = 'all';
+  $('bkFlt').addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button[data-bkf]') : null; if (!b) return; bkFilter = b.getAttribute('data-bkf'); renderBank(); });
   function renderBank() {
     var c = bkCalc(), started = !!c.st;
     $('bkSetupBox').hidden = started;
@@ -5069,15 +5262,18 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       '<div class="tile t-pend"><div class="tv">' + esc(money(c.pend)) + '</div><div class="tl">Engagé en ce moment</div></div></div>' + al;
     // liste
     var bs = bkBets().sort(function (a, b) { var pa = a.res === 'pending' ? 0 : 1, pb = b.res === 'pending' ? 0 : 1; return pa - pb || (b.at || 0) - (a.at || 0); });
-    $('bkList').innerHTML = bs.length ? bs.map(function (b) {
+    var fl = [['all', 'Tous'], ['pending', 'En cours'], ['won', 'Gagnés'], ['lost', 'Perdus']];
+    $('bkFlt').innerHTML = fl.map(function (f) { return '<button type="button" class="bk-fc' + (bkFilter === f[0] ? ' on' : '') + '" data-bkf="' + f[0] + '" aria-pressed="' + (bkFilter === f[0]) + '">' + f[1] + '</button>'; }).join('');
+    var shown = bkFilter === 'all' ? bs : bs.filter(function (b) { return b.res === bkFilter; });
+    $('bkList').innerHTML = shown.length ? shown.map(function (b) {
       var gain = b.res === 'won' ? b.stake * (b.odds - 1) : b.res === 'lost' ? -b.stake : 0;
       var lab = esc(b.label || 'Pari'), tg = [b.btype, b.comp, b.book].filter(Boolean), head = '<div class="bk-top"><b>' + lab + '</b><small>' + esc(fmtDay(b.at)) + (b.sport ? ' · ' + esc(b.sport) : '') + '</small></div>' + (b.pick ? '<p class="bk-pick">' + esc(b.pick) + '</p>' : '') + (tg.length ? '<div class="bk-tags">' + tg.map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : '') +
         '<div class="bk-nums"><span>Cote ' + esc(fmtOdd(b.odds)) + '</span><span>Mise ' + esc(money(b.stake)) + '</span>' + (b.res === 'pending' ? '<span>Gain possible ' + esc(money(b.stake * (b.odds - 1))) + '</span>' : '') + '</div>';
       var act;
       if (b.res === 'pending') act = '<button type="button" class="bk-b w" data-bk-res="won" data-id="' + esc(b.id) + '">Gagné</button><button type="button" class="bk-b l" data-bk-res="lost" data-id="' + esc(b.id) + '">Perdu</button><button type="button" class="bk-b" data-bk-res="void" data-id="' + esc(b.id) + '">Remboursé</button>';
       else act = '<span class="bk-pill ' + b.res + '">' + (b.res === 'won' ? 'Gagné ' + esc(signed(gain)) : b.res === 'lost' ? 'Perdu ' + esc(signed(gain)) : 'Remboursé') + '</span>' + (b.auto === 1 ? '<small class="bk-auto">validé automatiquement</small>' : '') + '<button type="button" class="bk-b" data-bk-res="pending" data-id="' + esc(b.id) + '">Rouvrir</button>';
-      return '<div class="bk-row">' + head + '<div class="bk-act">' + act + '<button type="button" class="bk-b x" data-bk-del="' + esc(b.id) + '" aria-label="Supprimer ce pari">×</button></div></div>';
-    }).join('') : '<p class="hint">Aucun pari pour l’instant. Ajoute le premier ci-dessus.</p>';
+      return '<div class="bk-row r-' + esc(b.res) + '">' + head + '<div class="bk-act">' + act + '<button type="button" class="bk-b x" data-bk-del="' + esc(b.id) + '" aria-label="Supprimer ce pari">×</button></div></div>';
+    }).join('') : '<p class="hint">' + (bs.length ? 'Aucun pari dans cette catégorie.' : 'Aucun pari pour l’instant. Ajoute le premier ci-dessus.') + '</p>';
     // dépôts / retraits
     $('bkMoves').innerHTML = bkMoves().map(function (m) {
       return '<div class="bk-row"><div class="bk-top"><b>' + (m.amount >= 0 ? 'Dépôt ' : 'Retrait ') + esc(money(Math.abs(m.amount))) + '</b><small>' + esc(fmtDay(m.at)) + '</small></div><div class="bk-act"><button type="button" class="bk-b x" data-bk-del="' + esc(m.id) + '" aria-label="Supprimer">×</button></div></div>';
