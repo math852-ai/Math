@@ -5192,7 +5192,9 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
   function syncSlipUi() {
     var vis = slip.length > 0 && curKey !== 'montante';
     $('slip').hidden = !vis;
-    $('slipSpace').style.height = vis ? '76px' : '0';
+    var nvEl = document.querySelector('nav.tabs'), nvH = nvEl ? nvEl.offsetHeight : 0;
+    $('slip').style.bottom = nvH + 'px'; $('slip').style.paddingBottom = '10px';
+    $('slipSpace').style.height = vis ? (76 + nvH) + 'px' : '0';
     $('slipBody').hidden = !slipOpen;
     $('slipToggle').setAttribute('aria-expanded', slipOpen ? 'true' : 'false');
     $('slipChev').textContent = slipOpen ? '▼' : '▲';
@@ -5224,6 +5226,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     }
     saveSlip(); renderSlip(); markSlip();
   }
+  window.addEventListener('resize', function () { syncSlipUi(); });
   $('slipToggle').addEventListener('click', function () { slipOpen = !slipOpen; syncSlipUi(); });
   $('slipRows').addEventListener('input', function (e) {
     var i = e.target.getAttribute && e.target.getAttribute('data-sodd');
