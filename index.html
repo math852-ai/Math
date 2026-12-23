@@ -4342,7 +4342,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T18:02';
+  var BUILD = '2026-12-23T19:52';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4370,7 +4370,8 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       if (m && m[1] !== BUILD) {
         var last = 0; try { last = parseInt(sessionStorage.getItem('montante-rl') || '0', 10); } catch (e) {}
         if (force || now - last > 600000) { try { sessionStorage.setItem('montante-rl', String(now)); } catch (e) {} siteReload(); }
-      } else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); formPoll(); livePoll(); }
+      } else if (!force) { lastRef = new Date(); var u0 = $('updTxt'); if (u0 && u0.textContent !== 'Actualisation…') u0.textContent = updLabel(); }
+      else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); formPoll(); livePoll(); }
     }).catch(function () {});
   }
   var shareM = null;
