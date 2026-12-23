@@ -4325,7 +4325,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T16:31';
+  var BUILD = '2026-12-23T16:48';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5661,9 +5661,16 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
   }
   function elRows() { return Object.keys(ELT).map(function (k) { return ELT[k]; }).sort(function (a, b) { return a[3] - b[3]; }).map(function (t) { var d = t[5] - t[6]; return [t[3], t[0], t[4], t[1], t[2], t[5], t[6], (d > 0 ? '+' : '') + d]; }); }
   var VENUE_E = {OLY:['Stade de la Paix et de l’Amitié','Le Pirée'],FBT:['Ülker Sports Arena','Istanbul'],PAO:['OAKA','Athènes'],VBC:['Roig Arena','Valence'],DUB:['Coca-Cola Arena','Dubaï'],CZV:['Aleksandar Nikolić Hall','Belgrade'],ZAL:['Žalgirio Arena','Kaunas'],PBB:['Adidas Arena','Paris'],RMB:['Movistar Arena','Madrid'],VIR:['Virtus Segafredo Arena','Bologne'],PAR:['Belgrade Arena','Belgrade'],HTA:['Drive in Arena','Holon'],BAR:['Palau Blaugrana','Barcelone'],MIL:['Unipol Forum','Assago'],EFS:['Basketbol Gelişim Merkezi','Istanbul'],KBA:['Fernando Buesa Arena','Vitoria-Gasteiz'],BJK:['Beşiktaş Arena','Istanbul'],BAY:['SAP Garden','Munich'],MTA:['Menora Mivtachim Arena','Tel-Aviv'],ASV:['LDLC Arena','Décines']};
+  // Meilleurs marqueurs Euroligue 2026-27 (points par match, au 22 déc. 2026, realgm.com). Partizan : pas de source fiable, laissé vide.
+  var EL_TOP = {OLY:[['S. Vezenkov',19.7],['E. Fournier',16.3]],RMB:[['T. Maledon',18.0],['A. Feliz',13.3]],PAO:[['K. Nunn',16.8],['S. Francisco',13.5]],BAY:[['D. Washington Jr.',16.6],['A. Obst',11.6]],VBC:[['T.J. Shorts',16.6],['A. Brooks',14.8]],ZAL:[['C. Edwards',15.8],['A. Tubelis',13.4]],DUB:[['D. Bacon',15.2],['M. Kabengele',13.0]],ASV:[['P. Mills',15.2],['H. Besson',10.8]],BAR:[['K. Punter',14.9],['J. Robinson',13.7]],MIL:[['M. Wright',14.6],['L. Bolmaro',11.1]],HTA:[['E. Bryant',14.5],['A. Blakeney',13.9]],CZV:[['J. Nwora',14.2],['T. Carter',11.9]],BJK:[['S. Wilbekin',13.7],['J. Nowell',10.2]],FBT:[['T. Horton-Tucker',13.6],['S. Shields',12.3]],EFS:[['C. Payne',12.8],['D. Saric',12.1]],MTA:[['J. Clark III',12.7],['Y. Madar',11.7]],VIR:[['A. Diarra',12.7],['M. Carr',12.1]],KBA:[['C. Duarte',11.5],['A.J. Lawson',10.3]],PBB:[['N. Hifi',19.8]]};
+  function elTopHtml(ab) {
+    var l = EL_TOP[ab];
+    if (!l) return '<div class="tf-h">Meilleurs marqueurs</div><p class="tf-na">Non disponible.</p>';
+    return '<div class="tf-h">Meilleurs marqueurs</div>' + l.map(function (p) { return '<div class="tf-sc"><span>' + esc(p[0]) + '</span><b>' + p[1].toFixed(1).replace('.', ',') + ' pts</b></div>'; }).join('');
+  }
   function elCol(ab) {
     var t = ELT[ab], n = t[1] + t[2], pp = (t[5] / n).toFixed(1).replace('.', ','), pc = (t[6] / n).toFixed(1).replace('.', ',');
-    return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div><div class="tf-h">Points par match</div><div class="tf-sc"><span>Marqués</span><b>' + pp + '</b></div><div class="tf-sc"><span>Encaissés</span><b>' + pc + '</b></div></div>';
+    return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div><div class="tf-h">Points par match</div><div class="tf-sc"><span>Marqués</span><b>' + pp + '</b></div><div class="tf-sc"><span>Encaissés</span><b>' + pc + '</b></div>' + elTopHtml(ab) + '</div>';
   }
   function renderELDetail(i) {
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
@@ -5695,7 +5702,12 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
       cmpRow('Classement', th[3] + 'e', ta[3] + 'e') +
       cmpRow('Bilan', bar(th) + '<small>' + th[1] + 'V · ' + th[2] + 'D</small>', bar(ta) + '<small>' + ta[1] + 'V · ' + ta[2] + 'D</small>') +
       cmpRow('Victoires', wp(th), wp(ta)) + cmpRow('Points marqués', avg(th[5], th), avg(ta[5], ta)) + cmpRow('Points encaissés', avg(th[6], th), avg(ta[6], ta)) + cmpRow('Écart moyen', df(th), df(ta)) + '</section>';
-    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente, marqueurs et compos : pas encore disponibles pour l’Euroligue.</p>';
+    var scol = function (ab) {
+      var l = EL_TOP[ab], nm = ELT[ab][0];
+      return '<div class="sc-col" style="--bc:var(--c-cyan)"><h4 class="sc-h">' + esc(nm) + '</h4>' + (l ? l.map(function (t) { return '<div class="sc-l"><div><span>' + esc(t[0]) + '</span><b>' + t[1].toFixed(1).replace('.', ',') + ' pts</b></div><div class="sc-bar"><i style="width:' + Math.min(100, t[1] / 25 * 100).toFixed(0) + '%"></i></div></div>'; }).join('') : '<p class="tf-na">Meilleurs marqueurs non disponibles.</p>') + '</div>';
+    };
+    html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
+    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente, compos et direct : pas encore disponibles pour l’Euroligue.</p>';
     detX = null; detLive = null;
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
