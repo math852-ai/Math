@@ -3051,7 +3051,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {});
     });
   }
-  function xClock(c) {
+  function xClock(c, sp) {
     c = String(c || '');
     var ord = function (n) { return n === 1 ? '1re' : n + 'e'; };
     if (/halftime/i.test(c)) return 'Mi-temps';
@@ -3064,6 +3064,11 @@ nav.tabs .live-dot { display: none; }
     else if ((m = /\bQ(\d)/i.exec(c))) lab = ord(+m[1]) + ' quart-temps';
     else if (/\bOT\b|overtime/i.test(c)) lab = 'Prolongation';
     else if (/\bSO\b|shootout/i.test(c)) lab = 'Tirs au but';
+    if (lab && t && sp) {
+      var ot = /Prolongation/.test(lab), len = ot ? 5 : sp === 'b' ? 12 : 20, rem = /:/.test(t) ? (+t.split(':')[0]) * 60 + (+t.split(':')[1]) : parseFloat(t);
+      var el = Math.max(0, len * 60 - rem), mn = Math.min(len, Math.floor(el / 60) + 1);
+      return lab + ' · ' + mn + '’';
+    }
     return lab;
   }
   var XDET = {}, XDETK = {};
@@ -3124,7 +3129,7 @@ nav.tabs .live-dot { display: none; }
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
       var xnote = '';
-      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-ck">' + esc(xClock(y.clock)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
+      if (y && y.state === 'in') { xt = '<b class="lv-in">EN DIRECT</b> <span class="lv-ck">' + esc(xClock(y.clock, y.sp)) + '</span>'; xnote = '<small>Cotes d’avant-match</small>'; }
       else if (y && y.state === 'post') xt = '<b class="lv-end">TERMINÉ</b>';
       var vs = xe.nextElementSibling && xe.nextElementSibling.querySelector ? xe.nextElementSibling.querySelector('.vs') : null;
       if (vs) { var vt = y && (y.state === 'in' || y.state === 'post') ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs'; if (vs.innerHTML !== vt) vs.innerHTML = vt; vs.classList.toggle('vs-sc', vt !== 'vs'); }
@@ -3599,7 +3604,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:15';
+  var BUILD = '2026-12-23T01:16';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
