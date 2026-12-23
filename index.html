@@ -2894,7 +2894,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
         if (!home && !away) continue;
         var me = +(home ? x.sh : x.sa), ot = +(home ? x.sa : x.sh); if (isNaN(me) || isNaN(ot)) continue;
         var c = me > ot ? 'w' : me < ot ? 'l' : 'd';
-        return '<b class="ls ls-' + c + '" title="' + (c === 'w' ? 'Mène' : c === 'l' ? 'Mené' : 'Égalité') + ' : ' + me + '-' + ot + '">(' + me + '-' + ot + ')</b>';
+        return '<b class="ls ls-' + c + '" title="' + (c === 'w' ? 'Mène' : c === 'l' ? 'Mené' : 'Égalité') + ' : ' + me + '-' + ot + ' contre ' + (T[home ? ab[1] : ab[0]] ? T[home ? ab[1] : ab[0]][0] : '') + '">(' + me + '-' + ot + ' · vs ' + esc(home ? ab[1] : ab[0]) + ')</b>';
       }
     } catch (e) {}
     return '';
@@ -3749,7 +3749,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:39';
+  var BUILD = '2026-12-23T01:40';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
