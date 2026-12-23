@@ -1344,6 +1344,22 @@ html:root:not([data-theme="none"]) #viewRank .stand-t td:last-child b, html:root
 html:root:not([data-theme="none"]) #viewRank .stand-t .badge { border: 2px solid #101010; color: #101010; }
 html:root:not([data-theme="none"]) #viewRank .tablebox, html:root:not([data-theme="none"]) #viewRank .tbox { border: 2px solid var(--cf-ink); border-radius: 16px; overflow: hidden; background: var(--cf-card); }
 html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
+
+/* Classements : fond bleu clair */
+html:root:not([data-theme="none"]) #viewRank .hlbox, html:root:not([data-theme="none"]) #viewRank .stand-w { background: #A9D2FF; border: 2px solid #101010; border-radius: 18px; color: #101010; }
+html:root:not([data-theme="none"]) #viewRank .hlbox { padding: 10px; overflow: hidden; }
+html:root:not([data-theme="none"]) #viewRank .hlbox > summary { color: #101010; font-weight: 800; }
+html:root:not([data-theme="none"]) #viewRank .stand-w { border: 0; border-radius: 12px; margin-top: 8px; }
+html:root:not([data-theme="none"]) #viewRank .stand-t { background: transparent; color: #101010; }
+html:root:not([data-theme="none"]) #viewRank .stand-t th { background: #101010; color: #FFD23F; }
+html:root:not([data-theme="none"]) #viewRank .stand-t td { background: transparent; color: #101010; border-bottom: 1px solid rgba(16,16,16,.22); }
+html:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.38); }
+html:root:not([data-theme="none"]) #viewRank .stand-t tr.me td { background: #FFD23F; }
+html:root:not([data-theme="none"]) #viewRank .stand-t td * { color: inherit; }
+html:root:not([data-theme="none"]) #viewRank .hlbox :is(.tf-na, .zl, .z-leg, p) { color: #1A3350; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stand-w) { background: #1B2A3F; color: #F4F1EA; border-color: #A9D2FF; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4325,7 +4341,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T16:48';
+  var BUILD = '2026-12-23T16:52';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
