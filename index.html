@@ -3776,7 +3776,7 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:53';
+  var BUILD = '2026-12-23T01:55';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5042,18 +5042,32 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
     prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
   });
   // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par la tâche quotidienne.
-  var NEWS_SRC = 'Foot Mercato';
+  var NEWS_SRC = 'Foot Mercato et DailyMercato';
   var NEWS_URL = 'https://www.footmercato.net/transferts-en-direct';
-  var NEWS_DATE = '21 déc. 2026';
+  var NEWS_DATE = '22 déc. 2026';
   var NEWS = [
-    { tag: 'Résultat', teams: ['Real Madrid'], t: 'Le Real Madrid s’impose 3-0 à La Corogne : doublé de Mbappé et but de Bellingham. Vinicius est resté sur le banc avant d’entrer tard.' },
-    { tag: 'Résultat', teams: ['Atlético'], t: 'L’Atlético gagne 2-0 à Vigo contre le Celta, avec un but de Marcos Llorente.' },
-    { tag: 'Résultat', teams: ['Man United'], t: 'Manchester United perd 3-2 à Arsenal et termine l’année civile avec 11 points en Premier League.' },
-    { tag: 'Coupe', teams: ['PSG'], t: 'Coupe de France : le PSG se déplace à Concarneau en seizièmes de finale, le 9 janvier à 21 h.' },
-    { tag: 'Transfert', teams: ['PSG', 'Bayern'], t: 'Michael Olise : le PSG confirme son intérêt, pendant que le Bayern cherche à prolonger son contrat.' },
-    { tag: 'Transfert', teams: ['Tottenham'], t: 'Richarlison pourrait quitter Tottenham pour Trabzonspor : un accord est trouvé pour environ 12 M€.' },
-    { tag: 'Info', teams: ['Chelsea', 'Aston Villa'], t: 'Alejandro Garnacho, prêté par Chelsea à Aston Villa, est écarté du groupe depuis le 3 novembre et ne devrait pas rejouer avec Unai Emery.' },
-    { tag: 'Info', teams: ['Gladbach'], t: 'Gladbach termine la phase aller à la dernière place de la Bundesliga.' }
+    { d: '22 déc.', tag: 'Résultat', teams: ['Inter', 'Lazio'], t: 'Supercoupe d’Italie : la Lazio bat l’Inter 2-1 lors de la finale disputée à Milan.' },
+    { d: '21 déc.', tag: 'Résultat', teams: ['Chelsea', 'Aston Villa'], t: 'Premier League : Aston Villa s’impose 2-0 à Chelsea, lundi soir.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Lyon', 'Séville'], t: 'Youssouf Fofana (27 ans, Séville) serait proche de rejoindre l’OL cet été, selon Foot Mercato.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Lyon juge l’arrivée de Benzema quasi impossible et cherche plutôt un attaquant en prêt cet hiver.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Marseille', 'Man United'], t: 'L’OM cherche un latéral gauche et suit Harry Amass (Manchester United) ; De Lange reste la priorité d’un mercato d’hiver sobre.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Juventus', 'Marseille'], t: 'La Juventus se renseigne auprès de l’OM pour Emerson Palmieri et Pierre-Emile Højbjerg.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Le PSG cherche un ailier gauche mais refuse de payer trop cher ; il s’intéresse aussi à Tornike Kvaratskhelia (Dinamo Tbilissi), le frère de Khvicha.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Man United'], t: 'Manchester United prépare un grand ménage : Zirkzee, Heaven, Lisandro Martínez et Mazraoui seraient sur la liste des départs, selon The Sun.' },
+    { d: '22 déc.', tag: 'Info', teams: ['Man City'], t: 'Manchester City prolonge Nico O’Reilly avec un contrat longue durée et une hausse de salaire, selon Fabrizio Romano.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Bayern'], t: 'Le Bayern veut recruter Rio Ngumoha ; Michael Olise est conseillé de rester par Trezeguet alors que le Real et le PSG l’aiment bien.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Tottenham'], t: 'Richarlison : Tottenham a accepté l’offre de 12 M€ de Trabzonspor et le joueur a passé sa visite médicale.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Leipzig'], t: 'Leipzig s’apprête à recruter Ryan Augusto (19 ans, Bragantino) pour environ 15 M€, devant le Barça.' },
+    { d: '21 déc.', tag: 'Info', teams: ['Dortmund'], t: 'Gregor Kobel ne tranche pas : Dortmund lui propose une prolongation jusqu’en 2031.' },
+    { d: '21 déc.', tag: 'Info', teams: ['Lens'], t: 'Le RC Lens s’attend à être sollicité cet hiver pour Ganiou et Risser, ses joueurs les plus convoités.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Monaco'], t: 'Schalke 04, Hambourg et Cologne se penchent sur Mika Biereth (Monaco) pour l’hiver.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Toulouse'], t: 'Toulouse aurait ciblé Mitchell Baker pour le mercato d’hiver.' },
+    { d: '21 déc.', tag: 'Résultat', teams: ['Real Madrid'], t: 'Le Real Madrid s’impose 3-0 à La Corogne : doublé de Mbappé et but de Bellingham. Vinicius est resté sur le banc avant d’entrer tard.' },
+    { d: '21 déc.', tag: 'Résultat', teams: ['Atlético'], t: 'L’Atlético gagne 2-0 à Vigo contre le Celta, avec un but de Marcos Llorente.' },
+    { d: '21 déc.', tag: 'Résultat', teams: ['Man United'], t: 'Manchester United perd 3-2 à Arsenal et termine l’année civile avec 11 points en Premier League.' },
+    { d: '21 déc.', tag: 'Coupe', teams: ['PSG'], t: 'Coupe de France : le PSG se déplace à Concarneau en seizièmes de finale, le 9 janvier à 21 h.' },
+    { d: '21 déc.', tag: 'Info', teams: ['Chelsea', 'Aston Villa'], t: 'Alejandro Garnacho, prêté par Chelsea à Aston Villa, est écarté du groupe depuis le 3 novembre et ne devrait pas rejouer avec Unai Emery.' },
+    { d: '21 déc.', tag: 'Info', teams: ['Gladbach'], t: 'Gladbach termine la phase aller à la dernière place de la Bundesliga.' }
   ];
   var newsOnlyFav = false;
   function renderActus() {
@@ -5064,7 +5078,7 @@ html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="d
     if (newsOnlyFav && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
     h += '<div class="news-l">' + list.map(function (n) {
-      return '<article class="news-c"><div class="news-top"><span class="news-tag">' + esc(n.tag) + '</span><span class="news-d">' + esc(NEWS_DATE) + '</span></div><p class="news-t">' + esc(n.t) + '</p><div class="news-f"><div class="news-teams">' +
+      return '<article class="news-c"><div class="news-top"><span class="news-tag">' + esc(n.tag) + '</span><span class="news-d">' + esc(n.d || NEWS_DATE) + '</span></div><p class="news-t">' + esc(n.t) + '</p><div class="news-f"><div class="news-teams">' +
         n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="news-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + esc(t) + '</button>'; }).join('') +
         '</div><a class="news-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">' + esc(NEWS_SRC) + ' ↗</a></div></article>';
     }).join('') + '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Ouvre le lien pour lire l’article complet.</p>';
