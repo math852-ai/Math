@@ -474,6 +474,8 @@ details.adv[open] { padding-bottom: 14px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
+.bk-save { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(56,152,236,.12); border: 1px solid rgba(56,152,236,.3); font-size: 13px; line-height: 1.4; }
+.bk-save span { flex: 1 1 200px; min-width: 0; }
 .bk-bkbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
 #bkBackup { width: 100%; font: 12px/1.35 var(--font-num); word-break: break-all; resize: vertical; }
 .bk-auto { display: block; font-size: 11px; opacity: .75; margin: 4px 0 0; }
@@ -1164,6 +1166,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   </div>
   <div id="viewBank" hidden>
     <p class="priv-note"></p>
+    <div class="bk-save" id="bkSaveHint" hidden><span>💾 Tes paris sont gardés sur ce téléphone seulement. Fais une sauvegarde pour ne rien perdre.</span><button type="button" class="btn alt" id="bkSaveGo">Sauvegarder mes données</button></div>
     <section class="tracker" id="bkTop" aria-label="Ma bankroll"></section>
     <section class="tracker" id="bkSetupBox" hidden>
       <div class="trk-eyebrow">Pour commencer</div>
@@ -3993,7 +3996,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:06';
+  var BUILD = '2026-12-23T14:09';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5066,6 +5069,8 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   (function () {
     var box = $('bkBackupBox'); if (!box) return;
     if (!SITE) { box.hidden = true; return; }
+    $('bkSaveHint').hidden = false;
+    $('bkSaveGo').addEventListener('click', function () { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { box.scrollIntoView(); } });
     var msg = $('bkBackupMsg'), ta = $('bkBackup'), armed = false, LB = 'montante-lastbackup';
     function keys() { var k = []; try { for (var i = 0; i < localStorage.length; i++) { var n = localStorage.key(i); if (n && n.indexOf('montante-') === 0 && n !== 'montante-gate' && n !== LB) k.push(n); } } catch (e) {} return k; }
     function enc(t) { return btoa(unescape(encodeURIComponent(t))); }
