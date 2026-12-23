@@ -1360,6 +1360,10 @@ html:root:not([data-theme="none"]) #viewRank .hlbox :is(.tf-na, .zl, .z-leg, p) 
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stand-w) { background: #1B2A3F; color: #F4F1EA; border-color: #A9D2FF; }
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
+
+/* Fond de page par rubrique : crème (Aujourd'hui, Direct, Matchs), bleu clair (Actus, Mes paris, Classement) */
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body:has(:is(#viewToday, #viewLive, #viewMatchs, #viewNHL, #viewNBA, #viewOL, #viewFavs):not([hidden])) { background-color: #FFF3DC; }
+html:root:not([data-theme="none"]):not([data-mode="dark"]) body:has(:is(#viewActus, #viewBank, #viewMontante, #viewSim, #viewRank):not([hidden])) { background-color: #A9D2FF; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4341,7 +4345,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T16:52';
+  var BUILD = '2026-12-23T16:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
