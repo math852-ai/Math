@@ -1414,6 +1414,21 @@ html:root:not([data-theme="none"]) #viewRank .stand-t td:last-child b, html:root
 html:root:not([data-theme="none"]) #viewRank .stand-t .badge { border: 2px solid #101010; color: #101010; }
 html:root:not([data-theme="none"]) #viewRank .tablebox, html:root:not([data-theme="none"]) #viewRank .tbox { border: 2px solid var(--cf-ink); border-radius: 16px; overflow: hidden; background: var(--cf-card); }
 html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
+
+/* Fiche match : bandeau bleu lisible */
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero { background: #A9D2FF; color: #101010; border: 2px solid #101010; border-radius: 20px; box-shadow: none; --tk-ink: #101010; --tk-muted: #1A3350; --ink: #101010; --muted: #1A3350; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero :is(.det-meta, .det-venue, .det-venue span, .rk) { color: #1A3350; font-weight: 700; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero .tn { color: #101010; font-weight: 800; text-transform: none; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero .rk { background: #fff; border: 2px solid #101010; border-radius: 999px; padding: 2px 10px; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero :is(.vs, .det-leg span) { color: #101010; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero .pbar { background: #fff; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero .pb-h { background: #101010; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .det-hero .pb-a { background: #FFD23F; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .mc-tabs button { border: 2px solid #101010; border-radius: 12px; background: #fff; color: #101010; font-weight: 800; }
+html:root:not([data-theme="none"]) :is(#viewMatchs, #viewNBA, #viewNHL, #viewLive, #viewFavs, #viewSearch) .mc-tabs button[aria-pressed="true"] { background: #101010; color: #FFD23F; }
+
+/* Bandeaux d’en-tête (aussi quand une rangée de filtres les précède) */
+html:root:not([data-theme="none"]) :is(#viewToday, #viewMatchs, #viewNBA, #viewNHL, #viewOL, #viewFavs, #viewLive) section.tracker[aria-label]:not(.det-hero) { background: #A9D2FF; color: #101010; border: 2px solid #101010; border-radius: 20px; box-shadow: none; --tk-muted: #1A3350; --tk-ink: #101010; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -2891,7 +2906,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
   var VENUE_B = {"MIN":["Target Center","Minneapolis"],"POR":["Moda Center","Portland"],"DEN":["Ball Arena","Denver"],"OKC":["Paycom Center","Oklahoma City"],"UTA":["Delta Center","Salt Lake City"],"LAL":["Crypto.com Arena","Los Angeles"],"GSW":["Chase Center","San Francisco"],"PHX":["Footprint Center","Phoenix"],"LAC":["Intuit Dome","Inglewood"],"SAC":["Golden 1 Center","Sacramento"],"SAS":["Frost Bank Center","San Antonio"],"DAL":["American Airlines Center","Dallas"],"HOU":["Toyota Center","Houston"],"MEM":["FedExForum","Memphis"],"NOP":["Smoothie King Center","La Nouvelle-Orléans"],"DET":["Little Caesars Arena","Détroit"],"CLE":["Rocket Arena","Cleveland"],"CHI":["United Center","Chicago"],"IND":["Gainbridge Fieldhouse","Indianapolis"],"MIL":["Fiserv Forum","Milwaukee"],"MIA":["Kaseya Center","Miami"],"ATL":["State Farm Arena","Atlanta"],"ORL":["Kia Center","Orlando"],"CHA":["Spectrum Center","Charlotte"],"WAS":["Capital One Arena","Washington"],"BOS":["TD Garden","Boston"],"NYK":["Madison Square Garden","New York"],"BKN":["Barclays Center","Brooklyn"],"PHI":["Xfinity Mobile Arena","Philadelphie"],"TOR":["Scotiabank Arena","Toronto"]};
   function venueOf(k, key, lid) {
     if (k === 'f') { if (lid === 'sc') return null; return VENUE_F[key] || null; }
-    return (k === 'n' ? VENUE_N : VENUE_B)[key] || null;
+    return (k === 'n' ? VENUE_N : k === 'e' ? VENUE_E : VENUE_B)[key] || null;
   }
   var PIN = '<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
   function venueHtml(k, key, lid) {
@@ -4395,7 +4410,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T16:25';
+  var BUILD = '2026-12-23T16:30';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5730,17 +5745,58 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
     return { p: Math.min(0.9, Math.max(0.1, r / (1 + r))), est: true };
   }
   function elRows() { return Object.keys(ELT).map(function (k) { return ELT[k]; }).sort(function (a, b) { return a[3] - b[3]; }).map(function (t) { var d = t[5] - t[6]; return [t[3], t[0], t[4], t[1], t[2], t[5], t[6], (d > 0 ? '+' : '') + d]; }); }
+  var VENUE_E = {OLY:['Stade de la Paix et de l’Amitié','Le Pirée'],FBT:['Ülker Sports Arena','Istanbul'],PAO:['OAKA','Athènes'],VBC:['Roig Arena','Valence'],DUB:['Coca-Cola Arena','Dubaï'],CZV:['Aleksandar Nikolić Hall','Belgrade'],ZAL:['Žalgirio Arena','Kaunas'],PBB:['Adidas Arena','Paris'],RMB:['Movistar Arena','Madrid'],VIR:['Virtus Segafredo Arena','Bologne'],PAR:['Belgrade Arena','Belgrade'],HTA:['Drive in Arena','Holon'],BAR:['Palau Blaugrana','Barcelone'],MIL:['Unipol Forum','Assago'],EFS:['Basketbol Gelişim Merkezi','Istanbul'],KBA:['Fernando Buesa Arena','Vitoria-Gasteiz'],BJK:['Beşiktaş Arena','Istanbul'],BAY:['SAP Garden','Munich'],MTA:['Menora Mivtachim Arena','Tel-Aviv'],ASV:['LDLC Arena','Décines']};
+  function elCol(ab) {
+    var t = ELT[ab], n = t[1] + t[2], pp = (t[5] / n).toFixed(1).replace('.', ','), pc = (t[6] / n).toFixed(1).replace('.', ',');
+    return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div><div class="tf-h">Points par match</div><div class="tf-sc"><span>Marqués</span><b>' + pp + '</b></div><div class="tf-sc"><span>Encaissés</span><b>' + pc + '</b></div></div>';
+  }
+  function renderELDetail(i) {
+    var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
+    var html = '<button type="button" class="back" id="bBack">← Tous les matchs d’Euroligue</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button></div>';
+    html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">Euroligue · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
+      '<div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[3] + 'e du classement</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[3] + 'e du classement</span></div></div>' +
+      '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
+      '<div class="det-leg"><span class="l-h">' + Math.round(p * 100) + ' %</span><span class="l-a">' + Math.round(pa * 100) + ' %</span></div></section>';
+    detMarkets = []; mkMatch = hn + ' - ' + an;
+    var lo = -4, hi = 4, mid;
+    for (var k = 0; k < 40; k++) { mid = (lo + hi) / 2; if (normCdf(mid) < p) lo = mid; else hi = mid; }
+    var SD = 11, mu = SD * (lo + hi) / 2;
+    var pm = function (x) { return 1 - normCdf((x - mu) / SD); };
+    var pmA = function (x) { return normCdf((-x - mu) / SD); };
+    html += '<section class="dsec" data-mcg="resume" style="--bar:var(--c-cyan)"><h3 class="dsec-t">Cotes du match</h3><p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli d’après les bilans, ce ne sont pas les cotes réelles d’un bookmaker.</p><p class="dsec-s">Vainqueur du match, prolongation comprise. Appuie sur une cote pour la mettre dans ta montante.</p><div class="odds two">' + mkBtn(hn + ' gagne', hn, p, 'h') + mkBtn(an + ' gagne', an, pa, 'a') + '</div></section>';
+    html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-win)"><h3 class="dsec-t">Plus de cotes</h3><p class="dsec-s">Estimations tirées de la probabilité de victoire, pas des cotes de bookmaker.</p>' +
+      '<h4 class="mk-t">Handicap</h4><p class="mk-s">L’équipe doit gagner avec au moins cet écart (le + donne de l’avance à l’autre).</p><div class="mk-g">' +
+      mkBtn(hn + ' -5,5', hn + ' -5,5', pm(5.5), 'x') + mkBtn(an + ' +5,5', an + ' +5,5', 1 - pm(5.5), 'x') +
+      mkBtn(an + ' -5,5', an + ' -5,5', pmA(5.5), 'x') + mkBtn(hn + ' +5,5', hn + ' +5,5', 1 - pmA(5.5), 'x') + '</div>' +
+      '<h4 class="mk-t">Écart de points</h4><p class="mk-s">De combien le vainqueur gagne.</p><div class="mk-g">' +
+      mkBtn(hn + ' gagne de 1 à 5', hn + ' · 1 à 5', pm(0) - pm(5.5), 'x') + mkBtn(hn + ' gagne de 6 à 10', hn + ' · 6 à 10', pm(5.5) - pm(10.5), 'x') + mkBtn(hn + ' gagne de 11 ou plus', hn + ' · 11+', pm(10.5), 'x') +
+      mkBtn(an + ' gagne de 1 à 5', an + ' · 1 à 5', pmA(0) - pmA(5.5), 'x') + mkBtn(an + ' gagne de 6 à 10', an + ' · 6 à 10', pmA(5.5) - pmA(10.5), 'x') + mkBtn(an + ' gagne de 11 ou plus', an + ' · 11+', pmA(10.5), 'x') + '</div></section>';
+    var wp = function (t) { return Math.round(t[1] / (t[1] + t[2]) * 100) + ' %'; };
+    var avg = function (v, t) { return (v / (t[1] + t[2])).toFixed(1).replace('.', ','); };
+    var df = function (t) { var d = (t[5] - t[6]) / (t[1] + t[2]); return (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ','); };
+    var bar = function (t) { return '<div class="rec" role="img" aria-label="' + t[1] + ' victoires, ' + t[2] + ' défaites"><i class="w" style="flex:' + t[1] + '"></i><i class="l" style="flex:' + t[2] + '"></i></div>'; };
+    html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Forme et classement</h3><p class="dsec-s">Bilan de la saison, après la 19e journée.</p>' +
+      '<div class="cmp-r cmp-h"><div class="ch">' + esc(hn) + '</div><span></span><div class="ca">' + esc(an) + '</div></div>' +
+      cmpRow('Classement', th[3] + 'e', ta[3] + 'e') +
+      cmpRow('Bilan', bar(th) + '<small>' + th[1] + 'V · ' + th[2] + 'D</small>', bar(ta) + '<small>' + ta[1] + 'V · ' + ta[2] + 'D</small>') +
+      cmpRow('Victoires', wp(th), wp(ta)) + cmpRow('Points marqués', avg(th[5], th), avg(ta[5], ta)) + cmpRow('Points encaissés', avg(th[6], th), avg(ta[6], ta)) + cmpRow('Écart moyen', df(th), df(ta)) + '</section>';
+    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente, marqueurs et compos : pas encore disponibles pour l’Euroligue.</p>';
+    detX = null; detLive = null;
+    $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
+    try { livePaint(); } catch (e) {}
+  }
   function eCard(x, d) {
     var g = x.g, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], q = elP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
-    var col = function (t) { return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[3] + 'e</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div></div>'; };
-    return '<article class="mcard" style="--lc:#FF9B54"><div class="mc-head"><span>' + favBtn('b|' + g[1] + '|' + g[2]) + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'Euroligue</span></div>' +
-      '<div class="mc-teams"><div class="team">' + badge(hn) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(an) + '<span class="tn">' + esc(an) + '</span></div></div>' +
+    var col = elCol;
+    return '<article class="mcard" data-bopen="' + (1000 + x.i) + '" style="--lc:#FF9B54"><div class="mc-head"><span>' + favBtn('b|' + g[1] + '|' + g[2]) + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'Euroligue</span></div>' +
+      '<div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' + venueHtml('e', g[1]) +
       '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="pbar-l"><span><b>' + Math.round(q.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - q.p) * 100) + ' %</b></span></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-el="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
       '<button type="button" class="odd a' + (ao < ho ? ' fav' : '') + '" data-el="' + x.i + '" data-k="1" data-sk="' + esc(hn + ' - ' + an + '|' + an + ' gagne') + '"><small>' + esc(an) + '</small><b>' + fmtOdd(ao) + '</b><i>' + Math.round((1 - q.p) * 100) + ' %</i></button></div>' +
       '<p class="est-note"><b>Estimations</b> : les pourcentages et les cotes sont calculés par l’appli d’après les bilans, ce ne sont pas les cotes réelles d’un bookmaker.</p>' +
-      '<div class="mc-form">' + col(th) + col(ta) + '</div></article>';
+      '<div class="mc-form">' + col(g[1]) + col(g[2]) + '</div>' +
+      '<button type="button" class="mc-more" data-bopen="' + (1000 + x.i) + '">Voir le match : plus de cotes et d’infos <span aria-hidden="true">→</span></button></article>';
   }
   function elPick(b) {
     var g = EL_GAMES[parseInt(b.getAttribute('data-el'), 10)], k = parseInt(b.getAttribute('data-k'), 10), q = elP(g), hn = ELT[g[1]][0], an = ELT[g[2]][0];
@@ -5758,7 +5814,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
       html += eCard(x, d);
     });
     if (open) html += '</div>';
-    html += '<p class="hint m-foot">Les matchs de l’Euroligue n’ont pas de page détaillée. Heures de Paris. Vérifie la cote réelle avant de parier.</p>';
+    html += '<p class="hint m-foot">Appuie sur un match pour voir plus de cotes et de stats. Heures de Paris. Vérifie la cote réelle avant de parier.</p>';
     $('bListView').innerHTML = html;
     markSlip();
   }
@@ -5872,7 +5928,8 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
     if (bb && bb.id === 'bBack') { showView(fromB); window.scrollTo(0, listScroll); return; }
     if (bb && bb.getAttribute('data-mk') !== null) {
       var mk = detMarkets[parseInt(bb.getAttribute('data-mk'), 10)];
-      if (mk && curB >= 0) { var gg = NBA_GAMES[curB]; prefillBet({ h: NBT[gg[1]][0], a: NBT[gg[2]][0] }, mk.sel, mk.odd, 'Basket'); }
+      if (mk && curB >= 1000) { var ge = EL_GAMES[curB - 1000]; prefillBet({ h: ELT[ge[1]][0], a: ELT[ge[2]][0] }, mk.sel, mk.odd, 'Basket'); }
+      else if (mk && curB >= 0) { var gg = NBA_GAMES[curB]; prefillBet({ h: NBT[gg[1]][0], a: NBT[gg[2]][0] }, mk.sel, mk.odd, 'Basket'); }
       return;
     }
     var b = e.target.closest ? e.target.closest('button.odd') : null;
@@ -6035,7 +6092,8 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
     var nm = /^nhl-(\d+)$/.exec(v || '');
     var ndet = nm ? NHL_GAMES[parseInt(nm[1], 10)] || null : null;
     var bm = /^nba-(\d+)$/.exec(v || '');
-    var bi = bm && NBA_GAMES[parseInt(bm[1], 10)] ? parseInt(bm[1], 10) : -1;
+    var bn0 = bm ? parseInt(bm[1], 10) : -1;
+    var bi = bm && (NBA_GAMES[bn0] || (bn0 >= 1000 && EL_GAMES[bn0 - 1000])) ? bn0 : -1;
     if (ndet) { v = 'nhl'; det = null; } else if (bi >= 0) { v = 'nba'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'all' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim' && v !== 'live' && v !== 'favs') v = 'montante';
     curN = ndet; curB = bi;
     $('viewNHL').hidden = v !== 'nhl';
@@ -6076,7 +6134,7 @@ html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
     $('tabNBA').setAttribute('aria-pressed', v === 'nba' ? 'true' : 'false');
     $('bListView').hidden = bi >= 0;
     $('bDetail').hidden = bi < 0;
-    if (v === 'nba') { if (bi >= 0) renderBDetail(bi); else renderNBA(); }
+    if (v === 'nba') { if (bi >= 1000) renderELDetail(bi - 1000); else if (bi >= 0) renderBDetail(bi); else renderNBA(); }
     $('viewToday').hidden = !(v === 'today' || v === 'all');
     $('tabToday').setAttribute('aria-selected', v === 'today' ? 'true' : 'false');
     $('tabAll').setAttribute('aria-pressed', v === 'all' ? 'true' : 'false');
