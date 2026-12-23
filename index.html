@@ -3412,6 +3412,59 @@ nav.tabs .live-dot { display: none; }
       el.innerHTML = out; mcApply();
     }).catch(function () { el.innerHTML = ''; });
   }
+  function xExtra(j, y) {
+    var out = '';
+    try {
+      var nm = function (a) { return a && a.athlete && (a.athlete.displayName || a.athlete.shortName) || ''; };
+      var bk = y.sp === 'b';
+      // Évolution du score
+      var pl = [];
+      if (bk) pl = ((j && j.plays) || []).filter(function (q) { return q.scoringPlay; });
+      else { pl = (j && j.scoringPlays) || []; if (!pl.length) pl = ((j && j.plays) || []).filter(function (q) { return q.scoringPlay; }); }
+      if (pl.length) {
+        var rows = pl.slice(-30).reverse().map(function (q) {
+          var per = q.period && (q.period.displayValue || q.period.number), ck = q.clock && q.clock.displayValue;
+          var hs = q.homeScore, as = q.awayScore;
+          var tx = String(q.text || q.shortText || '').replace(/\s+/g, ' ');
+          var tag = (bk ? 'Q' : 'P') + (q.period && q.period.number ? q.period.number : '');
+          return '<li class="tl-goal"><b class="tl-m">' + esc(ck || '') + '</b><i class="tl-d"></i><div><strong>' + esc(y.h) + ' ' + esc(hs === undefined ? '' : hs) + ' – ' + esc(as === undefined ? '' : as) + ' ' + esc(y.a) + '</strong><small>' + esc((per ? tag + ' · ' : '') + tx) + '</small></div></li>';
+        });
+        out += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Évolution du score</h3><ol class="tl">' + rows.join('') + '</ol><p class="hint">' + (bk ? 'Chaque panier marqué, du plus récent au plus ancien.' : 'Chaque but, du plus récent au plus ancien.') + ' Source non officielle.</p></section>';
+      }
+      // Statistiques d'équipe
+      var by = {};
+      ((j && j.boxscore && j.boxscore.teams) || []).forEach(function (t) { by[t.homeAway || ''] = t.statistics || []; });
+      var find = function (arr, names) {
+        for (var i = 0; i < arr.length; i++) { var n = String(arr[i].name || '').toLowerCase(), l = String(arr[i].label || arr[i].abbreviation || '').toLowerCase(); for (var k = 0; k < names.length; k++) if (n === names[k] || l === names[k]) return arr[i].displayValue; }
+        return null;
+      };
+      var H = by.home, A = by.away;
+      if (H && A) {
+        var def = bk ? [['Tirs réussis', ['fieldgoalsmade-fieldgoalsattempted', 'fg']], ['Tirs à 3 points', ['threepointfieldgoalsmade-threepointfieldgoalsattempted', '3pt']], ['Lancers francs', ['freethrowsmade-freethrowsattempted', 'ft']], ['Rebonds', ['totalrebounds', 'reb']], ['Passes', ['assists', 'ast']], ['Interceptions', ['steals', 'stl']], ['Contres', ['blocks', 'blk']], ['Balles perdues', ['turnovers', 'to']], ['Fautes', ['fouls', 'pf']]]
+          : [['Tirs', ['shotstotal', 'sog', 'shots']], ['Mises en échec', ['hits', 'hit']], ['Tirs bloqués', ['blockedshots', 'blk']], ['Prises de rondelle', ['takeaways', 'tk']], ['Pertes de rondelle', ['giveaways', 'gv']], ['Mises en jeu gagnées', ['faceoffpercent', 'fo%']], ['Minutes de pénalité', ['penaltyminutes', 'pim']]];
+        var rws = [];
+        def.forEach(function (d) {
+          var a = find(H, d[1]), b = find(A, d[1]);
+          if (a === null || b === null) return;
+          rws.push(statBar(d[0], a, b, ''));
+          if (bk && d[1][1] === 'fg') {
+            var f1 = /(\d+)-(\d+)/.exec(a), f2 = /(\d+)-(\d+)/.exec(b), t1 = /(\d+)-(\d+)/.exec(find(H, ['threepointfieldgoalsmade-threepointfieldgoalsattempted', '3pt']) || ''), t2 = /(\d+)-(\d+)/.exec(find(A, ['threepointfieldgoalsmade-threepointfieldgoalsattempted', '3pt']) || '');
+            if (f1 && f2 && t1 && t2) rws.push(statBar('Tirs à 2 points', (f1[1] - t1[1]) + '-' + (f1[2] - t1[2]), (f2[1] - t2[1]) + '-' + (f2[2] - t2[2]), ''));
+          }
+        });
+        if (rws.length) out += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="sbs">' + rws.join('') + '</div><p class="hint">' + (bk ? 'Réussis-tentés. La barre compare les tirs réussis.' : '') + ' Source non officielle, quelques minutes de retard possibles.</p></section>';
+      }
+      // Compositions (cinq de départ)
+      var cps = ((j && j.boxscore && j.boxscore.players) || []).map(function (t) {
+        var st = [];
+        (t.statistics || []).forEach(function (g) { (g.athletes || []).forEach(function (p) { if (p.starter) st.push(p); }); });
+        if (!st.length) return '';
+        return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + st.map(function (p) { var ps = p.athlete && p.athlete.position && p.athlete.position.abbreviation; return '<li>' + (p.athlete && p.athlete.jersey ? '<b>' + esc(p.athlete.jersey) + '</b> ' : '') + esc(nm(p)) + (ps ? ' <small>' + esc(ps) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>';
+      }).filter(Boolean);
+      if (cps.length) out += '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Joueurs de départ') + '</h3><div class="cp-cols">' + cps.join('') + '</div></section>';
+    } catch (e) {}
+    return out;
+  }
   var liveXKey = '';
   function liveX(y, el) {
     var key = y.id + y.sh + y.sa + y.clock + y.state;
@@ -3435,7 +3488,7 @@ nav.tabs .live-dot { display: none; }
         if (!top.length) return '';
         return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + top.map(function (p) { return '<li>' + esc(p.n) + '<br><small>' + esc(p.t) + '</small></li>'; }).join('') + '</ul></div>';
       }).filter(Boolean);
-      el.innerHTML = cols.length ? '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint">Joueurs du match pas encore disponibles.</p>';
+      el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint">Joueurs du match pas encore disponibles.</p>');
     }).catch(function () { el.innerHTML = ''; });
   }
   function livePoll() {
@@ -3507,7 +3560,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T00:59';
+  var BUILD = '2026-12-23T01:01';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
