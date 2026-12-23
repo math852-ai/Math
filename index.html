@@ -1908,7 +1908,8 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   // ---------- Matchs européens ----------
   // Données du 20 décembre 2026 : [coup d'envoi (UTC), domicile, extérieur, probabilités % domicile / nul / extérieur].
   // Les cotes affichées sont des estimations tirées de ces probabilités, pas des cotes de bookmaker.
-  var SNAPSHOT = '20 déc. 2026', STAND_LIVE = '';
+  var STAND_LIVE = '';
+  function snapDay() { var d = lastRef || new Date(); return d.getDate() + ' ' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][d.getMonth()] + ' ' + d.getFullYear(); }
   var LEAGUES = [
     { id: 'l1', name: 'Ligue 1', color: '#4CC9F0', m: [
       ['2027-01-02T16:00:00Z', 'Brest', 'Marseille', [36.1, 26.8, 37.1]],
@@ -2733,7 +2734,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
   });
   var lOpen = false;
   function renderMatches() {
-    $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + SNAPSHOT + '.';
+    $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + snapDay() + '.';
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
     $('fBarM').innerHTML = fbar();
     $('mExtra').innerHTML = hlHtml() + penRank() + favNews() + stampBtn();
@@ -3874,7 +3875,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:23';
+  var BUILD = '2026-12-23T02:27';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4024,7 +4025,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     more += assistSection(m);
     if (mk) more += playerMarkets(m, mk);
     html += '<details class="adv more" data-mcg="stats"' + (prefs.simple ? '' : ' open') + '><summary>Voir plus : penaltys, buteurs, passeurs, face-à-face</summary>' + more + '</details>';
-    html += '<p class="hint m-foot">' + (STAND_LIVE ? 'Classements (points, victoires, nuls, défaites) : actualisés le ' + STAND_LIVE + '. Bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '.' : 'Classements, bilans domicile/extérieur et buteurs : données du ' + SNAPSHOT + '.') + ' Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
+    html += '<p class="hint m-foot">' + (STAND_LIVE ? 'Classements (points, victoires, nuls, défaites) : actualisés le ' + STAND_LIVE + '. Bilans domicile/extérieur et buteurs : données du ' + snapDay() + '.' : 'Classements, bilans domicile/extérieur et buteurs : données du ' + snapDay() + '.') + ' Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
     $('mDetail').innerHTML = html;
   }
 
@@ -4295,7 +4296,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       return '<div class="sc-col" style="--bc:' + color + '"><h4 class="sc-h">' + esc(nm) + '</h4>' + body + '</div>';
     };
     html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏒 Buteurs chauds</h3><p class="dsec-s">Meilleurs buteurs de la ligue dans chaque équipe. La cote « marque à tout moment » vient de leur moyenne de buts par match. Vérifie qu’ils jouent bien ce soir.</p><div class="sc-cols">' + col(g.h, 'var(--c-cyan)') + col(g.a, 'var(--c-pend)') + '</div></section>';
-    html += '<p class="hint m-foot">Classements et buteurs : données du 20 déc. 2026. Cotes estimées (marge de 6 %) : vérifie toujours la cote réelle avant de parier.</p>';
+    html += '<p class="hint m-foot">Classements et buteurs : données du ' + snapDay() + '. Cotes estimées (marge de 6 %) : vérifie toujours la cote réelle avant de parier.</p>';
     html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
     detX = { sp: 'n', h: g.h, a: g.a };
     detLive = null;
@@ -4978,7 +4979,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
     var days = [dayKey];
     todayList = [];
-    var html = '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + SNAPSHOT + '.</div></div>' + fbar() + '</section>';
+    var html = '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
     html += mustWatch(items, days);
     days.slice(0, 1).forEach(function (day) {
