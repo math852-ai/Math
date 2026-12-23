@@ -4342,7 +4342,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T17:11';
+  var BUILD = '2026-12-23T18:02';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5887,12 +5887,18 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
   });
   // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par la tâche quotidienne.
-  var NEWS_SRC = 'Foot Mercato et DailyMercato';
-  var NEWS_URL = 'https://www.footmercato.net/transferts-en-direct';
-  var NEWS_DATE = '22 déc. 2026';
+  var NEWS_SRC = 'Foot Mercato, DailyMercato et Top Mercato';
+  var NEWS_URL = 'https://www.dailymercato.com/';
+  var NEWS_DATE = '23 déc. 2026';
   var NEWS = [
+    { d: '23 déc.', tag: 'Transfert', teams: ['Lens', 'Milan'], t: 'Selon Gianluca Di Marzio, un départ de Ganiou (Lens) en janvier n’est pas exclu : environ 45 M€ évoqués, Milan sonde le défenseur après la blessure de Gila, mais aucune offre n’a été faite.' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['Inter'], t: 'Selon Sky Sports, plusieurs clubs de Premier League ont demandé des nouvelles de Marcus Thuram ; l’Inter ne veut pas vendre en janvier, sauf offre énorme.' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['Man City', 'Juventus', 'Inter', 'Real Madrid'], t: 'Donnarumma (Manchester City) pourrait être placé sur la liste des transferts après une erreur contre Hull, selon Team Talk ; la Juventus, l’Inter et le Real seraient intéressés.' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['Real Madrid', 'Man United'], t: 'Selon le quotidien AS, le Real Madrid a repoussé les approches de Manchester United pour Éder Militão.' },
+    { d: '23 déc.', tag: 'Info', teams: ['Real Madrid'], t: 'Vinicius Jr dit dans une interview que son grand rêve est de retourner un jour à Flamengo ; son contrat au Real court jusqu’en 2032.' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Selon Corriere dello Sport, la Roma suit Quentin Ndjantou (PSG) ; Paris négocie de son côté une prolongation jusqu’en 2031.' },
+    { d: '22 déc.', tag: 'Transfert', teams: ['Lille'], t: 'Selon L’Équipe, Önal, Sahraoui et Perrin pourraient quitter le LOSC en janvier, faute de temps de jeu ; le club cherche aussi un latéral droit après la rupture des ligaments de Tiago Santos.' },
     { d: '22 déc.', tag: 'Résultat', teams: ['Inter', 'Lazio'], t: 'Supercoupe d’Italie : la Lazio bat l’Inter 2-1 lors de la finale disputée à Milan.' },
-    { d: '21 déc.', tag: 'Résultat', teams: ['Chelsea', 'Aston Villa'], t: 'Premier League : Aston Villa s’impose 2-0 à Chelsea, lundi soir.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Lyon', 'Séville'], t: 'Youssouf Fofana (27 ans, Séville) serait proche de rejoindre l’OL cet été, selon Foot Mercato.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Lyon juge l’arrivée de Benzema quasi impossible et cherche plutôt un attaquant en prêt cet hiver.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Marseille', 'Man United'], t: 'L’OM cherche un latéral gauche et suit Harry Amass (Manchester United) ; De Lange reste la priorité d’un mercato d’hiver sobre.' },
@@ -5903,16 +5909,8 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     { d: '22 déc.', tag: 'Transfert', teams: ['Bayern'], t: 'Le Bayern veut recruter Rio Ngumoha ; Michael Olise est conseillé de rester par Trezeguet alors que le Real et le PSG l’aiment bien.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Tottenham'], t: 'Richarlison : Tottenham a accepté l’offre de 12 M€ de Trabzonspor et le joueur a passé sa visite médicale.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Leipzig'], t: 'Leipzig s’apprête à recruter Ryan Augusto (19 ans, Bragantino) pour environ 15 M€, devant le Barça.' },
-    { d: '21 déc.', tag: 'Info', teams: ['Dortmund'], t: 'Gregor Kobel ne tranche pas : Dortmund lui propose une prolongation jusqu’en 2031.' },
-    { d: '21 déc.', tag: 'Info', teams: ['Lens'], t: 'Le RC Lens s’attend à être sollicité cet hiver pour Ganiou et Risser, ses joueurs les plus convoités.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Monaco'], t: 'Schalke 04, Hambourg et Cologne se penchent sur Mika Biereth (Monaco) pour l’hiver.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Toulouse'], t: 'Toulouse aurait ciblé Mitchell Baker pour le mercato d’hiver.' },
-    { d: '21 déc.', tag: 'Résultat', teams: ['Real Madrid'], t: 'Le Real Madrid s’impose 3-0 à La Corogne : doublé de Mbappé et but de Bellingham. Vinicius est resté sur le banc avant d’entrer tard.' },
-    { d: '21 déc.', tag: 'Résultat', teams: ['Atlético'], t: 'L’Atlético gagne 2-0 à Vigo contre le Celta, avec un but de Marcos Llorente.' },
-    { d: '21 déc.', tag: 'Résultat', teams: ['Man United'], t: 'Manchester United perd 3-2 à Arsenal et termine l’année civile avec 11 points en Premier League.' },
-    { d: '21 déc.', tag: 'Coupe', teams: ['PSG'], t: 'Coupe de France : le PSG se déplace à Concarneau en seizièmes de finale, le 9 janvier à 21 h.' },
-    { d: '21 déc.', tag: 'Info', teams: ['Chelsea', 'Aston Villa'], t: 'Alejandro Garnacho, prêté par Chelsea à Aston Villa, est écarté du groupe depuis le 3 novembre et ne devrait pas rejouer avec Unai Emery.' },
-    { d: '21 déc.', tag: 'Info', teams: ['Gladbach'], t: 'Gladbach termine la phase aller à la dernière place de la Bundesliga.' }
   ];
   var newsF = 'all';
   var NW_MOIS = { 'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5, 'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11 };
@@ -6146,3 +6144,5 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
   startDb();
 })();
 </script>
+
+</body></html>
