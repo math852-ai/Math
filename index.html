@@ -2737,12 +2737,14 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       return '<button type="button" class="lchip' + (cur === x[0] ? ' on' : '') + '" style="--lc:' + (x[3] || '#FF7A45') + '" ' + attr + '="' + x[0] + '" aria-pressed="' + (cur === x[0]) + '">' + (x[2] ? flag(x[2]) : '') + esc(x[1]) + '</button>';
     }).join('') + '</div>';
   }
+  function plKey(n) { var t = String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z .'-]/g, '').trim().split(/\s+/); return [t[t.length - 1], (t[0] || '').charAt(0)]; }
+  function plFind(list, name) { var k = plKey(name), f = null; (list || []).forEach(function (x) { var q = plKey(x[0]); if (!f && q[0] === k[0] && q[1] === k[1]) f = x; }); return f; }
   function playersHtml(lid, kind) {
     var teams = (STAND[lid] || []).map(function (r) { return r[1]; });
     var rows = [], seen = {};
     teams.forEach(function (tn) {
       var l = kind === 'scorers' ? (SCORERS[lid] || {})[tn] : ASSISTS[tn];
-      (l || []).forEach(function (x) { var k = x[0] + '|' + tn; if (!seen[k]) { seen[k] = 1; rows.push([x[0], tn, x[1]]); } });
+      (l || []).forEach(function (x) { var k = x[0] + '|' + tn; if (!seen[k]) { seen[k] = 1; rows.push([x[0], tn, x[1], kind === 'scorers' ? plFind(ASSISTS[tn], x[0]) : plFind((SCORERS[lid] || {})[tn], x[0])]); } });
     });
     rows.sort(function (a, b) { return b[2] - a[2] || (a[0] < b[0] ? -1 : 1); });
     rows = rows.slice(0, 25);
@@ -2750,11 +2752,11 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
     var title = (kind === 'scorers' ? '⚽ Meilleurs buteurs' : '👟 Meilleurs passeurs') + ' : ' + (lg ? lg.name : '');
     if (!rows.length) return '<p class="m-empty">Pas encore de données pour ce championnat.</p>';
     var rk = 0, prev = null, shown = 0;
-    return '<details class="hlbox stand" open><summary>' + flag(lid) + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th></tr></thead><tbody>' +
+    return '<details class="hlbox stand" open><summary>' + flag(lid) + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th><th>' + (kind === 'scorers' ? 'Passes' : 'Buts') + '</th></tr></thead><tbody>' +
       rows.map(function (r) {
         shown++; if (r[2] !== prev) { rk = shown; prev = r[2]; }
-        return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + liveScoreX(r[1]) + '</span></td><td><b>' + r[2] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>' + (rows.length < 5 ? '<p class="tf-na">Très peu de joueurs relevés pour l’instant dans ce championnat.</p>' : '') + '<p class="tf-na">Les meilleurs joueurs de chaque équipe relevés pour ce championnat : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer.</p></details>';
+        return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + liveScoreX(r[1]) + '</span></td><td><b>' + r[2] + '</b></td><td>' + (r[3] ? r[3][1] : '–') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' + (rows.length < 5 ? '<p class="tf-na">Très peu de joueurs relevés pour l’instant dans ce championnat.</p>' : '') + '<p class="tf-na">Les meilleurs joueurs de chaque équipe relevés pour ce championnat : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer. Un tiret veut dire que le chiffre n’est pas relevé (il est alors plus bas que le haut du classement).</p></details>';
   }
   function nhlPlayersHtml(kind) {
     var key = kind === 'scorers' ? 'g' : 'a', rows = [];
@@ -2781,11 +2783,12 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).join('');
       h += '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>';
       var hasP = !!(SCORERS && SCORERS[rankL]);
-      if (!hasP) rankT = 'teams';
-      if (hasP) h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', '⚽ Buteurs'], ['assists', '👟 Passeurs']].map(function (x) {
+      if (!hasP && rankS === 'foot') rankT = 'teams';
+      if (hasP && rankT === 'assists') rankT = 'scorers';
+      if (hasP) h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', '⚽ Buteurs et passeurs 👟']].map(function (x) {
         return '<button type="button" class="lchip' + (rankT === x[0] ? ' on' : '') + '" data-rt="' + x[0] + '" aria-pressed="' + (rankT === x[0]) + '">' + x[1] + '</button>';
       }).join('') + '</div>';
-      h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, rankT);
+      h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, 'scorers') + playersHtml(rankL, 'assists');
     } else if (rankS === 'basket') {
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('E'), Z_BB, 'PP = points marqués par match, PC = points encaissés par match (relevé du 21 déc. 2026). Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
@@ -4077,7 +4080,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:27';
+  var BUILD = '2026-12-23T15:29';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
