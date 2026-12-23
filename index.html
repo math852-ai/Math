@@ -838,6 +838,7 @@ header h1 { font-family: var(--font-display); letter-spacing: .06em; text-transf
 #viewActus .res .nw-tag{color:#FFD23F}
 #viewActus .tr .nw-tag{color:#A9D2FF}
 #viewActus .nw-tag.rum{background:#fff;color:#101010}
+#viewActus .nw-tag.new{background:#E8344E;color:#fff}
 #viewActus .nw-sc{margin-left:auto;font:800 26px/1 'Space Grotesk',Inter,sans-serif;background:#fff;border-radius:12px;padding:6px 12px}
 #viewActus .nw-t{margin:0;font-size:14.5px;line-height:1.5}
 #viewActus .nw-f{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -6006,9 +6007,14 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     var yr = (/\d{4}/.exec(NEWS_DATE) || ['2026'])[0], dt = new Date(+yr, NW_MOIS[m[2]], +m[1]);
     return NW_JOURS[dt.getDay()] + ' ' + m[1] + ' ' + NW_MOIS_L[NW_MOIS[m[2]]];
   }
+  function nwToday() {
+    var P = {}; try { new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).formatToParts(new Date()).forEach(function (x) { P[x.type] = x.value; }); } catch (e) { return ''; }
+    var ab = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    return (+P.day) + ' ' + ab[(+P.month) - 1];
+  }
   function nwCls(n) { return n.tag === 'Résultat' ? 'res' : n.tag === 'Transfert' ? 'tr' : 'inf'; }
   function renderActus() {
-    var fv = prefs.favs || [];
+    var fv = prefs.favs || [], today = nwToday();
     var nRes = NEWS.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS.filter(function (n) { return n.tag === 'Transfert'; }).length;
     var list = NEWS.filter(function (n) {
       if (newsF === 'res') return n.tag === 'Résultat';
@@ -6030,7 +6036,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       h += by[d].map(function (n) {
         var sc = n.tag === 'Résultat' ? /\b(\d{1,2})-(\d{1,2})\b/.exec(n.t) : null;
         var rum = n.tag === 'Transfert' && /serait|aurait|selon/.test(n.t);
-        return '<article class="nw-c ' + nwCls(n) + '"><div class="nw-top"><span class="nw-tag">' + esc(n.tag) + '</span>' + (rum ? '<span class="nw-tag rum">Rumeur</span>' : '') + (sc ? '<span class="nw-sc">' + sc[1] + ' – ' + sc[2] + '</span>' : '') + '</div><p class="nw-t">' + esc(n.t) + '</p><div class="nw-f"><div class="nw-teams">' +
+        return '<article class="nw-c ' + nwCls(n) + '"><div class="nw-top"><span class="nw-tag">' + esc(n.tag) + '</span>' + (n.d === today ? '<span class="nw-tag new">Nouveau</span>' : '') + (rum ? '<span class="nw-tag rum">Rumeur</span>' : '') + (sc ? '<span class="nw-sc">' + sc[1] + ' – ' + sc[2] + '</span>' : '') + '</div><p class="nw-t">' + esc(n.t) + '</p><div class="nw-f"><div class="nw-teams">' +
           n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="nw-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + esc(t) + '</button>'; }).join('') +
           '</div><a class="nw-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">Lire ↗</a></div></article>';
       }).join('');
