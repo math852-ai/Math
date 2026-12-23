@@ -937,6 +937,17 @@ nav.tabs .live-dot { display: none; }
 .stand-t .vnd { display: block; margin: 2px 0 0 30px; font-size: 11.5px; color: var(--muted); font-weight: 400; }
 .stand-t tr.lv-r td { background: rgba(255, 122, 69, .12); }
 .stand-t th.fm, .stand-t td.fm { width: 56px; }
+
+.ntops { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 14px 0 6px; }
+.ntop-t { margin: 0 0 6px; font: 700 12px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.ntop-l { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 18px; }
+.ntop-l li { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 0; font-size: 13.5px; color: #fff; }
+.ntop-r { width: 18px; flex: none; text-align: right; color: rgba(255,255,255,.6); font-variant-numeric: tabular-nums; font-size: 12px; }
+.ntop-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ntop-n small { margin-left: 5px; color: rgba(255,255,255,.6); font-size: 11px; }
+.ntop-l b { font-variant-numeric: tabular-nums; }
+.ntop-h { margin: 4px 0 0; font-size: 11.5px; color: rgba(255,255,255,.6); }
+@media (max-width: 560px) { .ntop-l { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: 1fr; } }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3560,7 +3571,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:01';
+  var BUILD = '2026-12-23T01:07';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3903,8 +3914,19 @@ nav.tabs .live-dot { display: none; }
       '<div class="mc-form">' + nCol(g.h) + nCol(g.a) + '</div>' +
       '<button type="button" class="mc-more" data-nopen="' + g.i + '">Voir le match : plus de cotes et buteurs <span aria-hidden="true">→</span></button></article>';
   }
+  function nhlTopHtml() {
+    var all = [];
+    for (var ab in NSC) (NSC[ab] || []).forEach(function (q) { all.push({ n: q[0], g: q[1], a: q[2], t: ab }); });
+    var blk = function (title, key) {
+      var l = all.slice().sort(function (x, y) { return y[key] - x[key] || (y.g + y.a) - (x.g + x.a); }).slice(0, 15);
+      return '<div class="ntop"><h3 class="ntop-t">' + title + '</h3><ol class="ntop-l">' + l.map(function (q, i) {
+        return '<li><span class="ntop-r">' + (i + 1) + '</span><span class="ntop-n">' + esc(q.n) + '<small>' + esc(q.t) + '</small></span><b>' + q[key] + '</b></li>';
+      }).join('') + '</ol></div>';
+    };
+    return '<div class="ntops">' + blk('Meilleurs buteurs', 'g') + blk('Meilleurs passeurs', 'a') + '</div><p class="ntop-h">Top 15 des joueurs relevés au 20 déc. Les meilleurs de chaque équipe sont suivis : un joueur plus bas dans son équipe peut manquer.</p>';
+  }
   function renderNHL() {
-    var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au 20 déc.</div></div>' + fbar() + '</section>', last = '', open = false, n = 0;
+    var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au 20 déc.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
     NHL_GAMES.filter(function (g) { return g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
       var d = dayLabel(g.t);
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
