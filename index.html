@@ -2265,8 +2265,8 @@ nav.tabs .live-dot { display: none; }
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + ord(t.rank) + ' · ' + t.pts + ' pts</span>' +
       '<span class="tf-lb ' + t.form[1] + '">' + t.form[0] + '</span></div>' + recBar(t) +
       '<div class="tf-rec">' + t.w + 'V · ' + t.d + 'N · ' + t.l + 'D</div>' +
-      '<div class="tf-more"><div class="tf-h">Buteurs du moment</div>' + sc +
-      '<div class="tf-h">Passeurs du moment</div>' + asCard(name) + '</div></div>';
+      '<div class="tf-more"><div class="tf-h">⚽ Buteurs du moment</div>' + sc +
+      '<div class="tf-h">👟 Passeurs du moment</div>' + asCard(name) + '</div></div>';
   }
   function asCard(name) {
     var l = (typeof ASSISTS !== 'undefined' && ASSISTS[name]) ? ASSISTS[name].slice(0, 2) : [];
@@ -2585,7 +2585,7 @@ nav.tabs .live-dot { display: none; }
     rows.sort(function (a, b) { return b[2] - a[2] || (a[0] < b[0] ? -1 : 1); });
     rows = rows.slice(0, 20);
     var lg = LEAGUES.filter(function (x) { return x.id === lid; })[0];
-    var title = (kind === 'scorers' ? 'Meilleurs buteurs' : 'Meilleurs passeurs') + ' : ' + (lg ? lg.name : '');
+    var title = (kind === 'scorers' ? '⚽ Meilleurs buteurs' : '👟 Meilleurs passeurs') + ' : ' + (lg ? lg.name : '');
     if (!rows.length) return '<p class="m-empty">Pas encore de données pour ce championnat.</p>';
     var rk = 0, prev = null, shown = 0;
     return '<details class="hlbox stand" open><summary>' + flag(lid) + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th></tr></thead><tbody>' +
@@ -2608,7 +2608,7 @@ nav.tabs .live-dot { display: none; }
       h += '<div class="lchips" role="group" aria-label="Championnat">' + chips + '</div>';
       var hasP = !!(SCORERS && SCORERS[rankL]);
       if (!hasP) rankT = 'teams';
-      if (hasP) h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', 'Buteurs'], ['assists', 'Passeurs']].map(function (x) {
+      if (hasP) h += '<div class="lchips rk-t" role="group" aria-label="Classement">' + [['teams', 'Équipes'], ['scorers', '⚽ Buteurs'], ['assists', '👟 Passeurs']].map(function (x) {
         return '<button type="button" class="lchip' + (rankT === x[0] ? ' on' : '') + '" data-rt="' + x[0] + '" aria-pressed="' + (rankT === x[0]) + '">' + x[1] + '</button>';
       }).join('') + '</div>';
       h += rankT === 'teams' || !hasP ? standHtml(rankL, true) : playersHtml(rankL, rankT);
@@ -2820,13 +2820,13 @@ nav.tabs .live-dot { display: none; }
       if (btns) out += '<h4 class="mk-t">' + esc(name) + '</h4><div class="mk-g">' + btns + '</div>';
     });
     if (!any) return '';
-    return '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">Buteurs et passeurs : cotes estimées</h3><p class="dsec-s">Calculé à partir des buts et passes de la saison, rapportés aux matchs de l’équipe et aux buts attendus ici. Je ne sais pas si le joueur sera titulaire ou blessé : la vraie cote peut être très différente.</p>' + out + '</section>';
+    return '<section class="dsec" style="--bar:var(--c-pend)"><h3 class="dsec-t">⚽ 👟 Buteurs et passeurs : cotes estimées</h3><p class="dsec-s">Calculé à partir des buts et passes de la saison, rapportés aux matchs de l’équipe et aux buts attendus ici. Je ne sais pas si le joueur sera titulaire ou blessé : la vraie cote peut être très différente.</p>' + out + '</section>';
   }
   function assistSection(m) {
     var lid = m.l.id;
     if (!ASSIST_FULL[lid] && !ASSISTS[m.h] && !ASSISTS[m.a]) return '';
     var note = ASSIST_FULL[lid] ? 'Meilleurs passeurs du championnat (passes décisives en championnat). Les sources peuvent différer d’une passe.' : 'Je n’ai que les 10 premiers passeurs d’Europe pour ce championnat, donc la liste est incomplète.';
-    return '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Passeurs du moment</h3><p class="dsec-s">' + note + '</p><div class="sc-cols">' + asList(lid, m.h, 'var(--c-cyan)') + asList(lid, m.a, 'var(--c-pend)') + '</div></section>';
+    return '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">👟 Passeurs du moment</h3><p class="dsec-s">' + note + '</p><div class="sc-cols">' + asList(lid, m.h, 'var(--c-cyan)') + asList(lid, m.a, 'var(--c-pend)') + '</div></section>';
   }
   // Scores et statistiques en direct (site seulement) : source ESPN non officielle, peut avoir du retard ou s'interrompre.
   var detLive = null;
@@ -3732,7 +3732,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:35';
+  var BUILD = '2026-12-23T01:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -3873,7 +3873,7 @@ nav.tabs .live-dot { display: none; }
       more += '<section class="dsec" style="--bar:var(--c-win)"><h3 class="dsec-t">Domicile et extérieur</h3>' +
         '<p class="dsec-s">' + esc(m.h) + ' sur ses matchs à domicile, ' + esc(m.a) + ' sur ses matchs à l’extérieur. D’après ces stats, on peut s’attendre à environ <b>' + exp.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' buts</b> dans ce match.</p>' + hr + '</section>';
     }
-    if (SCORERS[lid]) more += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">Buteurs du moment</h3>' +
+    if (SCORERS[lid]) more += '<section class="dsec" style="--bar:var(--c-loss)"><h3 class="dsec-t">⚽ Buteurs du moment</h3>' +
       '<p class="dsec-s">Joueurs de ces équipes dans le classement des buteurs du championnat.</p>' +
       '<div class="sc-cols">' + scList(lid, m.h, 'var(--c-cyan)') + scList(lid, m.a, 'var(--c-pend)') + '</div></section>';
     else more += '<p class="hint">Je n’ai pas le classement des buteurs de cette compétition.</p>';
@@ -4066,7 +4066,7 @@ nav.tabs .live-dot { display: none; }
     var t = NT[ab], f = nForm(t);
     var sc = (NSC[ab] || []).slice(0, 2).map(function (s) { return '<div class="tf-sc"><span>' + esc(s[0]) + '</span><b>' + s[1] + ' buts</b></div>'; }).join('') || '<p class="tf-na">Aucun joueur dans le top 60 des buteurs</p>';
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + ord(t[2]) + ' ' + (t[1] === 'O' ? 'Ouest' : 'Est') + ' · ' + t[6] + ' pts</span><span class="tf-lb ' + f[1] + '">' + f[0] + '</span></div>' + nBar(t) +
-      '<div class="tf-rec">' + t[3] + 'V · ' + t[4] + 'D · ' + t[5] + 'DP</div><div class="tf-h">Buteurs chauds</div>' + sc + '</div>';
+      '<div class="tf-rec">' + t[3] + 'V · ' + t[4] + 'D · ' + t[5] + 'DP</div><div class="tf-h">🏒 Buteurs chauds</div>' + sc + '</div>';
   }
   function nCard(g) {
     var ho = oddOf(g.p * 100), ao = oddOf((1 - g.p) * 100), hn = NT[g.h][0], an = NT[g.a][0];
@@ -4091,7 +4091,7 @@ nav.tabs .live-dot { display: none; }
         return '<li><span class="ntop-r">' + (i + 1) + '</span><span class="ntop-n">' + esc(q.n) + '<small>' + esc(q.t) + '</small></span><b>' + q[key] + '</b></li>';
       }).join('') + '</ol></div>';
     };
-    return '<details class="ntopd"><summary>Meilleurs buteurs et passeurs</summary><div class="ntops">' + blk('Meilleurs buteurs', 'g') + blk('Meilleurs passeurs', 'a') + '</div><p class="ntop-h">Top 15 des joueurs relevés au 20 déc. Les meilleurs de chaque équipe sont suivis : un joueur plus bas dans son équipe peut manquer.</p></details>';
+    return '<details class="ntopd"><summary>🏒 Meilleurs buteurs et passeurs 👟</summary><div class="ntops">' + blk('🏒 Meilleurs buteurs', 'g') + blk('👟 Meilleurs passeurs', 'a') + '</div><p class="ntop-h">Top 15 des joueurs relevés au 20 déc. Les meilleurs de chaque équipe sont suivis : un joueur plus bas dans son équipe peut manquer.</p></details>';
   }
   function renderNHL() {
     var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au 20 déc.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
@@ -4141,7 +4141,7 @@ nav.tabs .live-dot { display: none; }
       }).join('') : '<p class="tf-na">Aucun joueur de cette équipe dans le top 60 des buteurs de la ligue.</p>';
       return '<div class="sc-col" style="--bc:' + color + '"><h4 class="sc-h">' + esc(nm) + '</h4>' + body + '</div>';
     };
-    html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">Buteurs chauds</h3><p class="dsec-s">Meilleurs buteurs de la ligue dans chaque équipe. La cote « marque à tout moment » vient de leur moyenne de buts par match. Vérifie qu’ils jouent bien ce soir.</p><div class="sc-cols">' + col(g.h, 'var(--c-cyan)') + col(g.a, 'var(--c-pend)') + '</div></section>';
+    html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏒 Buteurs chauds</h3><p class="dsec-s">Meilleurs buteurs de la ligue dans chaque équipe. La cote « marque à tout moment » vient de leur moyenne de buts par match. Vérifie qu’ils jouent bien ce soir.</p><div class="sc-cols">' + col(g.h, 'var(--c-cyan)') + col(g.a, 'var(--c-pend)') + '</div></section>';
     html += '<p class="hint m-foot">Classements et buteurs : données du 20 déc. 2026. Cotes estimées (marge de 6 %) : vérifie toujours la cote réelle avant de parier.</p>';
     html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
     detX = { sp: 'n', h: g.h, a: g.a };
@@ -4971,7 +4971,7 @@ nav.tabs .live-dot { display: none; }
       var t = NBA_TOP[ab], nm = NBT[ab][0];
       return '<div class="sc-col" style="--bc:var(--c-cyan)"><h4 class="sc-h">' + esc(nm) + '</h4>' + (t ? '<div class="sc-l"><div><span>' + esc(t[0]) + '</span><b>' + t[1].toFixed(1).replace('.', ',') + ' pts</b></div><div class="sc-bar"><i style="width:' + Math.min(100, t[1] / 40 * 100).toFixed(0) + '%"></i></div></div>' : '<p class="tf-na">Meilleur marqueur non disponible.</p>') + '</div>';
     };
-    html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 19 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + col(g[1]) + col(g[2]) + '</div></section>';
+    html += '<section class="dsec" data-mcg="cotes" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 19 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + col(g[1]) + col(g[2]) + '</div></section>';
     html += '<p class="hint m-foot">Bilans du 22 déc. 2026. Cotes estimées : vérifie toujours la cote réelle avant de parier.</p>';
     html = html.replace('<p class="hint m-foot">', '<div id="liveX"></div><p class="hint m-foot">');
     detX = { sp: 'b', h: g[1], a: g[2] };
