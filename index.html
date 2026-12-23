@@ -2751,7 +2751,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   }
   function renderRank() {
     var sports = [['foot', '⚽ Foot'], ['basket', '🏀 Basket'], ['hockey', '🏒 Hockey sur glace']];
-    var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? '⚽ Football' : rankS === 'basket' ? '🏀 Basket' : '🏒 Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? (STAND_LIVE ? 'Actualisé le ' + STAND_LIVE + '.' : 'Données du 20 déc. 2026.') : rankS === 'basket' ? 'NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
+    var h = '<section class="tracker" aria-label="Classements"><div class="mh-top"><div><div class="trk-eyebrow">' + (rankS === 'foot' ? '⚽ Football' : rankS === 'basket' ? '🏀 Basket' : '🏒 Hockey sur glace') + '</div><h2 class="mh-title">Classements</h2></div><div class="mh-note">' + (rankS === 'foot' ? (STAND_LIVE ? 'Actualisé le ' + STAND_LIVE + '.' : 'Données du 20 déc. 2026.') : rankS === 'basket' ? 'Euroligue du 23 déc., NBA du 22 déc., Élite du 21 déc. 2026.' : 'NHL du 17 déc., Ligue Magnus du 15 déc. 2026.') + '</div></div></section>' +
       '<div class="lchips" role="group" aria-label="Sport">' + sports.map(function (x) { return '<button type="button" class="lchip' + (rankS === x[0] ? ' on' : '') + '" data-rs="' + x[0] + '" aria-pressed="' + (rankS === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
     if (rankS === 'foot') {
       var ids = Object.keys(STAND).filter(function (id) { return LEAGUES.some(function (l) { return l.id === id; }); });
@@ -4015,7 +4015,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T14:59';
+  var BUILD = '2026-12-23T15:02';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
