@@ -919,6 +919,13 @@ html:root body nav.tabs button.tab[aria-selected="true"] { color: var(--ink) !im
 html:root body nav.tabs button.tab[aria-selected="true"] .ti { color: #fff; background: #FF7A45; border-radius: 12px; padding: 3px 12px; width: 42px; height: 26px; box-sizing: border-box; }
 html:root body nav.tabs button.tab[aria-selected="true"] .ti, html[data-mode="dark"] nav.tabs button.tab[aria-selected="true"] .ti { stroke: #101828; }
 html:root body nav.tabs #tabLive[aria-selected="false"] { color: #E5484D !important; }
+html:root body nav.tabs #tabToday { --nc: #FF7A45; } html:root body nav.tabs #tabLive { --nc: #E5484D; } html:root body nav.tabs #tabMatchs { --nc: #2E6BB0; }
+html:root body nav.tabs #tabMontante { --nc: #D9467A; } html:root body nav.tabs #tabRankB { --nc: #0E9F6E; } html:root body nav.tabs #tabMore { --nc: #7C4DDB; }
+html[data-mode="dark"] body nav.tabs #tabMatchs { --nc: #5B9BE0; } html[data-mode="dark"] body nav.tabs #tabRankB { --nc: #34C795; } html[data-mode="dark"] body nav.tabs #tabMore { --nc: #A583F0; } html[data-mode="dark"] body nav.tabs #tabMontante { --nc: #F0689A; }
+html:root body nav.tabs button.tab[aria-selected="false"] .ti { color: var(--nc); }
+html:root body nav.tabs button.tab[aria-selected="false"] { color: color-mix(in srgb, var(--nc) 70%, var(--ink)) !important; }
+html:root body nav.tabs button.tab[aria-selected="true"] .ti { background: var(--nc); color: #fff; stroke: #fff !important; }
+html:root body nav.tabs button.tab[aria-selected="true"] { color: var(--nc) !important; }
 .tabs .tab[aria-selected="true"]::before { content: none !important; }
 nav.tabs .ti { display: block; width: 20px; height: 20px; flex: none; }
 nav.tabs .tl-l { line-height: 1.1; }
@@ -3862,7 +3869,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:19';
+  var BUILD = '2026-12-23T02:21';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
