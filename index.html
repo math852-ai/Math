@@ -996,6 +996,15 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
 .lv-sp { margin: 18px 0 8px; font: 700 15px var(--font-body); display: flex; align-items: baseline; gap: 8px; }
 .lv-sp small { font: 500 12px var(--font-body); color: var(--muted); }
 .lchip small { font-weight: 500; opacity: .75; margin-left: 4px; }
+/* Sous-rubriques colorées */
+html body #subBar .sub, html body #mpSwitch .sub { border-color: var(--sc); background: color-mix(in srgb, var(--sc) 14%, var(--surface)); color: var(--ink); }
+html body #subBar .sub[aria-pressed="true"], html body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); color: #fff; }
+html body #subBar .sub[aria-pressed="true"]::before, html body #mpSwitch .sub[aria-pressed="true"]::before { content: none; }
+html body #subBar { gap: 6px; } html body #subBar .sub { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
+#subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
+#mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; }
+html[data-mode="dark"] body #subBar .sub, html[data-mode="dark"] body #mpSwitch .sub { background: color-mix(in srgb, var(--sc) 22%, transparent); color: var(--ink); border-color: var(--sc); }
+html[data-mode="dark"] body #subBar .sub[aria-pressed="true"], html[data-mode="dark"] body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); color: #fff; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1021,10 +1030,10 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     <button type="button" class="mo-i" data-view="sim"><b>Simulateur</b><small>Essaie un pari sans risque</small></button>
     <button type="button" class="mo-x" id="moClose">Fermer</button><span hidden id="tabRank"></span><span hidden id="tabActus"></span><span hidden id="tabFavs"></span><span hidden id="tabSim"></span></div></div>
   <div class="subtabs" id="subBar" role="group" aria-label="Sport" hidden>
-    <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">Foot</button>
-    <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">NHL</button>
-    <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">NBA</button>
-    <button type="button" class="sub" id="tabOL" data-view="ol" aria-pressed="false">OL</button>
+    <button type="button" class="sub" id="subFoot" data-view="matchs" aria-pressed="false">⚽ Foot</button>
+    <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">🏒 NHL</button>
+    <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 NBA</button>
+    <button type="button" class="sub" id="tabOL" data-view="ol" aria-pressed="false">🦁 OL</button>
   </div>
   <div class="searchbar" id="searchBar" hidden>
     <input id="q" type="search" autocomplete="off" placeholder="Chercher une équipe : Real, Lyon, Toronto…" aria-label="Chercher une équipe">
@@ -1064,8 +1073,8 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
   </div>
 
   <div id="mpSwitch" class="subtabs" role="group" aria-label="Mode" hidden>
-    <button type="button" class="sub" id="mpBank" aria-pressed="true">Bankroll</button>
-    <button type="button" class="sub" id="mpMont" aria-pressed="false">Montante</button>
+    <button type="button" class="sub" id="mpBank" aria-pressed="true">💰 Bankroll</button>
+    <button type="button" class="sub" id="mpMont" aria-pressed="false">📈 Montante</button>
   </div>
   <div id="viewBank" hidden>
     <p class="priv-note"></p>
@@ -3767,7 +3776,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:47';
+  var BUILD = '2026-12-23T01:53';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5230,7 +5239,7 @@ html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { 
     var v = location.hash.slice(1);
     if (/^(ol|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
-  if (SITE) { try { $('tabOL').textContent = 'Mon équipe'; } catch (e) {} }
+  if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
   if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 60000); setTimeout(standPoll, 800); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
   $('updTxt').textContent = updLabel();
   $('refBtn').addEventListener('click', function () {
