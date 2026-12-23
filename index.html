@@ -989,6 +989,10 @@ nav.tabs .live-dot { display: none; }
 .bx td i { font-style: normal; color: var(--muted); font-size: 11px; display: inline-block; min-width: 20px; }
 .bx-h { margin: 12px 0 4px; font: 700 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .nx-tabs button { font-size: 13px; }
+.ls { font: 700 11px var(--font-num); margin-left: 5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.ls::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ls-w { color: #067647; } .ls-l { color: #D92D20; } .ls-d { color: var(--muted); }
+html[data-mode="dark"] .ls-w { color: #4ADE80; } html[data-mode="dark"] .ls-l { color: #F97066; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -2562,7 +2566,7 @@ nav.tabs .live-dot { display: none; }
     return '<details class="hlbox stand" open><summary>' + fl + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Équipe</th>' + heads.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) {
         var z = zf(r[0]);
-        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + '</span></td>' +
+        return '<tr' + (fv.indexOf(r[1]) >= 0 ? ' class="me"' : '') + '><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + liveScoreX(r[1]) + '</span></td>' +
           r.slice(2).map(function (v, i, a) { return '<td>' + (i === a.length - 1 ? '<b>' + v + '</b>' : v) + '</td>'; }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>' + (leg ? '<div class="zleg">' + leg + '</div>' : '') + liveLeg() + (note ? '<p class="tf-na">' + esc(note) + '</p>' : '') + '</details>';
   }
@@ -2591,7 +2595,7 @@ nav.tabs .live-dot { display: none; }
     return '<details class="hlbox stand" open><summary>' + flag(lid) + esc(title) + '</summary><div class="stand-w"><table class="stand-t"><thead><tr><th>#</th><th>Joueur</th><th>Équipe</th><th>' + (kind === 'scorers' ? 'Buts' : 'Passes') + '</th></tr></thead><tbody>' +
       rows.map(function (r) {
         shown++; if (r[2] !== prev) { rk = shown; prev = r[2]; }
-        return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + '</span></td><td><b>' + r[2] + '</b></td></tr>';
+        return '<tr' + (isFav(r[1]) ? ' class="me"' : '') + '><td><span class="zd"></span>' + rk + '</td><td><span class="stn">' + esc(r[0]) + '</span></td><td><span class="stn">' + badge(r[1]) + esc(r[1]) + liveDot(r[1]) + liveScoreX(r[1]) + '</span></td><td><b>' + r[2] + '</b></td></tr>';
       }).join('') + '</tbody></table></div>' + (rows.length < 5 ? '<p class="tf-na">Très peu de joueurs relevés pour l’instant dans ce championnat.</p>' : '') + '<p class="tf-na">Les meilleurs joueurs de chaque équipe relevés pour ce championnat : la liste n’est pas complète, certains joueurs plus bas dans le classement peuvent manquer.</p></details>';
   }
   function renderRank() {
@@ -2881,6 +2885,19 @@ nav.tabs .live-dot { display: none; }
     if (!pj || !pj.any || pj.d[r[1]] === undefined) return '';
     var d = pj.d[r[1]], mv = pj.rk[r[1]] || 0;
     return (mv > 0 ? '<span class="pj-up" title="Place provisoire">▲' + mv + '</span>' : mv < 0 ? '<span class="pj-dn" title="Place provisoire">▼' + (-mv) + '</span>' : '') + '<b class="pj pj' + d + '" title="Points du match en direct">(+' + d + ')</b>';
+  }
+  function liveScoreX(name) {
+    try {
+      for (var k in LIVEX) {
+        var x = LIVEX[k]; if (x.state !== 'in') continue;
+        var p = k.split(':'), ab = p[1].split('-'), T = p[0] === 'n' ? NT : NBT, home = T[ab[0]] && T[ab[0]][0] === name, away = T[ab[1]] && T[ab[1]][0] === name;
+        if (!home && !away) continue;
+        var me = +(home ? x.sh : x.sa), ot = +(home ? x.sa : x.sh); if (isNaN(me) || isNaN(ot)) continue;
+        var c = me > ot ? 'w' : me < ot ? 'l' : 'd';
+        return '<b class="ls ls-' + c + '" title="' + (c === 'w' ? 'Mène' : c === 'l' ? 'Mené' : 'Égalité') + ' : ' + me + '-' + ot + '">(' + me + '-' + ot + ')</b>';
+      }
+    } catch (e) {}
+    return '';
   }
   function liveDot(name) {
     var on = false, k, x, p, ab;
@@ -3732,7 +3749,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:36';
+  var BUILD = '2026-12-23T01:38';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
