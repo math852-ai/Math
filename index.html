@@ -3694,7 +3694,8 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     var lx = $('liveX');
     if (lx && detX) {
       var yx = LIVEX[detX.sp + ':' + detX.h + '-' + detX.a];
-      if (yx && yx.id && (yx.state === 'in' || yx.state === 'post')) liveX(yx, lx);
+      if (detX.sp === 'e') elPanel(lx, yx);
+      else if (yx && yx.id && (yx.state === 'in' || yx.state === 'post')) liveX(yx, lx);
       else { var bk = detX.sp === 'b', hx = SITE ? '<p class="hint" data-mcg="stats resume">Les stats du match s’affichent ici dès que le match a commencé.</p><p class="hint" data-mcg="joueurs"><b>Stats des joueurs en direct</b> : ' + (bk ? 'points, rebonds, passes…' : 'buts, passes, tirs…') + ' Elles apparaissent dès que le match a commencé.</p><p class="hint" data-mcg="compos">' + (bk ? '<b>Cinq majeur</b> : les cinq joueurs de départ de chaque équipe apparaissent ici dès que le match a commencé.' : '<b>Formations</b> : les lignes d’attaque et de défense apparaissent ici dès que le match a commencé.') + '</p>' : '<p class="hint" data-mcg="joueurs compos">Les stats des joueurs et les compos en direct ne marchent que sur le site public, pas dans cette version.</p>'; if (lx.innerHTML !== hx) { lx.innerHTML = hx; mcApply(); } }
       var vx = document.querySelector('.det-hero .vs');
       if (vx) { var hr2 = vx.closest('.det-hero'), isX = yx && (yx.state === 'in' || yx.state === 'post'); if (hr2) hr2.classList.toggle('live', !!isX); var tx2 = isX ? esc(yx.sh) + ' – ' + esc(yx.sa) : 'vs'; if (vx.innerHTML !== tx2) vx.innerHTML = tx2; }
@@ -4238,19 +4239,53 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
         return body ? '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + body + '</ul></div>' : '';
       }).filter(Boolean);
       var ctH = bk ? courtHtml(j, nm) : '';
-      if (ctH) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Cinq de départ</h3>' + legendBd('b') + ctH + '<p class="hint">Visiteur en haut, domicile en bas. Placement selon le poste de chaque joueur. Les photos viennent d’ESPN.</p></section>';
+      if (ctH) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Cinq de départ</h3>' + legendBd('b') + ctH + '<p class="hint">Visiteur en haut, domicile en bas. ' + (y.ee ? 'Placement approximatif : la source ne donne pas le poste des joueurs.' : 'Placement selon le poste de chaque joueur. Les photos viennent d’ESPN.') + '</p></section>';
       else if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Formations') + '</h3>' + (bk ? '' : legendBd('n')) + '<div class="cp-cols">' + cps.join('') + '</div>' + (bk ? '' : '<p class="hint">Formations estimées d’après le temps de glace de chaque joueur : la source ne donne pas les lignes officielles. Les photos viennent d’ESPN.</p>') + '</section>';
     } catch (e) {}
     try { out += boxHtml(j, y); } catch (e) {}
     return out;
   }
   var liveXKey = '';
+
+  // Boîte de score Euroligue (source officielle) convertie au même format que celui d'ESPN, pour réutiliser l'affichage de la NBA
+  var ELBOX = {};
+  function elTitle(n) { return String(n || '').toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function elBox(y) {
+    var code = ELMAP && ELMAP[y.h + '-' + y.a];
+    if (!code) return Promise.reject(0);
+    return fetch('https://live.euroleague.net/api/Boxscore?gamecode=' + code + '&seasoncode=E2026', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) {
+      var st = (o && o.Stats) || [];
+      if (st.length < 2) throw 0;
+      var txt0 = elNorm(st[0].Team || ''), swap = !new RegExp(ELKEYS[y.h]).test(txt0) && new RegExp(ELKEYS[y.a]).test(txt0);
+      var keys = swap ? [y.a, y.h] : [y.h, y.a];
+      var LB = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'FG', '3PT', 'FT', '+/-'];
+      var N = function (v) { return parseInt(v, 10) || 0; };
+      var players = st.slice(0, 2).map(function (S, ix) {
+        var ath = (S.PlayersStats || []).map(function (q) {
+          var nm = String(q.Player || ''), pr = nm.split(','), last = elTitle((pr[0] || '').trim()), first = elTitle((pr[1] || '').trim());
+          var full = (first ? first + ' ' : '') + last, mn = String(q.Minutes == null ? '' : q.Minutes);
+          var m2 = N(q.FieldGoalsMade2), a2 = N(q.FieldGoalsAttempted2), m3 = N(q.FieldGoalsMade3), a3 = N(q.FieldGoalsAttempted3);
+          var starter = q.IsStarter === 1 || q.IsStarter === '1' || q.IsStarter === true;
+          var dnp = !starter && (!mn || /^0*:?0*$/.test(mn)) && !N(q.Points);
+          return { athlete: { displayName: full, shortName: (first ? first.charAt(0) + '. ' : '') + last, jersey: String(q.Dorsal == null ? '' : q.Dorsal), id: '' }, starter: starter, didNotPlay: dnp,
+            stats: [mn.replace(/^0(\d)/, '$1'), String(N(q.Points)), String(N(q.TotalRebounds)), String(N(q.Assistances)), String(N(q.Steals)), String(N(q.BlocksFavour)), String(N(q.Turnovers)), (m2 + m3) + '-' + (a2 + a3), m3 + '-' + a3, N(q.FreeThrowsMade) + '-' + N(q.FreeThrowsAttempted), String(q.Plusminus == null ? 0 : q.Plusminus)] };
+        });
+        return { team: { id: String(ix), abbreviation: keys[ix], displayName: ELT[keys[ix]][0] }, statistics: [{ name: 'players', labels: LB, athletes: ath }] };
+      });
+      return { boxscore: { players: players, teams: [{ homeAway: 'home', team: { id: '0' } }, { homeAway: 'away', team: { id: '1' } }] } };
+    });
+  }
+  function elPanel(lx, yx) {
+    if (!ELMAP || !ELMAP[detX.h + '-' + detX.a]) { var h0 = '<p class="hint" data-mcg="joueurs compos">Les compos et les stats des joueurs apparaissent ici peu avant le coup d’envoi, puis en direct pendant le match.</p>'; if (lx.innerHTML !== h0) lx.innerHTML = h0; return; }
+    var g = detX, y = { sp: 'b', ee: true, id: 'e' + g.h + g.a, h: g.h, a: g.a, sh: yx ? yx.sh : '', sa: yx ? yx.sa : '', clock: yx ? yx.clock : '', state: yx ? yx.state : 'pre' };
+    liveX(y, lx);
+  }
   function liveX(y, el) {
     var key = y.id + y.sh + y.sa + y.clock + y.state;
     if (liveXKey === key && el.innerHTML) return;
     liveXKey = key;
     var url = (y.sp === 'b' ? 'basketball/nba' : 'hockey/nhl');
-    fetch('https://site.api.espn.com/apis/site/v2/sports/' + url + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
+    (y.ee ? elBox(y) : fetch('https://site.api.espn.com/apis/site/v2/sports/' + url + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); })).then(function (j) {
       var cols = ((j && j.boxscore && j.boxscore.players) || []).map(function (t) {
         var all = [];
         (t.statistics || []).forEach(function (g) {
@@ -4270,7 +4305,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint" data-mcg="stats">Joueurs du match pas encore disponibles.</p>'); mcApply();
       if (el.innerHTML.indexOf('data-mcg="joueurs"') < 0) {
         var pls = (j && j.boxscore && j.boxscore.players) || [], dbg = pls.length ? ' (reçu : ' + pls.length + ' équipes, colonnes ' + (((pls[0].statistics || [])[0] || {}).labels || []).slice(0, 8).join(' ') + ')' : '';
-        el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="joueurs compos">ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.' + esc(dbg) + '</p>');
+        el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="joueurs compos">' + (y.ee ? 'La source n’a pas encore envoyé les compos ni les stats des joueurs de ce match. Elles arrivent peu avant ou juste après le coup d’envoi.' : 'ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.' + esc(dbg)) + '</p>');
       }
       mcApply();
     }).catch(function () { el.innerHTML = '<p class="hint" data-mcg="joueurs compos">Impossible de charger les stats des joueurs pour le moment.</p>'; liveXKey = ''; mcApply(); });
@@ -4390,7 +4425,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T20:07';
+  var BUILD = '2026-12-23T20:10';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5740,7 +5775,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
   }
   function renderELDetail(i) {
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
-    var html = '<button type="button" class="back" id="bBack">← Tous les matchs d’Euroligue</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button></div>';
+    var html = '<button type="button" class="back" id="bBack">← Tous les matchs d’Euroligue</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">Euroligue · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div><div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[3] + 'e du classement</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[3] + 'e du classement</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
@@ -5773,8 +5808,9 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       return '<div class="sc-col" style="--bc:var(--c-cyan)"><h4 class="sc-h">' + esc(nm) + '</h4>' + (l ? l.map(function (t) { return '<div class="sc-l"><div><span>' + esc(t[0]) + '</span><b>' + t[1].toFixed(1).replace('.', ',') + ' pts</b></div><div class="sc-bar"><i style="width:' + Math.min(100, t[1] / 25 * 100).toFixed(0) + '%"></i></div></div>'; }).join('') : '<p class="tf-na">Meilleurs marqueurs non disponibles.</p>') + '</div>';
     };
     html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
-    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente, compos et direct : pas encore disponibles pour l’Euroligue.</p>';
-    detX = null; detLive = null;
+    html += '<div id="liveX"></div>';
+    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente : pas encore disponible pour l’Euroligue. Compos, stats des joueurs et direct : en essai, selon la source officielle.</p>';
+    detX = { sp: 'e', h: g[1], a: g[2] }; detLive = null; liveXKey = '';
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
   }
