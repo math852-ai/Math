@@ -4007,10 +4007,13 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
   function formPoll() {
     if (!SITE || typeof fetch !== 'function') return;
     var changed = false, left = 0, dd = function (t) { var d = new Date(t); return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2); };
-    var rng = dd(Date.now() - 60 * 86400000) + '-' + dd(Date.now() + 86400000);
+    var wins = [0, 1, 2].map(function (i) { return dd(Date.now() - (i + 1) * 21 * 86400000 + (i ? 0 : 86400000)) + '-' + dd(Date.now() - i * 21 * 86400000 + (i ? 0 : 86400000)); });
     Object.keys(STAND_CODES).forEach(function (lid) {
       left++;
-      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + STAND_CODES[lid] + '/scoreboard?limit=500&dates=' + rng).then(function (r) { return r.json(); }).then(function (j) {
+      Promise.all(wins.map(function (w) { return fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + STAND_CODES[lid] + '/scoreboard?limit=300&dates=' + w).then(function (r) { return r.json(); }).catch(function () { return null; }); })).then(function (js) {
+        var seen = {}, evs = [];
+        js.forEach(function (j) { ((j && j.events) || []).forEach(function (ev) { if (!seen[ev.id || ev.date + ev.name]) { seen[ev.id || ev.date + ev.name] = 1; evs.push(ev); } }); });
+        var j = { events: evs };
         var rows = STAND[lid]; if (!rows) return;
         var by = {};
         ((j && j.events) || []).forEach(function (ev) {
@@ -4054,7 +4057,7 @@ html:not([data-mode="dark"]) .mcard .mc-form { border-top-color: #E8CC8C; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T15:10';
+  var BUILD = '2026-12-23T15:20';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
