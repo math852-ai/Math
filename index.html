@@ -969,6 +969,16 @@ nav.tabs .live-dot { display: none; }
 .rk-p b { font: 600 11.5px/1.15 var(--font-body); overflow-wrap: anywhere; }
 .rk-e { visibility: hidden; }
 .cp-cols:has(.rink) { grid-template-columns: 1fr; }
+/* Tableaux des joueurs */
+.bx-w { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -4px; }
+.bx { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bx th { position: sticky; top: 0; text-align: right; font: 600 11px var(--font-body); color: var(--muted); padding: 6px 7px; white-space: nowrap; }
+.bx th:first-child, .bx td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); min-width: 112px; white-space: nowrap; }
+.bx td { text-align: right; padding: 7px; border-top: 1px solid var(--line, rgba(128,128,128,.25)); color: var(--ink); white-space: nowrap; }
+.bx td.hi { font-weight: 800; }
+.bx td i { font-style: normal; color: var(--muted); font-size: 11px; display: inline-block; min-width: 20px; }
+.bx-h { margin: 12px 0 4px; font: 700 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.nx-tabs button { font-size: 13px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3161,7 +3171,7 @@ nav.tabs .live-dot { display: none; }
     if (lx && detX) {
       var yx = LIVEX[detX.sp + ':' + detX.h + '-' + detX.a];
       if (yx && yx.id && (yx.state === 'in' || yx.state === 'post')) liveX(yx, lx);
-      else { var hx = SITE ? '<p class="hint" data-mcg="stats compos resume">Les joueurs du match (points, passes, rebonds…) s’affichent ici dès que le match a commencé.</p>' : ''; if (lx.innerHTML !== hx) { lx.innerHTML = hx; mcApply(); } }
+      else { var hx = SITE ? '<p class="hint" data-mcg="stats compos resume joueurs">Les joueurs du match (points, passes, rebonds…) s’affichent ici dès que le match a commencé.</p>' : ''; if (lx.innerHTML !== hx) { lx.innerHTML = hx; mcApply(); } }
       var vx = document.querySelector('.det-hero .vs');
       if (vx) { var hr2 = vx.closest('.det-hero'), isX = yx && (yx.state === 'in' || yx.state === 'post'); if (hr2) hr2.classList.toggle('live', !!isX); var tx2 = isX ? esc(yx.sh) + ' – ' + esc(yx.sa) : 'vs'; if (vx.innerHTML !== tx2) vx.innerHTML = tx2; }
     }
@@ -3497,6 +3507,46 @@ nav.tabs .live-dot { display: none; }
     for (var i = 0; i < n; i++) rows += '<div class="rk-r"><em>Ligne ' + (i + 1) + '</em>' + chip(take(L, i)) + chip(take(C, i)) + chip(take(R, i)) + '</div>';
     return rows;
   }
+  // Tableaux des joueurs (box score) : points, rebonds, passes, minutes…
+  function boxHtml(j, y) {
+    var bk = y.sp === 'b', out = '';
+    var FR = { MIN: 'Min', PTS: 'Pts', REB: 'Reb', AST: 'Pas', STL: 'Int', BLK: 'Ctr', TO: 'BP', FG: 'Tirs', '3PT': '3 pts', FT: 'LF', '+/-': '+/-', G: 'B', A: 'P', S: 'T', HT: 'ME', BS: 'TB', PIM: 'Pén', TOI: 'Min', SA: 'Tirs', SV: 'Arr.', GA: 'But', 'SV%': '%' };
+    var BKC = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'FG', '3PT', 'FT', '+/-'], HKC = ['G', 'A', '+/-', 'S', 'HT', 'BS', 'PIM', 'TOI'], GKC = ['SA', 'SV', 'GA', 'SV%', 'TOI'];
+    var table = function (lb, ath, want, sortKey) {
+      var cols = want.filter(function (c) { return lb.indexOf(c) >= 0; });
+      if (!cols.length) return '';
+      var rows = [];
+      ath.forEach(function (p) {
+        var st = p.stats || [], n = p.athlete && (p.athlete.shortName || p.athlete.displayName); if (!n || !st.length || p.didNotPlay) return;
+        var v = {}; cols.forEach(function (c) { v[c] = st[lb.indexOf(c)]; });
+        if (v.MIN === '0' || v.MIN === '--') return;
+        var k = parseFloat(v[sortKey]) || 0; if (sortKey === 'G') k = k * 2 + (parseFloat(v.A) || 0);
+        rows.push({ n: n, j: p.athlete.jersey || '', v: v, k: k });
+      });
+      if (!rows.length) return '';
+      rows.sort(function (a, b) { return b.k - a.k; });
+      return '<div class="bx-w"><table class="bx"><thead><tr><th>Joueur</th>' + cols.map(function (c) { return '<th>' + esc(FR[c] || c) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) {
+        return '<tr><td>' + (r.j ? '<i>' + esc(r.j) + '</i>' : '') + esc(r.n) + '</td>' + cols.map(function (c) { return '<td' + (c === sortKey || (sortKey === 'G' && c === 'G') ? ' class="hi"' : '') + '>' + esc(r.v[c] === undefined || r.v[c] === '' ? '–' : r.v[c]) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    };
+    ((j && j.boxscore && j.boxscore.players) || []).forEach(function (t) {
+      var body = '';
+      if (bk) {
+        (t.statistics || []).forEach(function (g) { body += table(g.labels || [], g.athletes || [], BKC, 'PTS'); });
+      } else {
+        [['forward', 'Attaquants', HKC, 'G'], ['defens', 'Défenseurs', HKC, 'G'], ['goal', 'Gardiens', GKC, 'SV']].forEach(function (gr) {
+          (t.statistics || []).forEach(function (g) {
+            if (String(g.name || g.type || g.text || '').toLowerCase().indexOf(gr[0]) < 0) return;
+            var tb = table(g.labels || [], g.athletes || [], gr[2], gr[3]);
+            if (tb) body += '<h4 class="bx-h">' + gr[1] + '</h4>' + tb;
+          });
+        });
+      }
+      if (body) out += '<section class="dsec" data-mcg="joueurs" style="--bar:var(--c-win)"><h3 class="dsec-t">' + esc((t.team && t.team.displayName) || 'Équipe') + '</h3>' + body + '</section>';
+    });
+    if (out) out += '<p class="hint" data-mcg="joueurs">' + (bk ? 'Min = minutes jouées, Pts = points, Reb = rebonds, Pas = passes décisives, Int = interceptions, Ctr = contres, BP = balles perdues. Tirs, 3 pts et LF = réussis-tentés.' : 'B = buts, P = passes, T = tirs, ME = mises en échec, TB = tirs bloqués, Pén = minutes de pénalité, Min = temps de glace.') + ' Source non officielle.</p>';
+    return out;
+  }
   function xExtra(j, y) {
     var out = '';
     try {
@@ -3558,6 +3608,7 @@ nav.tabs .live-dot { display: none; }
       }).filter(Boolean);
       if (cps.length) out += '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (bk ? 'Cinq de départ' : 'Lignes du match') + '</h3><div class="cp-cols">' + cps.join('') + '</div>' + (bk ? '' : '<p class="hint">Lignes estimées d’après le temps de glace de chaque joueur : la source ne donne pas les lignes officielles.</p>') + '</section>';
     } catch (e) {}
+    try { out += boxHtml(j, y); } catch (e) {}
     return out;
   }
   var liveXKey = '';
@@ -3655,7 +3706,7 @@ nav.tabs .live-dot { display: none; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T01:22';
+  var BUILD = '2026-12-23T01:24';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4027,7 +4078,7 @@ nav.tabs .live-dot { display: none; }
   var curN = null;
   function renderNDetail(g) {
     var th = NT[g.h], ta = NT[g.a], hn = th[0], an = ta[0], pa = 1 - g.p;
-    var html = '<button type="button" class="back" id="nBack">← Tous les matchs NHL</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="compos">Compos</button></div>';
+    var html = '<button type="button" class="back" id="nBack">← Tous les matchs NHL</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" style="--lc:#7AD7FF"><div class="det-meta">NHL · ' + esc(dayLabel(g.t)) + ' · ' + esc(dfHour.format(new Date(g.t))) + '</div>' + venueHtml('n', g.h).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="det-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '<span class="rk">' + ord(th[2]) + ' ' + (th[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '<span class="rk">' + ord(ta[2]) + ' ' + (ta[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
@@ -4852,7 +4903,7 @@ nav.tabs .live-dot { display: none; }
   }
   function renderBDetail(i) {
     var g = NBA_GAMES[i], q = nbaP(g), p = q.p, pa = 1 - p, th = NBT[g[1]], ta = NBT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
-    var html = '<button type="button" class="back" id="bBack">← Tous les matchs NBA</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="compos">Compos</button></div>';
+    var html = '<button type="button" class="back" id="bBack">← Tous les matchs NBA</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" style="--lc:#FF9B54"><div class="det-meta">NBA · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('b', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="b" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[4] + 'e ' + (th[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[4] + 'e ' + (ta[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
