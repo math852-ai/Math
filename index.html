@@ -478,6 +478,10 @@ details.adv[open] { padding-bottom: 14px; }
 
 .priv-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); font: 500 13px/1.45 var(--font-body); color: var(--muted); }
 .priv-note b { color: var(--ink); }
+.mt-expl { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font: 400 14px/1.5 var(--font-body); color: var(--ink); }
+.mt-expl summary { cursor: pointer; font-weight: 700; font-size: 15px; }
+.mt-expl p { margin: 8px 0 0; }
+.mt-expl .mt-tip { color: var(--muted); font-size: 13px; }
 
 .est-note { margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(214, 40, 57, .12); border: 1px solid #D62839; color: #C1121F; font: 500 12.5px/1.4 var(--font-body); }
 .est-note b { font-weight: 700; }
@@ -1138,6 +1142,14 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
 
   <div id="viewMontante">
   <p class="priv-note"></p>
+  <details class="mt-expl" id="mtExpl" open>
+    <summary>📘 Qu’est-ce qu’une montante ?</summary>
+    <p>Une montante, c’est une série de paris où tu <b>rejoues le gain</b> du pari précédent. Tu commences avec une petite mise. Si le pari passe, tu remets tout (mise + gain) sur le pari suivant, et ainsi de suite. À chaque palier gagné, la somme grossit.</p>
+    <p><b>Exemple :</b> 10 € à la cote 1,80. Palier 1 gagné : tu as 18 €. Tu les remets au palier 2, toujours à 1,80 : 32,40 €. Au palier 3 : 58,32 €. Plus tu enchaînes, plus le gain monte vite.</p>
+    <p><b>Le risque :</b> il suffit d’un seul pari perdu pour que la série s’arrête. Tu perds alors ce que tu avais engagé depuis le début de la série (ou ce que tu n’avais pas mis de côté). Plus il y a de paliers, plus la chance de tous les gagner est faible : à la cote 1,80, une chance sur deux environ à chaque palier, donc environ 1 sur 32 pour cinq paliers.</p>
+    <p><b>Mettre de côté :</b> tu peux sécuriser une partie du gain à chaque palier. Tu gagnes moins au final, mais tu perds moins si ça s’arrête.</p>
+    <p class="mt-tip">Dans l’appli : le <b>Simulateur</b> montre ce que donnerait une montante, et cet onglet suit celles que tu joues vraiment. Les paris restent un jeu de hasard : ne mise que ce que tu peux te permettre de perdre.</p>
+  </details>
   <section class="tracker" aria-label="Suivi de mes paris">
     <div class="mlist" id="mList" role="group" aria-label="Mes montantes"></div>
     <div id="pendBox"></div>
@@ -3825,7 +3837,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T02:08';
+  var BUILD = '2026-12-23T02:10';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
