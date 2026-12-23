@@ -474,6 +474,7 @@ details.adv[open] { padding-bottom: 14px; }
 .news a { font-size: 12.5px; font-weight: 600; color: var(--accent); }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
+.bk-auto { display: block; font-size: 11px; opacity: .75; margin: 4px 0 0; }
 .lv-sb { font: 800 18px var(--font-num); color: #111827; margin: 0 6px; white-space: nowrap; }
 .det-hero.live .vs { font: 800 36px var(--font-num); color: var(--tk-ink); letter-spacing: -.02em; white-space: nowrap; }
 .sbs { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
@@ -1536,7 +1537,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     if (e.kind === 'out') return { kind: 'out', amount: e.amount, at: e.at, mid: e.mid || 'm1' };
     if (e.kind === 'bank') return { kind: 'bank', start: e.start, stop: e.stop || 0, at: e.at, mid: 'bk' };
     if (e.kind === 'dep') return { kind: 'dep', amount: e.amount, at: e.at, mid: 'bk' };
-    return { odds: e.odds, stake: e.stake, res: e.res, at: e.at, mid: e.mid || 'm1', label: e.label || '', sport: e.sport || '', btype: e.btype || '', comp: e.comp || '', pick: e.pick || '', book: e.book || '' };
+    return { odds: e.odds, stake: e.stake, res: e.res, at: e.at, mid: e.mid || 'm1', label: e.label || '', sport: e.sport || '', btype: e.btype || '', comp: e.comp || '', pick: e.pick || '', book: e.book || '', auto: e.auto || 0 };
   }
   function newId() { return String(Date.now()) + String(Math.floor(Math.random() * 1000)); }
 
@@ -1910,7 +1911,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
             return {
               id: d.id, odds: Number(x.odds), stake: Number(x.stake),
               res: x.res === 'won' || x.res === 'lost' || x.res === 'void' ? x.res : 'pending',
-              at: x.at, mid: String(x.mid || 'm1'), label: String(x.label || ''), sport: String(x.sport || ''), btype: String(x.btype || ''), comp: String(x.comp || ''), pick: String(x.pick || ''), book: String(x.book || '')
+              at: x.at, mid: String(x.mid || 'm1'), label: String(x.label || ''), sport: String(x.sport || ''), btype: String(x.btype || ''), comp: String(x.comp || ''), pick: String(x.pick || ''), book: String(x.book || ''), auto: Number(x.auto) || 0
             };
           });
           // Reprend une éventuelle copie locale d'avant, une seule fois, quand la base répond vide.
@@ -3316,6 +3317,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       if (sg !== doneSig) { doneSig = sg; if (/^(matchs|today|nhl|nba|ol)$/.test(curKey)) refresh(); }
     } catch (e) {}
     try { renderLive(false); } catch (e) {}
+    try { autoSettle(); } catch (e) {}
     var xs = document.querySelectorAll('.lvx');
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
@@ -3981,7 +3983,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-23T03:00';
+  var BUILD = '2026-12-23T03:29';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4852,6 +4854,58 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     all = all.filter(function (e) { return String(e.id) !== String(id); });
     save(); renderBets();
   }
+
+  // ===== Validation automatique des paris (site uniquement) : vainqueur du match et buteur (foot). Le reste reste à la main. =====
+  var autoTried = {};
+  function nrm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  var TALIAS = { psg: 'paris', om: 'marseille', ol: 'lyon', losc: 'lille', asse: 'saint etienne', ogcn: 'nice', rcl: 'lens', real: 'real madrid', barca: 'barcelona', inter: 'inter', juve: 'juventus', man: 'manchester', city: 'manchester city' };
+  function tTok(u) { u = nrm(u); if (TALIAS[u]) u = TALIAS[u]; return u.split(' ').filter(function (w) { return w.length >= 3; }); }
+  function teamHit(u, espn) { var n = nrm(espn), tk = tTok(u); return tk.length > 0 && tk.every(function (w) { return n.indexOf(w) >= 0; }); }
+  function pickSide(pick, hu, au) {
+    var p = ' ' + nrm(pick) + ' ', hit = function (u) { var tk = tTok(u); return tk.length > 0 && tk.some(function (w) { return p.indexOf(' ' + w) >= 0; }) || (nrm(u).length >= 2 && p.indexOf(' ' + nrm(u) + ' ') >= 0); };
+    var h = hit(hu), a = hit(au);
+    return h && !a ? 'h' : a && !h ? 'a' : '';
+  }
+  function autoVerdict(b, m, isFoot) {
+    var parts = String(b.label || '').split(/\s+(?:-|–|—|vs|contre|v)\s+/i);
+    if (parts.length !== 2 || !b.pick) return null;
+    if (!(teamHit(parts[0], m.h) && teamHit(parts[1], m.a))) return null;
+    var sh = parseInt(m.sh, 10), sa = parseInt(m.sa, 10);
+    if (isNaN(sh) || isNaN(sa)) return null;
+    var pk = nrm(b.pick), side = pickSide(b.pick, parts[0], parts[1]);
+    var bad = /(ou nul|double chance|handicap|moins|plus de|mi temps|corner|carton|1x|x2|passeur|passe d|\d+ buts|doubl|triple|hat trick|exact|score)/.test(pk);
+    if (bad) return null;
+    if (/(victoire|vainqueur|gagne|gagnant|l emporte|win)/.test(pk) && side) return (side === 'h' ? sh > sa : sa > sh) ? 'won' : 'lost';
+    if (/^(match )?nul$|(^| )(match nul|nul)( |$)/.test(pk) && !side) return sh === sa ? 'won' : 'lost';
+    if (isFoot && /(buteur|marque|marquer|scorer)/.test(pk) && !side) {
+      var gl = (m.goals || []).filter(function (g) { return !g.og && g.p; });
+      if (!gl.length) return null;
+      var stop = { buteur: 1, marque: 1, marquer: 1, scorer: 1, premier: 1, dernier: 1, tout: 1, moment: 1, importe: 1, quand: 1, but: 1, pour: 1, les: 1, des: 1, match: 1, anytime: 1 };
+      var tk = nrm(b.pick).split(' ').filter(function (w) { return w.length >= 3 && !stop[w]; });
+      if (!tk.length) return null;
+      var pool = /premier|first/.test(pk) ? gl.slice(0, 1) : gl;
+      var ok = pool.some(function (g) { var nt = nrm(g.p).split(' '); return tk.some(function (w) { return nt.indexOf(w) >= 0; }); });
+      return ok ? 'won' : null;
+    }
+    return null;
+  }
+  function autoSettle() {
+    if (!SITE || !col && !all.length) return;
+    var pend = bkBets().filter(function (b) { return b.res === 'pending' && b.auto !== 2 && b.btype !== 'Combiné' && !autoTried[b.id]; });
+    if (!pend.length) return;
+    var fin = [];
+    for (var k1 in LIVE) if (LIVE[k1].state === 'post') fin.push({ m: LIVE[k1], foot: true });
+    for (var k2 in LIVEX) if (LIVEX[k2].state === 'post') fin.push({ m: { h: LIVEX[k2].h, a: LIVEX[k2].a, sh: LIVEX[k2].sh, sa: LIVEX[k2].sa, goals: [] }, foot: false, code: true });
+    pend.forEach(function (b) {
+      for (var i = 0; i < fin.length; i++) {
+        var f = fin[i], m = f.m;
+        if (f.code) { if (b.sport && b.sport !== 'Hockey' && b.sport !== 'Basket') continue; }
+        else { if (b.sport && b.sport !== 'Foot') continue; if (m.d && b.at > m.d + 6 * 3600000) continue; }
+        var v = autoVerdict(b, m, f.foot);
+        if (v) { autoTried[b.id] = 1; bkUpdate(b.id, { res: v, auto: 1 }); return; }
+      }
+    });
+  }
   function bkFail(t) { var e = $('bkErr'); e.textContent = t; e.hidden = false; }
   function bkVisible() { return curKey === 'montante' && bkMode === 'bank'; }
   function fmtDay(t) { try { return new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
@@ -4887,7 +4941,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
         '<div class="bk-nums"><span>Cote ' + esc(fmtOdd(b.odds)) + '</span><span>Mise ' + esc(money(b.stake)) + '</span>' + (b.res === 'pending' ? '<span>Gain possible ' + esc(money(b.stake * (b.odds - 1))) + '</span>' : '') + '</div>';
       var act;
       if (b.res === 'pending') act = '<button type="button" class="bk-b w" data-bk-res="won" data-id="' + esc(b.id) + '">Gagné</button><button type="button" class="bk-b l" data-bk-res="lost" data-id="' + esc(b.id) + '">Perdu</button><button type="button" class="bk-b" data-bk-res="void" data-id="' + esc(b.id) + '">Remboursé</button>';
-      else act = '<span class="bk-pill ' + b.res + '">' + (b.res === 'won' ? 'Gagné ' + esc(signed(gain)) : b.res === 'lost' ? 'Perdu ' + esc(signed(gain)) : 'Remboursé') + '</span><button type="button" class="bk-b" data-bk-res="pending" data-id="' + esc(b.id) + '">Rouvrir</button>';
+      else act = '<span class="bk-pill ' + b.res + '">' + (b.res === 'won' ? 'Gagné ' + esc(signed(gain)) : b.res === 'lost' ? 'Perdu ' + esc(signed(gain)) : 'Remboursé') + '</span>' + (b.auto === 1 ? '<small class="bk-auto">validé automatiquement</small>' : '') + '<button type="button" class="bk-b" data-bk-res="pending" data-id="' + esc(b.id) + '">Rouvrir</button>';
       return '<div class="bk-row">' + head + '<div class="bk-act">' + act + '<button type="button" class="bk-b x" data-bk-del="' + esc(b.id) + '" aria-label="Supprimer ce pari">×</button></div></div>';
     }).join('') : '<p class="hint">Aucun pari pour l’instant. Ajoute le premier ci-dessus.</p>';
     // dépôts / retraits
@@ -4994,7 +5048,7 @@ html body .ts-up { gap: 6px; padding: 12px 0; }
     var b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
     var r = b.getAttribute('data-bk-res'), d = b.getAttribute('data-bk-del');
-    if (r) bkUpdate(b.getAttribute('data-id'), { res: r });
+    if (r) bkUpdate(b.getAttribute('data-id'), { res: r, auto: r === 'pending' ? 2 : 0 });
     else if (d) bkDelete(d);
   });
   function setMode(m) { bkMode = m; try { localStorage.setItem('montante-mode', m); } catch (e) {} showView('montante'); }
