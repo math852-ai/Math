@@ -2647,9 +2647,9 @@ td.pal { white-space: nowrap; font-weight: 800; }
     return '<span class="badge" style="background:hsl(' + h + ' 52% 36%)" aria-hidden="true">' + esc(ab) + '</span>';
   }
   // ----- Logos NBA (ESPN) : l'image si elle charge, sinon le rond avec les initiales -----
-  function nbaLogo(code) { var m = { NYK: 'ny', GSW: 'gs', SAS: 'sa', NOP: 'no', UTA: 'utah', WAS: 'wsh' }; return 'https://a.espncdn.com/i/teamlogos/nba/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
+  function nbaLogo(code) { code = String(code || ''); var m = { NYK: 'ny', GSW: 'gs', SAS: 'sa', NOP: 'no', UTA: 'utah', WAS: 'wsh' }; return 'https://a.espncdn.com/i/teamlogos/nba/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
   function teamLg(url, name, cls) {
-    var bd = badge(name); if (!url) return bd;
+    var bd = badge(String(name || '')); if (!url) return bd;
     return '<img class="' + (cls || 'lv-lg') + '" src="' + esc(url) + '" alt="" loading="lazy" data-bd="' + esc(bd) + '" onerror="this.outerHTML=this.getAttribute(\'data-bd\')">';
   }
   // ----- Logos du foot (ESPN, liste des équipes par championnat, gardée 7 jours) et de la NHL -----
@@ -2672,7 +2672,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
       flgRefresh();
     }).catch(function () { FLG_BUSY[code] = 0; FLG_FAIL[code] = Date.now(); });
   }
-  function footLogo(name, lid) {
+  function footLogo(name, lid) { try { return footLogo0(name, lid); } catch (e) { return ''; } }
+  function footLogo0(name, lid) {
     var code = LIVE_CODES[lid]; if (!code) return ''; flgLoad(code);
     var arr = FLG[code]; if (!arr) return '';
     var n = liveNorm(LIVE_ALIAS[name] || name), i;
@@ -2680,7 +2681,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     for (i = 0; i < arr.length; i++) if (liveSame(name, arr[i][0])) return arr[i][1];
     return '';
   }
-  function nhlLogo(code) { var m = { UTA: 'utah' }; return 'https://a.espncdn.com/i/teamlogos/nhl/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
+  function nhlLogo(code) { code = String(code || ''); var m = { UTA: 'utah' }; return 'https://a.espncdn.com/i/teamlogos/nhl/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
   function dayLabel(t) {
     var key = dfKey.format(new Date(t));
     var today = dfKey.format(new Date());
@@ -3713,7 +3714,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (end) return 'Fin de la ' + ord(+end[1]) + ' période';
     var tm = /(\d{1,2}:\d{2}|\d+\.\d)/.exec(c), t = tm ? tm[1] : '';
     var lab = '', m;
-    if ((m = /(\d)(?:st|nd|rd|th)/i.exec(c))) lab = ord(+m[1]) + ' période';
+    if ((m = /(\d)(?:st|nd|rd|th)\s*(?:quarter|qtr)/i.exec(c))) lab = ord(+m[1]) + ' quart-temps';
+    else if ((m = /(\d)(?:st|nd|rd|th)/i.exec(c))) lab = ord(+m[1]) + ' période';
     else if ((m = /\bQ(\d)/i.exec(c))) lab = ord(+m[1]) + ' quart-temps';
     else if (/\bOT\b|overtime/i.test(c)) lab = 'Prolongation';
     else if (/\bSO\b|shootout/i.test(c)) lab = 'Tirs au but';
@@ -4541,7 +4543,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:42';
+  var BUILD = '2026-12-24T02:45';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
