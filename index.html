@@ -1422,6 +1422,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .mx-ch { color: #c0c6d0; font-size: 20px; font-style: normal; }
 .stand-t .rk-lg { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .ol-top .rk-lg, .ol-top img.lv-lg { width: 64px; height: 64px; object-fit: contain; flex: none; }
+.rk-pend { display: inline-flex; flex: none; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -2665,7 +2666,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   function rkLg(name, lid) {
     try {
       var u = '';
-      if (lid) u = footLogo(name, lid);
+      if (lid) { u = footLogo(name, lid); if (!u) return '<span class="rk-pend" data-fl="' + esc(name) + '|' + esc(lid) + '">' + badge(String(name || '')) + '</span>'; }
       else {
         if (!RKM) { RKM = { b: {}, n: {} }; for (var k in NBT) RKM.b[NBT[k][0]] = k; for (var k2 in NT) RKM.n[NT[k2][0]] = k2; RKM.n.Carolina = 'CAR'; RKM.n.Detroit = 'DET'; }
         if (RKM.b[name]) u = nbaLogo(RKM.b[name]); else if (RKM.n[name]) u = nhlLogo(RKM.n[name]);
@@ -2682,7 +2683,15 @@ td.pal { white-space: nowrap; font-weight: 800; }
   var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
   function flgRefresh() {
     clearTimeout(flgT);
-    flgT = setTimeout(function () { try { if ((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) refresh(); } catch (e) {} }, 400);
+    flgT = setTimeout(function () { try { if ((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) refresh(); } catch (e) {} try { flgFill(); } catch (e) {} }, 400);
+  }
+  // Classements et listes : on remplace les pastilles en attente par le logo dès qu'il est connu, sans refaire la page
+  function flgFill() {
+    var els = document.querySelectorAll('[data-fl]');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], p = (el.getAttribute('data-fl') || '').split('|'), u = footLogo(p[0], p[1]);
+      if (u) el.outerHTML = teamLg(u, p[0], 'rk-lg');
+    }
   }
   function flgLoad(code) {
     if (FLG[code] || FLG_BUSY[code] || (FLG_FAIL[code] && Date.now() - FLG_FAIL[code] < 600000)) return;
@@ -4609,7 +4618,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:59';
+  var BUILD = '2026-12-24T03:00';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
