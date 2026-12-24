@@ -3299,7 +3299,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     } else if (rankS === 'basket') {
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('E'), Z_BB, 'PP = points marqués par match, PC = points encaissés par match (relevé du 21 déc. 2026). Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
-      else if (rankB === 'el') h += elDbg() + tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
+      else if (rankB === 'el') h += elDbg() + tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (24 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
@@ -4773,7 +4773,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T11:21';
+  var BUILD = '2026-12-24T12:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6265,13 +6265,13 @@ td.pal { white-space: nowrap; font-weight: 800; }
     return '<div class="tf"><div class="tf-top"><span class="tf-rk">' + t[4] + 'e ' + (t[3] === 'O' ? 'Ouest' : 'Est') + '</span></div><div class="tf-rec">' + t[1] + 'V · ' + t[2] + 'D</div>' + (NBA_TOP[ab] ? '<div class="tf-h">Meilleur marqueur</div><div class="tf-sc"><span>' + esc(NBA_TOP[ab][0]) + '</span><b>' + NBA_TOP[ab][1].toFixed(1).replace('.', ',') + ' pts</b></div>' : '') + '</div>';
   }
 
-  // Euroligue 2026-27 : bilans après la 19e journée (22-23 déc. 2026). [nom, V, D, rang, matchs joués]
+  // Euroligue 2026-27 : bilans après la 19e journée (relevé du 24 déc. 2026). [nom, V, D, rang, matchs joués]
   var ELT = {
-    OLY:['Olympiakos',15,4,1,19,1644,1480],FBT:['Fenerbahçe',14,5,2,19,1607,1467],PAO:['Panathinaikos',13,5,3,18,1531,1412],VBC:['Valence',12,6,4,18,1682,1582],DUB:['Dubai',12,6,5,18,1573,1526],CZV:['Étoile Rouge',11,7,6,18,1573,1492],ZAL:['Žalgiris',10,8,7,18,1594,1604],PBB:['Paris Basketball',10,8,8,18,1570,1599],RMB:['Real Madrid',10,9,9,19,1810,1716],VIR:['Virtus Bologne',10,9,10,19,1724,1714],PAR:['Partizan',10,9,11,19,1498,1501],HTA:['Hapoel Tel-Aviv',9,10,12,19,1713,1681],BAR:['FC Barcelone',9,10,13,19,1641,1646],MIL:['Olimpia Milan',8,10,14,18,1483,1509],EFS:['Anadolu Efes',7,11,15,18,1526,1527],KBA:['Baskonia',6,12,16,18,1502,1589],BJK:['Beşiktaş',6,13,17,19,1583,1718],BAY:['Bayern Munich',5,14,18,19,1619,1762],MTA:['Maccabi Tel-Aviv',4,14,19,18,1483,1634],ASV:['ASVEL',4,15,20,19,1642,1839]
+    OLY:['Olympiakos',15,4,1,19,1644,1480],FBT:['Fenerbahçe',14,5,2,19,1607,1467],PAO:['Panathinaikos',13,6,3,19,1601,1485],VBC:['Valence',13,6,4,19,1778,1671],DUB:['Dubai',13,6,5,19,1646,1596],CZV:['Étoile Rouge',12,7,6,19,1655,1565],ZAL:['Žalgiris',10,9,10,19,1683,1700],PBB:['Paris Basketball',10,9,11,19,1664,1702],RMB:['Real Madrid',10,9,7,19,1810,1716],VIR:['Virtus Bologne',10,9,8,19,1724,1714],PAR:['Partizan',10,9,9,19,1498,1501],HTA:['Hapoel Tel-Aviv',9,10,12,19,1713,1681],BAR:['FC Barcelone',9,10,13,19,1641,1646],MIL:['Olimpia Milan',9,10,14,19,1586,1603],EFS:['Anadolu Efes',7,12,15,19,1620,1630],KBA:['Baskonia',6,13,16,19,1575,1671],BJK:['Beşiktaş',6,13,17,19,1583,1718],BAY:['Bayern Munich',5,14,19,19,1619,1762],MTA:['Maccabi Tel-Aviv',5,14,18,19,1586,1728],ASV:['ASVEL',4,15,20,19,1642,1839]
   };
   // [coup d'envoi UTC, domicile, extérieur, null]
   var EL_GAMES = [
-    ['2026-12-23T16:00:00Z','DUB','PAO',null],['2026-12-23T18:00:00Z','ZAL','VBC',null],['2026-12-23T19:00:00Z','CZV','KBA',null],['2026-12-23T19:05:00Z','MTA','EFS',null],['2026-12-23T19:30:00Z','MIL','PBB',null],
+    
     ['2026-12-29T16:45:00Z','FBT','PAO',null],['2026-12-29T18:00:00Z','HTA','MTA',null],['2026-12-29T18:30:00Z','KBA','VBC',null],['2026-12-29T18:45:00Z','PAR','ZAL',null],['2026-12-29T19:00:00Z','RMB','DUB',null],
     ['2026-12-30T16:30:00Z','EFS','BAR',null],['2026-12-30T18:00:00Z','ASV','OLY',null],['2026-12-30T18:00:00Z','BAY','BJK',null],['2026-12-30T18:30:00Z','VIR','MIL',null],['2026-12-30T18:45:00Z','PBB','CZV',null]
   ];
@@ -6330,7 +6330,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     };
     html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
     html += '<div id="liveX"></div>';
-    html += '<p class="hint m-foot">Bilans après la 19e journée (23 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente : pas encore disponible pour l’Euroligue. Compos, stats des joueurs et direct : en essai, selon la source officielle.</p>';
+    html += '<p class="hint m-foot">Bilans après la 19e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente : pas encore disponible pour l’Euroligue. Compos, stats des joueurs et direct : en essai, selon la source officielle.</p>';
     detX = { sp: 'e', h: g[1], a: g[2] }; detLive = null; liveXKey = '';
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
