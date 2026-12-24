@@ -1400,6 +1400,10 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .lv-h { flex: 1 1 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .lv-a { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
 .lvr-sc { flex: none; min-width: 56px; text-align: center; font-size: 16px; padding: 3px 4px; border-radius: 8px; background: rgba(16, 16, 16, .07); }
+.lv-lg, .lv-row .badge { flex: none; width: 26px; height: 26px; object-fit: contain; }
+.lv-row .badge { font-size: 9px; letter-spacing: 0; }
+.lv-row { gap: 6px; }
+.lvr-sc { min-width: 50px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3431,7 +3435,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     else { h = m.h; a = m.a; at = 'data-open="' + m.id + '"'; }
     var st = y.state === 'post' ? 'Terminé' : sp === 'f' ? (y.ht ? 'Mi-temps' : String(y.clock || 'En cours')) : xClock(y.clock, m.el ? 'e' : sp) || 'En cours';
     if (st.length > 16) st = st.replace(/\s*période$/, ' pér.').replace(/\s*quart-temps$/, ' QT');
-    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span><b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b><span class="lv-a">' + esc(a) + '</span></button>';
+    var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
+    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh, h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la, a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
   function renderLive(force) {
     var list = liveMatches();
@@ -3606,7 +3611,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
             c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
             if (!h || !a) return;
             var hk = xab(sp, h.team.abbreviation), ak = xab(sp, a.team.abbreviation);
-            LIVEX[sp + ':' + hk + '-' + ak] = { id: ev.id, sp: sp, h: hk, a: ak, sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
+            LIVEX[sp + ':' + hk + '-' + ak] = { id: ev.id, sp: sp, h: hk, a: ak, lh: h.team.logo || '', la: a.team.logo || '', sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
           } catch (e) {}
         });
         livePaint();
@@ -4401,7 +4406,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
               var as0 = dd.athletesInvolved && dd.athletesInvolved[1] ? dd.athletesInvolved[1].displayName : '';
               gl.push({ side: dd.team && String(dd.team.id) === String(h.team.id) ? 'h' : 'a', p: pl, as: as0, m: (dd.clock && dd.clock.displayValue) || '', og: /own/.test(tx), pen: /penalty/.test(tx) });
             }); } catch (e2) {}
-            LIVE[ev.id] = { id: ev.id, ht: !!(ev.status && ev.status.type && /halftime/i.test(ev.status.type.name + ' ' + (ev.status.type.description || '') + ' ' + (ev.status.type.detail || ''))), goals: gl, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
+            LIVE[ev.id] = { id: ev.id, ht: !!(ev.status && ev.status.type && /halftime/i.test(ev.status.type.name + ' ' + (ev.status.type.description || '') + ' ' + (ev.status.type.detail || ''))), goals: gl, d: Date.parse(ev.date) || 0, code: code, h: h.team.displayName, a: a.team.displayName, lh: h.team.logo || '', la: a.team.logo || '', sh: h.score, sa: a.score, state: st, clock: (ev.status && ev.status.displayClock) || '' };
           } catch (e) {}
         });
         livePaint();
@@ -4490,7 +4495,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:27';
+  var BUILD = '2026-12-24T02:30';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
