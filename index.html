@@ -1475,6 +1475,15 @@ td.pal { white-space: nowrap; font-weight: 800; }
   #viewRank .stand-t.st-vnd .badge, #viewRank .stand-t.st-vnd .rk-lg { width: 22px; height: 22px; }
   #viewRank .stand-t.st-vnd .stn-b { font-size: 12px; }
 }
+
+.ts-up { background: var(--surface, #fff); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px !important; margin-bottom: 10px; gap: 10px !important; border-bottom: 1px solid var(--line); }
+.ts-up .tu-tm { grid-template-columns: 1fr 28px 1fr; align-items: start; }
+.ts-up .tu-t, .ts-up .tu-t:last-child { align-items: center; text-align: center; gap: 4px; }
+.ts-up .tu-t b { font-size: 14px; font-weight: 600; }
+.ts-up .tu-t.me b { font-weight: 800; }
+.ts-up .tu-lg { width: 46px; height: 46px; object-fit: contain; }
+.ts-up .tu-t .badge { width: 46px; height: 46px; font-size: 14px; }
+.ts-up .tu-vs { align-self: center; justify-self: center; font-size: 11px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--muted) 14%, transparent); }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4044,16 +4053,17 @@ td.pal { white-space: nowrap; font-weight: 800; }
     }
     return '';
   }
-  function upHtml(name) {
+  function upHtml(name, lid0) {
     var now = Date.now(), L = [];
     LEAGUES.forEach(function (l) { l.m.forEach(function (m) { var t = Date.parse(m[0]); if ((m[1] === name || m[2] === name) && t > now - 10800000) L.push({ t: t, h: m[1], a: m[2], lg: l.name, lid: l.id, p: m[3] }); }); });
     L.sort(function (x, y) { return x.t - y.t; });
     if (!L.length) return '<p class="ts-note" style="margin:0 0 10px">Aucun prochain match dans mes données pour cette équipe.</p>';
     return '<h4 class="ts-h">Prochains matchs</h4>' + L.slice(0, 5).map(function (q) {
+      var tl = function (t) { return teamLg(footLogo(t, q.lid) || footLogo(t, lid0) || '', t, 'tu-lg'); };
       var ve = venueOf('f', q.h, q.lid), dom = q.h === name, pr = q.p, rk = function (t) { var r = rankInfo(t, q.lid); return r ? '<em>' + esc(r) + '</em>' : ''; };
       var bar = pr && pr.length === 3 ? '<div class="tu-pb" aria-hidden="true"><i style="width:' + pr[0] + '%;background:var(--c-cyan,#4CC9F0)"></i><i style="width:' + pr[1] + '%;background:#98A2B3"></i><i style="width:' + pr[2] + '%;background:#FF7A45"></i></div><div class="tu-pl"><span>' + esc(q.h) + ' ' + Math.round(pr[0]) + ' %</span><span>Nul ' + Math.round(pr[1]) + ' %</span><span>' + esc(q.a) + ' ' + Math.round(pr[2]) + ' %</span></div>' : '';
       return '<div class="ts-up"><div class="tu-top"><span>' + esc(dayLabel(q.t)) + ' · ' + esc(dfHour.format(new Date(q.t))) + ' · ' + esc(q.lg) + '</span><span class="tu-dom' + (dom ? '' : ' ext') + '">' + (dom ? 'Domicile' : 'Extérieur') + '</span></div>' +
-        '<div class="tu-tm"><div class="tu-t"><b>' + esc(q.h) + '</b>' + rk(q.h) + '</div><span class="tu-vs">vs</span><div class="tu-t"><b>' + esc(q.a) + '</b>' + rk(q.a) + '</div></div>' + bar +
+        '<div class="tu-tm"><div class="tu-t' + (dom ? ' me' : '') + '">' + tl(q.h) + '<b>' + esc(q.h) + '</b>' + rk(q.h) + '</div><span class="tu-vs">vs</span><div class="tu-t' + (dom ? '' : ' me') + '">' + tl(q.a) + '<b>' + esc(q.a) + '</b>' + rk(q.a) + '</div></div>' + bar +
         (ve ? '<div class="tu-v">' + PIN + '<span>' + esc(ve[0]) + ' · ' + esc(ve[1]) + '</span></div>' : '') + '</div>';
     }).join('') + '<p class="ts-note">Prochains matchs de l’appli, toutes compétitions.</p>';
   }
@@ -4063,7 +4073,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var head = '<div class="ts-top"><h3>' + esc(name) + '</h3><button type="button" class="ts-x" id="tsClose">Fermer</button></div>';
     var rk = '';
     try { (STAND[lid] || []).forEach(function (r) { if (r[1] === name) rk = '<div class="ts-rk"><b>' + r[0] + (r[0] === 1 ? 'er' : 'e') + '</b><span>' + r[5] + ' pts</span>' + (FORM5[name] ? dots5(name) : '') + '</div>'; }); } catch (x) {}
-    var box = function (inner) { sh.innerHTML = '<div class="ts-box">' + head + rk + upHtml(name) + inner + '</div>'; };
+    var box = function (inner) { sh.innerHTML = '<div class="ts-box">' + head + rk + upHtml(name, lid) + inner + '</div>'; };
     box(''); return; // derniers matchs retirés (source peu fiable)
     if (!SITE) { box('<p class="m-empty">Les derniers matchs et leurs statistiques sont disponibles sur le site, pas dans cette version.</p>'); return; }
     var code = domCode(name, lid);
@@ -4763,7 +4773,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T09:36';
+  var BUILD = '2026-12-24T09:39';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
