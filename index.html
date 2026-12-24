@@ -4495,7 +4495,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:30';
+  var BUILD = '2026-12-24T02:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5059,7 +5059,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     applyTheme();
   });
   applyTheme();
-  $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); });
+  $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); try { if (!$('viewToday').hidden) renderToday(); } catch (e) {} });
   applyMode();
 
   function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -5812,6 +5812,14 @@ td.pal { white-space: nowrap; font-weight: 800; }
     }).join('') + '</div></section>';
   }
   var todayOff = 0, allMode = false;
+  // ----- Aujourd'hui, mode simple : une ligne par match (heure, équipes), on touche pour ouvrir -----
+  function tdRow(it, i) {
+    var h, a, at;
+    if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; }
+    else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; }
+    else { h = it.h; a = it.a; at = 'data-bopen="' + (it.el ? 1000 + it.x.i : it.x.i) + '"'; if (!it.el) { h = NBT[it.h][0]; a = NBT[it.a][0]; } }
+    return '<button type="button" class="lv-row" ' + at + '><span class="lv-st">' + esc(dfHour.format(new Date(it.t))) + '</span><span class="lv-h">' + esc(h) + '</span>' + badge(h) + '<b class="lvr-sc">vs</b>' + badge(a) + '<span class="lv-a">' + esc(a) + '</span></button>';
+  }
   function renderToday() {
     var now = Date.now(), items = [];
     LEAGUES.forEach(function (l) {
@@ -5844,10 +5852,20 @@ td.pal { white-space: nowrap; font-weight: 800; }
     todayList = [];
     var html = allMode ? '<section class="tracker" aria-label="Tous les matchs"><div class="mh-top"><div><div class="trk-eyebrow">Foot, NHL, basket</div><h2 class="mh-title">Tous les matchs à venir</h2></div><div class="mh-note">' + items.length + ' matchs sur ' + allDays.length + ' jour' + (allDays.length > 1 ? 's' : '') + '</div></div></section>' : '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
-    if (!allMode) html += mustWatch(items, days);
+    if (!allMode && !prefs.simple) html += mustWatch(items, days);
     days.slice(0, allMode ? 7 : 1).forEach(function (day) {
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
       if (!dayItems.length) return;
+      if (prefs.simple) {
+        var tg = [], tix = {};
+        dayItems.forEach(function (it) {
+          var gn = it.k === 'f' ? it.l.name : it.k === 'n' ? 'NHL' : it.el ? 'Euroligue' : 'NBA';
+          if (tix[gn] === undefined) { tix[gn] = tg.length; tg.push({ n: gn, r: [] }); }
+          try { tg[tix[gn]].r.push(tdRow(it, todayList.push(it) - 1)); } catch (e) {}
+        });
+        html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + ' <small>(' + dayItems.length + ')</small></h3>' + tg.map(function (g) { return '<h3 class="lv-gh">' + esc(g.n) + '</h3><div class="lv-box">' + g.r.join('') + '</div>'; }).join('');
+        return;
+      }
       html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + (allMode ? ' <small>(' + dayItems.length + ')</small>' : '') + '</h3><div class="mgrid">' + dayItems.map(function (it) {
         return it.k === 'f' ? cardHtml(it, todayList.push(it) - 1) : it.k === 'b' ? (it.el ? eCard(it.x, dayLabel(it.t)) : nbaCard(it.x, dayLabel(it.t))) : nCard(it.g);
       }).join('') + '</div>';
