@@ -1408,6 +1408,18 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .det-teams .tm-lg { width: 64px; height: 64px; padding: 7px; box-sizing: border-box; background: #fff; border-radius: 50%; }
 .mc-on .det-hero .tm-lg { width: 52px; height: 52px; }
 .ct-lg { width: 26px; height: 26px; object-fit: contain; vertical-align: middle; }
+
+.mx-box { background: var(--surface, #fff); border: 1px solid var(--line, #dfe3ea); border-radius: 16px; overflow: hidden; margin: 0 0 6px; }
+.mx-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 14px; align-items: center; gap: 10px; width: 100%; padding: 11px 12px; border: 0; border-top: 1px solid var(--line, #edf0f4); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.mx-row:first-child { border-top: 0; }
+.mx-t b { display: block; font: 700 14px ui-monospace, Menlo, monospace; }
+.mx-t small { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted, #8b93a1); line-height: 1.25; }
+.mx-tms { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.mx-tl { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; min-width: 0; }
+.mx-tl > span:last-child { overflow-wrap: anywhere; }
+.mx-row .badge { flex: none; width: 26px; height: 26px; font-size: 9px; letter-spacing: 0; }
+.mx-row .lv-lg { width: 26px; height: 26px; }
+.mx-ch { color: #c0c6d0; font-size: 20px; font-style: normal; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3198,8 +3210,16 @@ td.pal { white-space: nowrap; font-weight: 800; }
         html += '<h3 class="mday">' + esc(dayLabel(m.t)) + '</h3><div class="mgrid">';
         lastKey = key;
       }
-      html += cardHtml(m, i);
+      html += prefs.simple ? '' : cardHtml(m, i);
     });
+    if (prefs.simple) {
+      html = '';
+      var dg = [], dix = {};
+      list.forEach(function (m) { var k = dfKey.format(new Date(m.t)); if (dix[k] === undefined) { dix[k] = dg.length; dg.push({ t: m.t, g: [], gi: {} }); } var d = dg[dix[k]]; if (d.gi[m.l.id] === undefined) { d.gi[m.l.id] = d.g.length; d.g.push({ n: m.l.name, r: [] }); } d.g[d.gi[m.l.id]].r.push(mxSafe({ k: 'f', t: m.t, l: m.l, h: m.h, a: m.a, id: m.id })); });
+      dg.forEach(function (d) { html += '<h3 class="mday">' + esc(dayLabel(d.t)) + '</h3>' + d.g.map(function (g) { return (curL === 'all' ? '<h3 class="lv-gh">' + esc(g.n) + '</h3>' : '') + '<div class="mx-box">' + g.r.join('') + '</div>'; }).join(''); });
+      $('mBody').innerHTML = html;
+      return;
+    }
     $('mBody').innerHTML = html + '</div>';
   }
 
@@ -4552,7 +4572,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:49';
+  var BUILD = '2026-12-24T02:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4930,8 +4950,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au ' + snapDay() + '.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
     NHL_GAMES.filter(function (g) { return g.t > now && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
       var d = dayLabel(g.t);
-      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
-      html += nCard(g); n++;
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="' + (prefs.simple ? 'mx-box' : 'mgrid') + '">'; open = true; last = d; }
+      html += prefs.simple ? mxSafe({ k: 'n', g: g, t: g.t }) : nCard(g); n++;
     });
     if (open) html += '</div>';
     if (!n) html += '<p class="ol-empty" style="margin-top:16px">Aucun match à venir dans mes données.</p>';
@@ -5870,6 +5890,17 @@ td.pal { white-space: nowrap; font-weight: 800; }
   }
   var todayOff = 0, allMode = false;
   // ----- Aujourd'hui, mode simple : une ligne par match (heure, équipes), on touche pour ouvrir -----
+  // ===== Matchs en mode simple : une ligne par match, heure + ligue à gauche, équipes l'une sous l'autre avec logo =====
+  function mxRow(it) {
+    var h, a, at, hl = '', al = '', lgn = '';
+    if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; hl = footLogo(h, it.l.id); al = footLogo(a, it.l.id); lgn = it.l.name; }
+    else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; hl = nhlLogo(it.g.h); al = nhlLogo(it.g.a); lgn = 'NHL'; }
+    else if (it.el) { h = ELT[it.x.g[1]][0]; a = ELT[it.x.g[2]][0]; at = 'data-bopen="' + (1000 + it.x.i) + '"'; lgn = 'Euroligue'; }
+    else { h = NBT[it.x.g[1]][0]; a = NBT[it.x.g[2]][0]; at = 'data-bopen="' + it.x.i + '"'; hl = nbaLogo(it.x.g[1]); al = nbaLogo(it.x.g[2]); lgn = 'NBA'; }
+    var lg = function (u, n) { return teamLg(/^https?:\/\//.test(u || '') ? String(u).replace(/^http:/, 'https:') : '', n, 'lv-lg'); };
+    return '<button type="button" class="mx-row" ' + at + '><span class="mx-t"><b>' + esc(dfHour.format(new Date(it.t))) + '</b><small>' + esc(lgn) + '</small></span><span class="mx-tms"><span class="mx-tl">' + lg(hl, h) + '<span>' + esc(h) + '</span></span><span class="mx-tl">' + lg(al, a) + '<span>' + esc(a) + '</span></span></span><i class="mx-ch" aria-hidden="true">›</i></button>';
+  }
+  function mxSafe(it) { try { return mxRow(it); } catch (e) { return ''; } }
   function tdRow(it, i) {
     var h, a, at, hl = '', al = '', x = null, sp = it.k === 'f' ? 'f' : it.k === 'n' ? 'n' : 'b';
     if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; hl = footLogo(h, it.l.id); al = footLogo(a, it.l.id); x = liveFind(it.h, it.a); }
@@ -5921,6 +5952,10 @@ td.pal { white-space: nowrap; font-weight: 800; }
     days.slice(0, allMode ? 7 : 1).forEach(function (day) {
       var dayItems = items.filter(function (it) { return dfKey.format(new Date(it.t)) === day; });
       if (!dayItems.length) return;
+      if (prefs.simple && allMode) {
+        html += '<h3 class="mday">' + esc(dayLabel(dayItems[0].t)) + ' <small>(' + dayItems.length + ')</small></h3><div class="mx-box">' + dayItems.map(function (it) { todayList.push(it); return mxSafe(it); }).join('') + '</div>';
+        return;
+      }
       if (prefs.simple) {
         var tg = [], tix = {};
         dayItems.forEach(function (it) {
@@ -6125,8 +6160,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (!list.length) html += '<p class="m-empty">Aucun match d’Euroligue à venir dans mes données. Elles sont mises à jour par les tâches planifiées.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
-      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
-      html += eCard(x, d);
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="' + (prefs.simple ? 'mx-box' : 'mgrid') + '">'; open = true; last = d; }
+      html += prefs.simple ? mxSafe({ k: 'b', el: true, x: x, t: x.t }) : eCard(x, d);
     });
     if (open) html += '</div>';
     html += '<p class="hint m-foot">Appuie sur un match pour voir plus de cotes et de stats. Heures de Paris. Vérifie la cote réelle avant de parier.</p>';
@@ -6158,8 +6193,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (!list.length) html += '<p class="m-empty">Aucun match de basket à venir dans mes données.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
-      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
-      html += x.el ? eCard(x.el, d) : nbaCard(x.nba, d);
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="' + (prefs.simple ? 'mx-box' : 'mgrid') + '">'; open = true; last = d; }
+      html += prefs.simple ? mxSafe(x.el ? { k: 'b', el: true, x: x.el, t: x.t } : { k: 'b', x: x.nba, t: x.t }) : (x.el ? eCard(x.el, d) : nbaCard(x.nba, d));
     });
     if (open) html += '</div>';
     html += '<p class="hint m-foot">Appuie sur un match NBA pour voir plus de cotes. Les heures sont celles de Paris. Vérifie la cote réelle avant de parier.</p>';
@@ -6175,8 +6210,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
-      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
-      html += nbaCard(x, d);
+      if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="' + (prefs.simple ? 'mx-box' : 'mgrid') + '">'; open = true; last = d; }
+      html += prefs.simple ? mxSafe({ k: 'b', x: x, t: x.t }) : nbaCard(x, d);
     });
     if (open) html += '</div>';
     html += '<p class="hint m-foot">Appuie sur un match pour voir plus de cotes. Les heures sont celles de Paris : beaucoup de matchs tombent la nuit. Vérifie la cote réelle avant de parier.</p>';
