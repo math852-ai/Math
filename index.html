@@ -2822,7 +2822,13 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var n = liveNorm(LIVE_ALIAS[name] || name), i;
     for (i = 0; i < arr.length; i++) if (liveNorm(arr[i][0]) === n) return arr[i][1];
     for (i = 0; i < arr.length; i++) if (liveSame(name, arr[i][0])) return arr[i][1];
-    return '';
+    // dernier recours : mêmes 4 premières lettres d'un mot (Rennes / Rennais), seulement si un seul club correspond
+    var stems = liveNorm(LIVE_ALIAS[name] || name).split(' ').filter(function (w) { return w.length >= 5; }).map(function (w) { return w.slice(0, 4); }), hit = [];
+    if (stems.length) for (i = 0; i < arr.length; i++) {
+      var ws = liveNorm(arr[i][0]).split(' ').map(function (w) { return w.slice(0, 4); });
+      if (stems.some(function (st) { return ws.indexOf(st) >= 0; })) hit.push(arr[i]);
+    }
+    return hit.length === 1 ? hit[0][1] : '';
   }
   function nhlLogo(code) { code = String(code || ''); var m = { UTA: 'utah' }; return 'https://a.espncdn.com/i/teamlogos/nhl/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
   function dayLabel(t) {
@@ -4757,7 +4763,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T09:32';
+  var BUILD = '2026-12-24T09:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
