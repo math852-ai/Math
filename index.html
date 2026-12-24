@@ -2695,8 +2695,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
       var u = '';
       if (lid) { u = footLogo(name, lid); if (!u) return '<span class="rk-pend" data-fl="' + esc(name) + '|' + esc(lid) + '">' + badge(String(name || '')) + '</span>'; }
       else {
-        if (!RKM) { RKM = { b: {}, n: {} }; for (var k in NBT) RKM.b[NBT[k][0]] = k; for (var k2 in NT) RKM.n[NT[k2][0]] = k2; RKM.n.Carolina = 'CAR'; RKM.n.Detroit = 'DET'; }
-        if (RKM.b[name]) u = nbaLogo(RKM.b[name]); else if (RKM.n[name]) u = nhlLogo(RKM.n[name]);
+        if (!RKM) { RKM = { b: {}, n: {}, e: {} }; for (var k3 in ELT) RKM.e[ELT[k3][0]] = k3; for (var k in NBT) RKM.b[NBT[k][0]] = k; for (var k2 in NT) RKM.n[NT[k2][0]] = k2; RKM.n.Carolina = 'CAR'; RKM.n.Detroit = 'DET'; }
+        if (RKM.b[name]) u = nbaLogo(RKM.b[name]); else if (RKM.n[name]) u = nhlLogo(RKM.n[name]); else if (RKM.e[name]) u = elLogo(RKM.e[name]);
       }
       return teamLg(u, String(name || ''), 'rk-lg');
     } catch (e) { return badge(String(name || '')); }
@@ -2706,6 +2706,33 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var bd = badge(String(name || '')); if (!url) return bd;
     return '<img class="' + (cls || 'lv-lg') + '" src="' + esc(url) + '" alt="" loading="lazy" data-bd="' + esc(bd) + '" onerror="this.outerHTML=this.getAttribute(\'data-bd\')">';
   }
+  // ----- Logos Euroligue (TheSportsDB, base gratuite : un appel par club, gardés 14 jours) -----
+  var ELLG = {}, EL_DBG = { n: 0, err: '', t: 0 }, EL_BUSY = false;
+  var EL_Q = { OLY: 'Olympiacos', FBT: 'Fenerbahce', PAO: 'Panathinaikos', VBC: 'Valencia Basket', DUB: 'Dubai Basketball', CZV: 'Crvena Zvezda', ZAL: 'Zalgiris', PBB: 'Paris Basketball', RMB: 'Real Madrid Baloncesto', VIR: 'Virtus Bologna', PAR: 'Partizan', HTA: 'Hapoel Tel Aviv', BAR: 'FC Barcelona Basquet', MIL: 'Olimpia Milano', EFS: 'Anadolu Efes', KBA: 'Baskonia', BJK: 'Besiktas Basketball', BAY: 'Bayern Munich Basketball', MTA: 'Maccabi Tel Aviv', ASV: 'ASVEL' };
+  try { var elc = JSON.parse(localStorage.getItem('montante-ellg') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
+  function elLogo(code) { try { if (!ELLG[code]) elLoad(); } catch (e) {} return ELLG[code] || ''; }
+  function elLoad() {
+    if (!SITE || EL_BUSY || typeof fetch !== 'function' || (EL_DBG.t && Date.now() - EL_DBG.t < 120000)) return;
+    var todo = Object.keys(EL_Q).filter(function (c) { return !ELLG[c]; });
+    if (!todo.length) return;
+    EL_BUSY = true; EL_DBG.t = Date.now(); EL_DBG.err = '';
+    (function next(i) {
+      if (i >= todo.length) {
+        EL_BUSY = false; EL_DBG.n = Object.keys(ELLG).length;
+        try { localStorage.setItem('montante-ellg', JSON.stringify({ t: Date.now(), m: ELLG })); } catch (e) {}
+        try { if (!/^(montante|bank|actus|news)$/.test(curKey) && (window.pageYOffset || 0) < (curKey === 'rank' ? 600 : 80)) refresh(); } catch (e) {}
+        return;
+      }
+      var c = todo[i];
+      fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(EL_Q[c])).then(function (r) { return r.json(); }).then(function (j) {
+        var t = (j.teams || []).filter(function (x) { return x.strSport === 'Basketball'; });
+        var best = t.filter(function (x) { return /euro/i.test(x.strLeague || '') || /euro/i.test(x.strLeague2 || ''); })[0] || t[0];
+        var u = best && (best.strBadge || best.strTeamBadge || best.strLogo || '');
+        if (/^https?:/.test(u || '')) ELLG[c] = u.replace(/^http:/, 'https:') + (/\.(png|jpg)$/i.test(u) ? '/small' : '');
+      }).catch(function () { EL_DBG.err = 'réseau'; }).then(function () { setTimeout(function () { next(i + 1); }, 450); });
+    })(0);
+  }
+  function elDbg() { return SITE ? '<p class="tf-na">Logos Euroligue : ' + EL_DBG.n + ' sur 20' + (EL_DBG.err ? ' (' + esc(EL_DBG.err) + ')' : EL_BUSY ? ' (chargement…)' : '') + '.</p>' : ''; }
   // ----- Logos du foot (ESPN, liste des équipes par championnat, gardée 7 jours) et de la NHL -----
   var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
   function flgRefresh() {
@@ -3222,7 +3249,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     } else if (rankS === 'basket') {
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('E'), Z_BB, 'PP = points marqués par match, PC = points encaissés par match (relevé du 21 déc. 2026). Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
-      else if (rankB === 'el') h += tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
+      else if (rankB === 'el') h += elDbg() + tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (23 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
@@ -3569,7 +3596,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var st = y.state === 'post' ? 'Terminé' : sp === 'f' ? (y.ht ? 'Mi-temps' : String(y.clock || 'En cours')) : xClock(y.clock, m.el ? 'e' : sp) || 'En cours';
     st = st.replace(/\s*quart-temps/, ' QT').replace(/\s*période/, ' pér.');
     var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
-    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
+    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.el ? elLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.el ? elLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
   function ldbgTxt() {
     var o = [];
@@ -4694,7 +4721,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T03:11';
+  var BUILD = '2026-12-24T09:04';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6017,7 +6044,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var h, a, at, hl = '', al = '', lgn = '';
     if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; hl = footLogo(h, it.l.id); al = footLogo(a, it.l.id); lgn = it.l.name; }
     else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; hl = nhlLogo(it.g.h); al = nhlLogo(it.g.a); lgn = 'NHL'; }
-    else if (it.el) { h = ELT[it.x.g[1]][0]; a = ELT[it.x.g[2]][0]; at = 'data-bopen="' + (1000 + it.x.i) + '"'; lgn = 'Euroligue'; }
+    else if (it.el) { h = ELT[it.x.g[1]][0]; a = ELT[it.x.g[2]][0]; at = 'data-bopen="' + (1000 + it.x.i) + '"'; hl = elLogo(it.x.g[1]); al = elLogo(it.x.g[2]); lgn = 'Euroligue'; }
     else { h = NBT[it.x.g[1]][0]; a = NBT[it.x.g[2]][0]; at = 'data-bopen="' + it.x.i + '"'; hl = nbaLogo(it.x.g[1]); al = nbaLogo(it.x.g[2]); lgn = 'NBA'; }
     var lg = function (u, n) { return teamLg(/^https?:\/\//.test(u || '') ? String(u).replace(/^http:/, 'https:') : '', n, 'lv-lg'); };
     return '<button type="button" class="mx-row" ' + at + '><span class="mx-t"><b>' + esc(dfHour.format(new Date(it.t))) + '</b><small>' + esc(lgn) + '</small></span><span class="mx-tms"><span class="mx-tl">' + lg(hl, h) + '<span>' + esc(h) + '</span></span><span class="mx-tl">' + lg(al, a) + '<span>' + esc(a) + '</span></span></span><i class="mx-ch" aria-hidden="true">›</i></button>';
@@ -6027,7 +6054,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var h, a, at, hl = '', al = '', x = null, sp = it.k === 'f' ? 'f' : it.k === 'n' ? 'n' : 'b';
     if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; hl = footLogo(h, it.l.id); al = footLogo(a, it.l.id); x = liveFind(it.h, it.a); }
     else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; hl = nhlLogo(it.g.h); al = nhlLogo(it.g.a); x = LIVEX['n:' + it.g.h + '-' + it.g.a]; }
-    else if (it.el) { h = it.h; a = it.a; at = 'data-bopen="' + (1000 + it.x.i) + '"'; x = LIVEX['e:' + it.x.g[1] + '-' + it.x.g[2]]; }
+    else if (it.el) { h = it.h; a = it.a; at = 'data-bopen="' + (1000 + it.x.i) + '"'; hl = elLogo(it.x.g[1]); al = elLogo(it.x.g[2]); x = LIVEX['e:' + it.x.g[1] + '-' + it.x.g[2]]; }
     else { h = NBT[it.h][0]; a = NBT[it.a][0]; at = 'data-bopen="' + it.x.i + '"'; hl = nbaLogo(it.h); al = nbaLogo(it.a); x = LIVEX['b:' + it.h + '-' + it.a]; }
     var started = x && (x.state === 'in' || x.state === 'post'), st, sc = 'vs';
     if (started) {
@@ -6220,7 +6247,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
     var html = '<button type="button" class="back" id="bBack">← Tous les matchs d’Euroligue</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">Euroligue · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div><div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
-      '<div class="det-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[3] + 'e du classement</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[3] + 'e du classement</span></div></div>' +
+      '<div class="det-teams"><div class="team">' + teamLg(elLogo(g[1]), g[1], 'tm-lg') + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[3] + 'e du classement</span></div><span class="vs">vs</span><div class="team">' + teamLg(elLogo(g[2]), g[2], 'tm-lg') + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[3] + 'e du classement</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
       '<div class="det-leg"><span class="l-h">' + Math.round(p * 100) + ' %</span><span class="l-a">' + Math.round(pa * 100) + ' %</span></div></section>';
     detMarkets = []; mkMatch = hn + ' - ' + an;
@@ -6261,7 +6288,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var g = x.g, th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], q = elP(g), ho = oddOf(q.p * 100), ao = oddOf((1 - q.p) * 100);
     var col = elCol;
     return '<article class="mcard" data-bopen="' + (1000 + x.i) + '" style="--lc:#FF9B54"><div class="mc-head"><span>' + favBtn('b|' + g[1] + '|' + g[2]) + esc(d) + ' · ' + esc(dfHour.format(new Date(x.t))) + '</span><span class="mc-lg">' + sportIco('b', 'Basket') + 'Euroligue</span></div>' +
-      '<div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="mc-teams"><div class="team">' + badge(g[1]) + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + badge(g[2]) + '<span class="tn">' + esc(an) + '</span></div></div>' + venueHtml('e', g[1]) +
+      '<div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="mc-teams"><div class="team">' + teamLg(elLogo(g[1]), g[1], 'tm-lg') + '<span class="tn">' + esc(hn) + '</span></div><span class="vs">vs</span><div class="team">' + teamLg(elLogo(g[2]), g[2], 'tm-lg') + '<span class="tn">' + esc(an) + '</span></div></div>' + venueHtml('e', g[1]) +
       '<div class="pbar"><i class="pb-h" style="width:' + (q.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - q.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="pbar-l"><span><b>' + Math.round(q.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - q.p) * 100) + ' %</b></span></div>' +
       '<div class="odds two"><button type="button" class="odd h' + (ho <= ao ? ' fav' : '') + '" data-el="' + x.i + '" data-k="0" data-sk="' + esc(hn + ' - ' + an + '|' + hn + ' gagne') + '"><small>' + esc(hn) + '</small><b>' + fmtOdd(ho) + '</b><i>' + Math.round(q.p * 100) + ' %</i></button>' +
