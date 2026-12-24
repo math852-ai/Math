@@ -4426,7 +4426,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T01:19';
+  var BUILD = '2026-12-24T01:21';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5337,7 +5337,59 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     }
     return null;
   }
+
+  // ----- Paris sur les points d'un joueur NBA (ex. « Wemby 30 points et son équipe gagne »), réglés avec le box score ESPN -----
+  var PTS_RE = /(\d+(?:[.,]\d+)?)\s*\+?\s*(?:pts?|points?)\b/;
+  var PL_ALIAS = { wemby: 'wembanyama', lebron: 'james', bron: 'james', giannis: 'antetokounmpo', luka: 'doncic', sga: 'gilgeous', shai: 'gilgeous', ant: 'edwards', kd: 'durant', steph: 'curry', jokic: 'jokic', embiid: 'embiid', ja: 'morant', zion: 'williamson', wolves: 'timberwolves', sixers: 'philadelphia' };
+  var PL_STOP = { points: 1, point: 1, pts: 1, marque: 1, marquer: 1, plus: 1, moins: 1, gagne: 1, gagnent: 1, victoire: 1, vainqueur: 1, emporte: 1, equipe: 1, son: 1, ses: 1, win: 1, team: 1, match: 1, joueur: 1, au: 1, avec: 1, pour: 1, dans: 1, les: 1, des: 1, que: 1, qui: 1, nba: 1, minimum: 1, mini: 1, total: 1, over: 1 };
+  function nbaPtsVerdict(text, j) {
+    var pk = nrm(text), m = PTS_RE.exec(pk); if (!m || / ou /.test(' ' + pk + ' ')) return null;
+    var need = parseFloat(m[1].replace(',', '.')), strict = /(plus de|over)/.test(pk) && need === Math.floor(need) || need !== Math.floor(need);
+    var toks = pk.replace(PTS_RE, ' ').replace(/\d+/g, ' ').split(' ').filter(function (w) { return w.length >= 2; }).map(function (w) { return PL_ALIAS[w] || w; }).filter(function (w) { return w.length >= 3 && !PL_STOP[w]; });
+    var teams = (j && j.boxscore && j.boxscore.players) || [], found = [];
+    teams.forEach(function (t) {
+      (t.statistics || []).forEach(function (g) {
+        var ip = (g.labels || []).indexOf('PTS'); if (ip < 0) return;
+        (g.athletes || []).forEach(function (a) {
+          var parts = nrm(a.athlete && a.athlete.displayName).split(' ');
+          if (toks.some(function (w) { return parts.indexOf(w) >= 0 || (w.length >= 5 && parts.some(function (q) { return q.indexOf(w) === 0; })); })) found.push({ t: t.team || {}, pts: parseInt((a.stats || [])[ip], 10) || 0 });
+        });
+      });
+    });
+    if (found.length !== 1) return null;
+    var f = found[0], okPts = strict ? f.pts > need : f.pts >= need;
+    if (!okPts) return 'lost';
+    if (!/(gagne|gagnent|victoire|emporte|win)/.test(pk)) return 'won';
+    var comp = (((j.header || {}).competitions || [])[0] || {}).competitors || [], mine = String(f.t.id || '');
+    var other = null; comp.forEach(function (c) { if (String((c.team && c.team.id) || c.id) !== mine) other = c; });
+    var want = mine;
+    if (other) {
+      var ow = nrm((other.team && (other.team.displayName || other.team.name || other.team.location)) || '').split(' ').filter(function (w) { return w.length >= 4; });
+      var mw = nrm(f.t.displayName || '').split(' ').filter(function (w) { return w.length >= 4; });
+      var hitO = ow.some(function (w) { return (' ' + pk + ' ').indexOf(' ' + w + ' ') >= 0; }), hitM = mw.some(function (w) { return (' ' + pk + ' ').indexOf(' ' + w + ' ') >= 0; });
+      if (hitO && !hitM) want = String((other.team && other.team.id) || other.id);
+    }
+    var wc = null; comp.forEach(function (c) { if (c.winner === true) wc = c; });
+    if (!wc) return null;
+    return String((wc.team && wc.team.id) || wc.id) === want ? 'won' : 'lost';
+  }
+  var PTSBOX = {};
+  function autoPoints() {
+    if (!SITE || typeof fetch !== 'function') return;
+    var fin = []; for (var k in LIVEX) if (LIVEX[k].state === 'post' && LIVEX[k].sp === 'b' && LIVEX[k].id) fin.push(LIVEX[k]);
+    if (!fin.length) return;
+    var pend = bkBets().filter(function (b) { return b.res === 'pending' && b.auto !== 2 && !autoTried[b.id] && (!b.sport || b.sport === 'Basket') && PTS_RE.test(nrm(b.pick || b.label)); });
+    if (!pend.length) return;
+    fin.forEach(function (y) {
+      var go = function (j) {
+        pend.forEach(function (b) { if (autoTried[b.id]) return; var v = nbaPtsVerdict(b.pick || b.label, j); if (v) { autoTried[b.id] = 1; bkUpdate(b.id, { res: v, auto: 1 }); } });
+      };
+      if (PTSBOX[y.id]) return go(PTSBOX[y.id]);
+      fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) { PTSBOX[y.id] = j; go(j); }).catch(function () {});
+    });
+  }
   function autoSettle() {
+    try { autoPoints(); } catch (e) {}
     if (!SITE || !col && !all.length) return;
     var pend = bkBets().filter(function (b) { return b.res === 'pending' && b.auto !== 2 && b.btype !== 'Combiné' && !autoTried[b.id]; });
     if (!pend.length) return;
