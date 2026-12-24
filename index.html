@@ -1450,6 +1450,15 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .sp1 { background: rgba(120, 130, 150, .2); color: var(--ink, #374151); }
 .sp2 { background: rgba(37, 99, 235, .16); color: #2563eb; }
 .sp3 { background: #1d4ed8; color: #fff; }
+
+.lv-lg, .lv-row .badge { width: 38px; height: 38px; }
+.lv-row .badge { font-size: 12px; }
+.mx-row .badge, .mx-row .lv-lg { width: 36px; height: 36px; }
+.mx-row .badge { font-size: 11px; }
+.stand-t .badge, .stand-t .rk-lg { width: 30px; height: 30px; }
+.stand-t .badge { font-size: 10.5px; }
+.sc-lg, .sct .badge { width: 28px; height: 28px; font-size: 10px; }
+.mt-pill .badge { width: 32px; height: 32px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3602,7 +3611,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     else { h = m.h; a = m.a; at = 'data-open="' + m.id + '"'; }
     var st = y.state === 'post' ? 'Terminé' : sp === 'f' ? (y.ht ? 'Mi-temps' : String(y.clock || 'En cours')) : xClock(y.clock, m.el ? 'e' : sp) || 'En cours';
     st = st.replace(/\s*quart-temps/, ' QT').replace(/\s*période/, ' pér.');
-    var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
+    var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="36" height="36" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
     return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.el ? elLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.el ? elLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
   function ldbgTxt() {
@@ -4728,7 +4737,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T09:08';
+  var BUILD = '2026-12-24T09:09';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
