@@ -3180,7 +3180,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       if (!leagueOn(l.id)) return;
       l.m.forEach(function (m, mi) {
         var t = Date.parse(m[0]);
-        if (t > now - 9000000 && !fdone(m[1], m[2]) && keep(t, [m[1], m[2]], m[3])) list.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
+        if (t > now && !fdone(m[1], m[2]) && keep(t, [m[1], m[2]], m[3])) list.push({ t: t, l: l, h: m[1], a: m[2], p: m[3], id: l.id + '-' + mi });
       });
     });
     list.sort(cmpDay);
@@ -4541,7 +4541,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:39';
+  var BUILD = '2026-12-24T02:42';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4917,7 +4917,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   }
   function renderNHL() {
     var now = Date.now(), html = '<section class="tracker" aria-label="NHL"><div class="mh-top"><div><div class="trk-eyebrow">Hockey sur glace</div><h2 class="mh-title">NHL</h2></div><div class="mh-note">Classements et buteurs au ' + snapDay() + '.</div></div>' + nhlTopHtml() + fbar() + '</section>', last = '', open = false, n = 0;
-    NHL_GAMES.filter(function (g) { return g.t > now - 10800000 && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
+    NHL_GAMES.filter(function (g) { return g.t > now && !xdone('n', g.h, g.a) && keep(g.t, [NT[g.h][0], NT[g.a][0]], [g.p * 100, (1 - g.p) * 100]); }).sort(cmpDay).forEach(function (g) {
       var d = dayLabel(g.t);
       if (d !== last) { if (open) html += '</div>'; html += '<h3 class="mday">' + esc(d) + '</h3><div class="mgrid">'; open = true; last = d; }
       html += nCard(g); n++;
@@ -6110,7 +6110,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   function renderEL() {
     var now = Date.now(), last = null, open = false;
     var html = chipRow('data-bl', [['all', 'Tout', null], ['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el']], bLg) + '<section class="tracker" aria-label="Euroligue"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">Euroligue</h2></div><div class="mh-note">Bilans du 23 déc. Cotes estimées.</div></div></section>';
-    var list = EL_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 9000000; });
+    var list = EL_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now; });
     if (!list.length) html += '<p class="m-empty">Aucun match d’Euroligue à venir dans mes données. Elles sont mises à jour par les tâches planifiées.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
@@ -6140,8 +6140,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
   }
   function renderBAll() {
     var now = Date.now(), last = null, open = false, list = [];
-    NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]); if (t > now - 10200000 && !xdone('b', g[1], g[2])) list.push({ t: t, nba: { g: g, i: i, t: t } }); });
-    EL_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]); if (t > now - 9000000) list.push({ t: t, el: { g: g, i: i, t: t } }); });
+    NBA_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]); if (t > now && !xdone('b', g[1], g[2])) list.push({ t: t, nba: { g: g, i: i, t: t } }); });
+    EL_GAMES.forEach(function (g, i) { var t = Date.parse(g[0]); if (t > now) list.push({ t: t, el: { g: g, i: i, t: t } }); });
     list.sort(function (a, b) { return a.t - b.t; });
     var html = chipRow('data-bl', [['all', 'Tout', null], ['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el']], bLg) + '<section class="tracker" aria-label="Basket"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA et Euroligue</h2></div><div class="mh-note">' + list.length + ' matchs à venir. Cotes estimées.</div></div></section>';
     if (!list.length) html += '<p class="m-empty">Aucun match de basket à venir dans mes données.</p>';
@@ -6160,7 +6160,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (bLg === 'el') { renderEL(); return; }
     var now = Date.now(), last = null, open = false;
     var html = chipRow('data-bl', [['all', 'Tout', null], ['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el']], bLg) + '<section class="tracker" aria-label="NBA"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">NBA</h2></div><div class="mh-note">Bilans du ' + snapDay() + '. Cotes estimées.</div></div></section>';
-    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now - 10200000 && !xdone('b', x.g[1], x.g[2]); });
+    var list = NBA_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now && !xdone('b', x.g[1], x.g[2]); });
     if (!list.length) html += '<p class="m-empty">Aucun match NBA à venir dans mes données. Demande-moi de les mettre à jour.</p>';
     list.forEach(function (x) {
       var d = dayLabel(x.t);
