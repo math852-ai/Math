@@ -2709,7 +2709,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   // ----- Logos Euroligue (TheSportsDB, base gratuite : un appel par club, gardés 14 jours) -----
   var ELLG = {}, EL_DBG = { n: 0, err: '', t: 0 }, EL_BUSY = false;
   var EL_Q = { OLY: 'Olympiacos', FBT: 'Fenerbahce', PAO: 'Panathinaikos', VBC: 'Valencia Basket', DUB: 'Dubai Basketball', CZV: 'Crvena Zvezda', ZAL: 'Zalgiris', PBB: 'Paris Basketball', RMB: 'Real Madrid Baloncesto', VIR: 'Virtus Bologna', PAR: 'Partizan', HTA: 'Hapoel Tel Aviv', BAR: 'FC Barcelona Basquet', MIL: 'Olimpia Milano', EFS: 'Anadolu Efes', KBA: 'Baskonia', BJK: 'Besiktas Basketball', BAY: 'Bayern Munich Basketball', MTA: 'Maccabi Tel Aviv', ASV: 'ASVEL' };
-  try { var elc = JSON.parse(localStorage.getItem('montante-ellg') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
+  try { var elc = JSON.parse(localStorage.getItem('montante-ellg2') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
   function elLogo(code) { try { if (!ELLG[code]) elLoad(); } catch (e) {} return ELLG[code] || ''; }
   function elLoad() {
     if (!SITE || EL_BUSY || typeof fetch !== 'function' || (EL_DBG.t && Date.now() - EL_DBG.t < 120000)) return;
@@ -2719,17 +2719,24 @@ td.pal { white-space: nowrap; font-weight: 800; }
     (function next(i) {
       if (i >= todo.length) {
         EL_BUSY = false; EL_DBG.n = Object.keys(ELLG).length;
-        try { localStorage.setItem('montante-ellg', JSON.stringify({ t: Date.now(), m: ELLG })); } catch (e) {}
+        try { localStorage.setItem('montante-ellg2', JSON.stringify({ t: Date.now(), m: ELLG })); } catch (e) {}
         try { if (!/^(montante|bank|actus|news)$/.test(curKey) && (window.pageYOffset || 0) < (curKey === 'rank' ? 600 : 80)) refresh(); } catch (e) {}
         return;
       }
-      var c = todo[i];
-      fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(EL_Q[c])).then(function (r) { return r.json(); }).then(function (j) {
-        var t = (j.teams || []).filter(function (x) { return x.strSport === 'Basketball'; });
-        var best = t.filter(function (x) { return /euro/i.test(x.strLeague || '') || /euro/i.test(x.strLeague2 || ''); })[0] || t[0];
-        var u = best && (best.strBadge || best.strTeamBadge || best.strLogo || '');
-        if (/^https?:/.test(u || '')) ELLG[c] = u.replace(/^http:/, 'https:') + (/\.(png|jpg)$/i.test(u) ? '/small' : '');
-      }).catch(function () { EL_DBG.err = 'réseau'; }).then(function () { setTimeout(function () { next(i + 1); }, 450); });
+      var c = todo[i], q = EL_Q[c];
+      var wiki = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=120&gsrsearch=' + encodeURIComponent(q + ' basketball club');
+      fetch(wiki).then(function (r) { return r.json(); }).then(function (j) {
+        var pg = j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
+        pg.sort(function (a, b) { return (a.index || 9) - (b.index || 9); });
+        var best = pg.filter(function (x) { return x.thumbnail && x.thumbnail.source; })[0];
+        if (best) { ELLG[c] = best.thumbnail.source.replace(/^http:/, 'https:'); return; }
+        return fetch('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(q)).then(function (r) { return r.json(); }).then(function (j2) {
+          var t = (j2.teams || []).filter(function (x) { return x.strSport === 'Basketball'; });
+          var b2 = t.filter(function (x) { return /euro/i.test(x.strLeague || ''); })[0] || t[0];
+          var u = b2 && (b2.strBadge || b2.strTeamBadge || b2.strLogo || '');
+          if (/^https?:/.test(u || '')) ELLG[c] = u.replace(/^http:/, 'https:') + (/\.(png|jpg)$/i.test(u) ? '/small' : '');
+        });
+      }).catch(function (e) { EL_DBG.err = String((e && e.message) || e).slice(0, 40); }).then(function () { setTimeout(function () { next(i + 1); }, 250); });
     })(0);
   }
   function elDbg() { return SITE ? '<p class="tf-na">Logos Euroligue : ' + EL_DBG.n + ' sur 20' + (EL_DBG.err ? ' (' + esc(EL_DBG.err) + ')' : EL_BUSY ? ' (chargement…)' : '') + '.</p>' : ''; }
@@ -4721,7 +4728,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T09:04';
+  var BUILD = '2026-12-24T09:08';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
