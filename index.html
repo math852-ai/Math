@@ -2703,7 +2703,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
   function flgRefresh() {
     clearTimeout(flgT);
-    flgT = setTimeout(function () { try { if ((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) refresh(); } catch (e) {} try { flgFill(); } catch (e) {} }, 400);
+    flgT = setTimeout(function () { try { if (((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) || ((window.pageYOffset || 0) < 600 && curKey === 'rank')) refresh(); } catch (e) {} try { flgFill(); } catch (e) {} }, 400);
   }
   // Classements et listes : on remplace les pastilles en attente par le logo dès qu'il est connu, sans refaire la page
   function flgFill() {
@@ -2713,19 +2713,41 @@ td.pal { white-space: nowrap; font-weight: 800; }
       if (u) el.outerHTML = teamLg(u, p[0], 'rk-lg');
     }
   }
+  var FLG_DBG = {};
+  function flgCollect(o, out, d) {
+    if (!o || typeof o !== 'object' || d > 9) return;
+    if (!Array.isArray(o) && o.displayName && (o.logos || o.logo)) {
+      var u = (o.logos && o.logos[0] && o.logos[0].href) || o.logo || '';
+      if (/^https?:/.test(u)) out.push([o.displayName, u.replace(/^http:/, 'https:')]);
+    }
+    for (var k in o) if (o[k] && typeof o[k] === 'object') flgCollect(o[k], out, d + 1);
+  }
   function flgLoad(code) {
-    if (FLG[code] || FLG_BUSY[code] || (FLG_FAIL[code] && Date.now() - FLG_FAIL[code] < 600000)) return;
-    try { var c = JSON.parse(localStorage.getItem('montante-flg-' + code) || 'null'); if (c && Date.now() - c.t < 604800000 && c.a && c.a.length) { FLG[code] = c.a; return; } } catch (e) {}
+    if (FLG[code] || FLG_BUSY[code] || (FLG_FAIL[code] && Date.now() - FLG_FAIL[code] < 60000)) return;
+    try { var c = JSON.parse(localStorage.getItem('montante-flg2-' + code) || 'null'); if (c && Date.now() - c.t < 604800000 && c.a && c.a.length) { FLG[code] = c.a; return; } } catch (e) {}
     if (!SITE || typeof fetch !== 'function') return;
     FLG_BUSY[code] = 1;
-    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams?limit=200').then(function (r) { return r.json(); }).then(function (j) {
-      var a = [];
-      try { (((((j.sports || [])[0] || {}).leagues || [])[0] || {}).teams || []).forEach(function (t) { t = t.team || {}; var u = (t.logos && t.logos[0] && t.logos[0].href) || t.logo || ''; if (t.displayName && /^https?:/.test(u)) a.push([t.displayName, u.replace(/^http:/, 'https:')]); }); } catch (e) {}
-      FLG_BUSY[code] = 0;
-      if (!a.length) { FLG_FAIL[code] = Date.now(); return; }
-      FLG[code] = a; try { localStorage.setItem('montante-flg-' + code, JSON.stringify({ t: Date.now(), a: a })); } catch (e) {}
-      flgRefresh();
-    }).catch(function () { FLG_BUSY[code] = 0; FLG_FAIL[code] = Date.now(); });
+    var base = 'https://site.api.espn.com/apis/', urls = [base + 'site/v2/sports/soccer/' + code + '/teams?limit=200', base + 'site/v2/sports/soccer/' + code + '/teams', base + 'v2/sports/soccer/' + code + '/standings'], dbg = FLG_DBG[code] = { n: 0, err: '' };
+    (function next(k) {
+      if (k >= urls.length) { FLG_BUSY[code] = 0; FLG_FAIL[code] = Date.now(); return; }
+      fetch(urls[k]).then(function (r) { return r.json(); }).then(function (j) {
+        var a = [], seen = {};
+        flgCollect(j, a, 0);
+        a = a.filter(function (x) { if (seen[x[0]]) return false; seen[x[0]] = 1; return true; });
+        if (!a.length) { dbg.err = 'vide (' + (k + 1) + ')'; next(k + 1); return; }
+        FLG_BUSY[code] = 0; dbg.n = a.length; dbg.err = '';
+        FLG[code] = a; try { localStorage.setItem('montante-flg2-' + code, JSON.stringify({ t: Date.now(), a: a })); } catch (e) {}
+        flgRefresh();
+      }).catch(function (e) { dbg.err = 'réseau (' + (k + 1) + ')'; next(k + 1); });
+    })(0);
+  }
+  function flgDbg(lid, rows) {
+    if (!SITE) return '';
+    var code = LIVE_CODES[lid]; if (!code) return '';
+    var arr = FLG[code], d = FLG_DBG[code] || {};
+    if (!arr) return '<p class="tf-na">Logos : ' + (d.err ? 'pas de réponse de la source (' + esc(d.err) + ')' : 'chargement…') + '</p>';
+    var miss = rows.filter(function (r) { return !footLogo(r[1], lid); }).map(function (r) { return r[1]; });
+    return miss.length ? '<p class="tf-na">Logos : ' + (rows.length - miss.length) + ' équipes sur ' + rows.length + '. Manquent : ' + esc(miss.join(', ')) + '.</p>' : '';
   }
   function footLogo(name, lid) { try { return footLogo0(name, lid); } catch (e) { return ''; } }
   function footLogo0(name, lid) {
@@ -3102,7 +3124,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
         var z = zoneOf(lid, r[0]);
         var ld = liveDot(r[1]);
         return '<tr class="' + (fv.indexOf(r[1]) >= 0 ? 'me ' : '') + (ld ? 'lv-r' : '') + '"><td>' + (z ? '<span class="zd z-' + z[2] + '" title="' + esc(z[3]) + '"></span>' : '<span class="zd"></span>') + r[0] + '</td><td><span class="stn">' + rkLg(r[1], lid) + '<button type="button" class="stn-b" data-tinfo="' + esc(r[1]) + '" data-lg="' + lid + '">' + esc(r[1]) + '</button>' + ld + projHtml(pj, r) + '</span><small class="vnd">' + r[2] + ' V · ' + r[3] + ' N · ' + r[4] + ' D' + '</small>' + topBP(lid, r[1]) + '</td>' + (hasF ? '<td class="fm">' + dots5(r[1]) + '</td>' : '') + '<td class="nm">' + (r[2] + r[3] + r[4]) + '</td>' + (hasG ? '<td class="nm">' + (GOALS[lid] && GOALS[lid][r[1]] ? GOALS[lid][r[1]][0] + ':' + GOALS[lid][r[1]][1] : '–') + '</td>' : '') + '<td><b>' + r[5] + '</b></td></tr>';
-      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + formDiag(lid) + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
+      }).join('') + '</tbody></table></div>' + zoneLegend(lid) + liveLeg() + formDiag(lid) + flgDbg(lid, rows) + (pj.any ? '<p class="tf-na">Match en direct : <b class="pj pj3">(+3)</b> victoire, <b class="pj pj1">(+1)</b> nul, <b class="pj pj0">(+0)</b> défaite, selon le score actuel. <span class="pj-up">▲</span> <span class="pj-dn">▼</span> : places gagnées ou perdues si le score ne change pas (à égalité de points, l’ordre actuel est gardé).</p>' : '') + (STAND_LIVE[lid] ? '<p class="tf-na">Classement actualisé à l’ouverture du site (source non officielle).</p>' : '') + '</details>';
   }
   var rankL = null, rankT = 'teams', rankS = 'foot', rankB = 'nba', rankH = 'nhl';
   // Classements des autres sports : [rang, équipe, ...valeurs]. Sources relevées entre le 15 et le 21 déc. 2026.
@@ -4664,7 +4686,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T03:03';
+  var BUILD = '2026-12-24T03:06';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
