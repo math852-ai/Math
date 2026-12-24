@@ -1346,21 +1346,28 @@ html:root:not([data-theme="none"]) #viewRank .stand-t .badge { border: 2px solid
 html:root:not([data-theme="none"]) #viewRank .tablebox, html:root:not([data-theme="none"]) #viewRank .tbox { border: 2px solid var(--cf-ink); border-radius: 16px; overflow: hidden; background: var(--cf-card); }
 html:root:not([data-theme="none"]) #viewRank .tf-na { color: var(--cf-mut); }
 
-/* Classements : fond bleu clair */
-html:root:not([data-theme="none"]) #viewRank .hlbox, html:root:not([data-theme="none"]) #viewRank .stand-w { background: #A9D2FF; border: 2px solid #101010; border-radius: 18px; color: #101010; }
-html:root:not([data-theme="none"]) #viewRank .hlbox { padding: 10px; overflow: hidden; }
-html:root:not([data-theme="none"]) #viewRank .hlbox > summary { color: #101010; font-weight: 800; }
-html:root:not([data-theme="none"]) #viewRank .stand-w { border: 0; border-radius: 12px; margin-top: 8px; }
-html:root:not([data-theme="none"]) #viewRank .stand-t { background: transparent; color: #101010; }
-html:root:not([data-theme="none"]) #viewRank .stand-t th { background: #101010; color: #FFD23F; }
-html:root:not([data-theme="none"]) #viewRank .stand-t td { background: transparent; color: #101010; border-bottom: 1px solid rgba(16,16,16,.22); }
-html:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.38); }
-html:root:not([data-theme="none"]) #viewRank .stand-t tr.me td { background: #FFD23F; }
+/* Classements : carte claire, lignes alternées */
+html:root:not([data-theme="none"]) #viewRank .hlbox { background: #FFFFFF; border: 1px solid #E3E6EE; border-radius: 18px; box-shadow: 0 6px 20px rgba(17, 24, 39, .06); color: #111827; padding: 0; overflow: hidden; margin-top: 14px; }
+html:root:not([data-theme="none"]) #viewRank .hlbox > summary { padding: 14px 14px 8px; font-weight: 800; font-size: 16px; color: #111827; }
+html:root:not([data-theme="none"]) #viewRank .stand-w { background: transparent; border: 0; border-radius: 0; margin-top: 0; padding: 0 4px; color: #111827; }
+html:root:not([data-theme="none"]) #viewRank .stand-t { background: transparent; color: #111827; }
+html:root:not([data-theme="none"]) #viewRank .stand-t th { background: transparent; color: #9CA3AF; }
+html:root:not([data-theme="none"]) #viewRank .stand-t td { background: transparent; color: #111827; border-top: 1px solid #F0F2F6; border-bottom: 0; padding-top: 9px; padding-bottom: 9px; }
+html:root:not([data-theme="none"]) #viewRank .stand-t tbody tr:nth-child(even) td { background: #F8F9FC; }
+html:root:not([data-theme="none"]) #viewRank .stand-t tr.me td { background: #FFF1C2; }
+html:root:not([data-theme="none"]) #viewRank .stand-t td:first-child { color: #6B7280; }
 html:root:not([data-theme="none"]) #viewRank .stand-t td * { color: inherit; }
-html:root:not([data-theme="none"]) #viewRank .hlbox :is(.tf-na, .zl, .z-leg, p) { color: #1A3350; }
-html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stand-w) { background: #1B2A3F; color: #F4F1EA; border-color: #A9D2FF; }
-html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
-html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
+html:root:not([data-theme="none"]) #viewRank .hlbox > :not(summary):not(.stand-w) { margin-left: 14px; margin-right: 14px; }
+html:root:not([data-theme="none"]) #viewRank .hlbox > :last-child { margin-bottom: 12px; }
+html:root:not([data-theme="none"]) #viewRank .hlbox :is(.tf-na, .zl, .z-leg, p) { color: #6B7280; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox { background: #141C25; border-color: #2B3641; box-shadow: none; color: #E7EDF1; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-w, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #E7EDF1; background-color: transparent; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t th { color: #7D8A96; background: transparent; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { border-top-color: #232D38; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .04); }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr.me td { background: rgba(255, 193, 7, .16); }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td:first-child { color: #93A1AD; }
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox :is(.tf-na, .zl, .z-leg, p) { color: #93A1AD; }
 
 
 /* Mes paris : sous-onglets, bouton + Pari, feuille, schéma montante */
@@ -4687,7 +4694,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T03:09';
+  var BUILD = '2026-12-24T03:11';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
