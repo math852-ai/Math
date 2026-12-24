@@ -2652,6 +2652,35 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var bd = badge(name); if (!url) return bd;
     return '<img class="' + (cls || 'lv-lg') + '" src="' + esc(url) + '" alt="" loading="lazy" data-bd="' + esc(bd) + '" onerror="this.outerHTML=this.getAttribute(\'data-bd\')">';
   }
+  // ----- Logos du foot (ESPN, liste des équipes par championnat, gardée 7 jours) et de la NHL -----
+  var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
+  function flgRefresh() {
+    clearTimeout(flgT);
+    flgT = setTimeout(function () { try { if ((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) refresh(); } catch (e) {} }, 400);
+  }
+  function flgLoad(code) {
+    if (FLG[code] || FLG_BUSY[code] || (FLG_FAIL[code] && Date.now() - FLG_FAIL[code] < 600000)) return;
+    try { var c = JSON.parse(localStorage.getItem('montante-flg-' + code) || 'null'); if (c && Date.now() - c.t < 604800000 && c.a && c.a.length) { FLG[code] = c.a; return; } } catch (e) {}
+    if (!SITE || typeof fetch !== 'function') return;
+    FLG_BUSY[code] = 1;
+    fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + code + '/teams?limit=200').then(function (r) { return r.json(); }).then(function (j) {
+      var a = [];
+      try { (((((j.sports || [])[0] || {}).leagues || [])[0] || {}).teams || []).forEach(function (t) { t = t.team || {}; var u = (t.logos && t.logos[0] && t.logos[0].href) || t.logo || ''; if (t.displayName && /^https?:/.test(u)) a.push([t.displayName, u.replace(/^http:/, 'https:')]); }); } catch (e) {}
+      FLG_BUSY[code] = 0;
+      if (!a.length) { FLG_FAIL[code] = Date.now(); return; }
+      FLG[code] = a; try { localStorage.setItem('montante-flg-' + code, JSON.stringify({ t: Date.now(), a: a })); } catch (e) {}
+      flgRefresh();
+    }).catch(function () { FLG_BUSY[code] = 0; FLG_FAIL[code] = Date.now(); });
+  }
+  function footLogo(name, lid) {
+    var code = LIVE_CODES[lid]; if (!code) return ''; flgLoad(code);
+    var arr = FLG[code]; if (!arr) return '';
+    var n = liveNorm(LIVE_ALIAS[name] || name), i;
+    for (i = 0; i < arr.length; i++) if (liveNorm(arr[i][0]) === n) return arr[i][1];
+    for (i = 0; i < arr.length; i++) if (liveSame(name, arr[i][0])) return arr[i][1];
+    return '';
+  }
+  function nhlLogo(code) { var m = { UTA: 'utah' }; return 'https://a.espncdn.com/i/teamlogos/nhl/500/' + (m[code] || String(code).toLowerCase()) + '.png'; }
   function dayLabel(t) {
     var key = dfKey.format(new Date(t));
     var today = dfKey.format(new Date());
@@ -2939,9 +2968,9 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var html = '<article class="mcard" data-open="' + m.id + '" style="--lc:' + m.l.color + '">' +
       '<div class="mc-head"><span>' + favBtn('f|' + m.l.id + '|' + m.h + '|' + m.a) + esc(dayLabel(m.t)) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</span><span class="mc-lg">' + sportIco('f', 'Football') + flag(m.l.id) + esc(m.l.name) + '</span></div>' +
       '<div class="lv" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>' +
-      '<div class="mc-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
+      '<div class="mc-teams"><div class="team">' + teamLg(footLogo(m.h, m.l.id), m.h, 'tm-lg') + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '</div>' +
       '<span class="vs">vs</span>' +
-      '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>' + last5Html(m.h, m.a) + venueHtml('f', m.h, m.l.id);
+      '<div class="team">' + teamLg(footLogo(m.a, m.l.id), m.a, 'tm-lg') + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '</div></div>' + last5Html(m.h, m.a) + venueHtml('f', m.h, m.l.id);
     if (o) {
       var tot = m.p[0] + m.p[1] + m.p[2];
       html += '<div class="pbar" role="img" aria-label="Chances : ' + esc(m.h) + ' ' + Math.round(m.p[0]) + ' %, nul ' + Math.round(m.p[1]) + ' %, ' + esc(m.a) + ' ' + Math.round(m.p[2]) + ' %">' +
@@ -3444,9 +3473,9 @@ td.pal { white-space: nowrap; font-weight: 800; }
     else if (m.x === 'b') { h = (m.el ? ELT : NBT)[m.g[1]][0]; a = (m.el ? ELT : NBT)[m.g[2]][0]; at = 'data-bopen="' + (m.el ? 1000 + m.i : m.i) + '"'; }
     else { h = m.h; a = m.a; at = 'data-open="' + m.id + '"'; }
     var st = y.state === 'post' ? 'Terminé' : sp === 'f' ? (y.ht ? 'Mi-temps' : String(y.clock || 'En cours')) : xClock(y.clock, m.el ? 'e' : sp) || 'En cours';
-    if (st.length > 16) st = st.replace(/\s*période$/, ' pér.').replace(/\s*quart-temps$/, ' QT');
+    st = st.replace(/\s*quart-temps/, ' QT').replace(/\s*période/, ' pér.');
     var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
-    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
+    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
   function renderLive(force) {
     var list = liveMatches();
@@ -3749,6 +3778,13 @@ td.pal { white-space: nowrap; font-weight: 800; }
       if (sg !== doneSig) { doneSig = sg; if (/^(matchs|today|nhl|nba|ol)$/.test(curKey)) refresh(); }
     } catch (e) {}
     try { renderLive(false); } catch (e) {}
+    try {
+      if (prefs.simple && !$('viewToday').hidden) {
+        var tsg = ''; for (var kq in LIVE) if (LIVE[kq].state !== 'pre') tsg += kq + LIVE[kq].state + LIVE[kq].sh + LIVE[kq].sa + LIVE[kq].clock + ';';
+        for (var kr in LIVEX) if (LIVEX[kr].state !== 'pre') tsg += kr + LIVEX[kr].state + LIVEX[kr].sh + LIVEX[kr].sa + LIVEX[kr].clock + ';';
+        if (tsg !== todaySig) { todaySig = tsg; renderToday(); }
+      }
+    } catch (e) {}
     try { autoSettle(); } catch (e) {}
     try { bkLiveRefresh(); } catch (e) {}
     var xs = document.querySelectorAll('.lvx');
@@ -4505,7 +4541,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:37';
+  var BUILD = '2026-12-24T02:39';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -4587,9 +4623,9 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var html = '<button type="button" class="back" id="mBack">← Tous les matchs</button>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:' + m.l.color + '" aria-label="Match">' +
       '<div class="det-meta">' + esc(m.l.name) + ' · ' + esc(day) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</div>' + venueHtml('f', m.h, m.l.id).replace('mc-venue', 'mc-venue det-venue') +
-      '<div class="det-teams"><div class="team">' + badge(m.h) + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '<span class="rk">' + (h ? ord(h.rank) + ' du classement' : '') + '</span></div>' +
+      '<div class="det-teams"><div class="team">' + teamLg(footLogo(m.h, m.l.id), m.h, 'tm-lg') + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '<span class="rk">' + (h ? ord(h.rank) + ' du classement' : '') + '</span></div>' +
       '<span class="vs">vs</span>' +
-      '<div class="team">' + badge(m.a) + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '<span class="rk">' + (a ? ord(a.rank) + ' du classement' : '') + '</span></div></div>';
+      '<div class="team">' + teamLg(footLogo(m.a, m.l.id), m.a, 'tm-lg') + '<span class="tn">' + esc(m.a) + '</span>' + star(m.a) + '<span class="rk">' + (a ? ord(a.rank) + ' du classement' : '') + '</span></div></div>';
     detMarkets = [];
     mkMatch = m.h + ' - ' + m.a;
     detLive = m; detX = null;
@@ -4857,7 +4893,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var ho = oddOf(g.p * 100), ao = oddOf((1 - g.p) * 100), hn = NT[g.h][0], an = NT[g.a][0];
     return '<article class="mcard" data-nopen="' + g.i + '" style="--lc:#7AD7FF">' +
       '<div class="mc-head"><span>' + favBtn('n|' + g.h + '|' + g.a) + esc(dfHour.format(new Date(g.t))) + '</span><span class="mc-lg">' + sportIco('n', 'Hockey sur glace') + 'NHL</span></div>' +
-      '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="mc-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
+      '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="mc-teams"><div class="team">' + teamLg(nhlLogo(g.h), g.h, 'tm-lg') + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '</div><span class="vs">vs</span><div class="team">' + teamLg(nhlLogo(g.a), g.a, 'tm-lg') + '<span class="tn">' + esc(an) + '</span>' + star(an) + '</div></div>' +
       last5Html(g.h, g.a, FORMN) + venueHtml('n', g.h) +
       '<div class="pbar" role="img" aria-label="Chances : ' + esc(hn) + ' ' + Math.round(g.p * 100) + ' %, ' + esc(an) + ' ' + Math.round((1 - g.p) * 100) + ' %"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + ((1 - g.p) * 100).toFixed(1) + '%"></i></div>' +
       '<div class="pbar-l"><span><b>' + Math.round(g.p * 100) + ' %</b> ' + esc(hn) + '</span><span>' + esc(an) + ' <b>' + Math.round((1 - g.p) * 100) + ' %</b></span></div>' +
@@ -4897,8 +4933,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var th = NT[g.h], ta = NT[g.a], hn = th[0], an = ta[0], pa = 1 - g.p;
     var html = '<button type="button" class="back" id="nBack">← Tous les matchs NHL</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#7AD7FF"><div class="det-meta">NHL · ' + esc(dayLabel(g.t)) + ' · ' + esc(dfHour.format(new Date(g.t))) + '</div>' + venueHtml('n', g.h).replace('mc-venue', 'mc-venue det-venue') +
-      '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="det-teams"><div class="team">' + badge(g.h) + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '<span class="rk">' + ord(th[2]) + ' ' + (th[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
-      '<div class="team">' + badge(g.a) + '<span class="tn">' + esc(an) + '</span>' + star(an) + '<span class="rk">' + ord(ta[2]) + ' ' + (ta[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
+      '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="det-teams"><div class="team">' + teamLg(nhlLogo(g.h), g.h, 'tm-lg') + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '<span class="rk">' + ord(th[2]) + ' ' + (th[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
+      '<div class="team">' + teamLg(nhlLogo(g.a), g.a, 'tm-lg') + '<span class="tn">' + esc(an) + '</span>' + star(an) + '<span class="rk">' + ord(ta[2]) + ' ' + (ta[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (g.p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
       '<div class="det-leg"><span class="l-h">' + Math.round(g.p * 100) + ' %</span><span class="l-a">' + Math.round(pa * 100) + ' %</span></div></section>';
     detMarkets = [];
@@ -5770,7 +5806,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   }
 
   // ===== Aujourd'hui =====
-  var todayList = [];
+  var todayList = [], todaySig = '';
 
   function mustWatch(items, days) {
     var ds = days.slice(0, 2);
@@ -5824,11 +5860,19 @@ td.pal { white-space: nowrap; font-weight: 800; }
   var todayOff = 0, allMode = false;
   // ----- Aujourd'hui, mode simple : une ligne par match (heure, équipes), on touche pour ouvrir -----
   function tdRow(it, i) {
-    var h, a, at;
-    if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; }
-    else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; }
-    else { h = it.h; a = it.a; at = 'data-bopen="' + (it.el ? 1000 + it.x.i : it.x.i) + '"'; if (!it.el) { h = NBT[it.h][0]; a = NBT[it.a][0]; } }
-    return '<button type="button" class="lv-row" ' + at + '><span class="lv-st">' + esc(dfHour.format(new Date(it.t))) + '</span><span class="lv-h">' + esc(h) + '</span>' + (it.k === 'b' && !it.el ? teamLg(nbaLogo(it.h), h) : badge(h)) + '<b class="lvr-sc">vs</b>' + (it.k === 'b' && !it.el ? teamLg(nbaLogo(it.a), a) : badge(a)) + '<span class="lv-a">' + esc(a) + '</span></button>';
+    var h, a, at, hl = '', al = '', x = null, sp = it.k === 'f' ? 'f' : it.k === 'n' ? 'n' : 'b';
+    if (it.k === 'f') { h = it.h; a = it.a; at = 'data-open="' + it.id + '"'; hl = footLogo(h, it.l.id); al = footLogo(a, it.l.id); x = liveFind(it.h, it.a); }
+    else if (it.k === 'n') { h = NT[it.g.h][0]; a = NT[it.g.a][0]; at = 'data-nopen="' + it.g.i + '"'; hl = nhlLogo(it.g.h); al = nhlLogo(it.g.a); x = LIVEX['n:' + it.g.h + '-' + it.g.a]; }
+    else if (it.el) { h = it.h; a = it.a; at = 'data-bopen="' + (1000 + it.x.i) + '"'; x = LIVEX['e:' + it.x.g[1] + '-' + it.x.g[2]]; }
+    else { h = NBT[it.h][0]; a = NBT[it.a][0]; at = 'data-bopen="' + it.x.i + '"'; hl = nbaLogo(it.h); al = nbaLogo(it.a); x = LIVEX['b:' + it.h + '-' + it.a]; }
+    var started = x && (x.state === 'in' || x.state === 'post'), st, sc = 'vs';
+    if (started) {
+      sc = esc(x.sh) + ' – ' + esc(x.sa);
+      st = x.state === 'post' ? 'Terminé' : sp === 'f' ? (x.ht ? 'Mi-temps' : String(x.clock || 'En cours')) : xClock(x.clock, it.el ? 'e' : sp) || 'En cours';
+      st = st.replace(/\s*quart-temps/, ' QT').replace(/\s*période/, ' pér.');
+    } else st = dfHour.format(new Date(it.t));
+    var lg = function (u, n) { return teamLg(/^https?:\/\//.test(u || '') ? String(u).replace(/^http:/, 'https:') : '', n, 'lv-lg'); };
+    return '<button type="button" class="lv-row' + (started && x.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(hl, h) + '<b class="lvr-sc">' + sc + '</b>' + lg(al, a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
   function renderToday() {
     var now = Date.now(), items = [];
