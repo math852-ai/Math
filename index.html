@@ -3478,9 +3478,14 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
     return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h">' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + esc(y.sh) + ' – ' + esc(y.sa) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a">' + esc(a) + '</span></button>';
   }
+  function ldbgTxt() {
+    var o = [];
+    ['b', 'n'].forEach(function (sp) { var d = LDBG[sp]; if (d) o.push((sp === 'b' ? 'NBA' : 'NHL') + ' : ' + (d.n < 0 ? 'pas de réponse' : d.n + ' reçus, ' + d.ok + ' lus') + (d.err ? ' (' + d.err + ')' : '')); });
+    return o.length ? 'Scores ' + o.join(' · ') + '.' : 'Scores : pas encore interrogés.';
+  }
   function renderLive(force) {
     var list = liveMatches();
-    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : '') + (m.x ? '' : ''); }).join('|') + '#' + favM.join(',') + '#' + liveSport;
+    var sig = list.map(function (m) { return m.id + m.live.sh + m.live.sa + m.live.clock + m.live.state + (m.live.ht ? 'h' : '') + (m.x ? '' : ''); }).join('|') + '#' + favM.join(',') + '#' + liveSport + '#' + (SITE ? ldbgTxt() : '');
     var nIn = list.filter(function (m) { return m.live.state === 'in'; }).length;
     var dot = $('liveDot'); if (dot) dot.hidden = !nIn;
     var lc = $('liveCnt'); if (lc) lc.textContent = nIn ? String(nIn) : '';
@@ -3509,7 +3514,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       });
       html += groups.map(function (g) { return '<h3 class="lv-gh">' + esc(g.n) + '</h3><div class="lv-box">' + g.r.join('') + '</div>'; }).join('');
     }
-    if (SITE) html += '<p class="hint m-foot">Touche une ligne pour ouvrir le match, avec les cotes et les stats. Score et minute viennent d’une source non officielle et peuvent avoir un peu de retard.</p>';
+    if (SITE) html += '<p class="hint m-foot">' + ldbgTxt() + '<br>Touche une ligne pour ouvrir le match, avec les cotes et les stats. Score et minute viennent d’une source non officielle et peuvent avoir un peu de retard.</p>';
     $('viewLive').innerHTML = html;
     try { livePaint(); } catch (e) {}
   }
@@ -3638,24 +3643,28 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var n = { UTAH: 'UTA', TBL: 'TB', NJD: 'NJ', LAK: 'LA', SJS: 'SJ', WAS: 'WSH' }; return n[ab] || ab;
   }
   var XURL = { n: 'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard', b: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard' };
+  var LDBG = {};
   function livePollX() {
     var now = Date.now(), need = { n: false, b: false };
     NHL_GAMES.forEach(function (g) { if (g.t - now < 1800000 && now - g.t < 12600000) need.n = true; });
     NBA_GAMES.forEach(function (g) { var t = Date.parse(g[0]); if (t - now < 1800000 && now - t < 12600000) need.b = true; });
     ['n', 'b'].forEach(function (sp) {
       if (!need[sp]) return;
+      var dbg = LDBG[sp] = { t: Date.now(), n: -1, ok: 0, err: '' };
       fetch(XURL[sp]).then(function (r) { return r.json(); }).then(function (j) {
+        dbg.n = (j.events || []).length;
         (j.events || []).forEach(function (ev) {
           try {
             var c = ev.competitions[0], h = null, a = null;
             c.competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
             if (!h || !a) return;
             var hk = xab(sp, h.team.abbreviation), ak = xab(sp, a.team.abbreviation);
+            dbg.ok++;
             LIVEX[sp + ':' + hk + '-' + ak] = { id: ev.id, sp: sp, h: hk, a: ak, lh: h.team.logo || '', la: a.team.logo || '', sh: h.score, sa: a.score, state: ev.status.type.state, clock: ev.status.type.shortDetail || ev.status.displayClock || '' };
-          } catch (e) {}
+          } catch (e) { dbg.err = String(e && e.message || e).slice(0, 60); }
         });
-        livePaint();
-      }).catch(function () {});
+        try { livePaint(); } catch (e) { dbg.err = 'paint ' + String(e && e.message || e).slice(0, 50); }
+      }).catch(function (e) { dbg.err = 'réseau ' + String(e && e.message || e).slice(0, 50); });
     });
   }
 
@@ -4543,7 +4552,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:45';
+  var BUILD = '2026-12-24T02:49';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
