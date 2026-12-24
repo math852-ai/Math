@@ -1423,6 +1423,26 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .stand-t .rk-lg { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .ol-top .rk-lg, .ol-top img.lv-lg { width: 64px; height: 64px; object-fit: contain; flex: none; }
 .rk-pend { display: inline-flex; flex: none; }
+.sct { background: var(--surface, #fff); border: 1px solid var(--line, #dfe3ea); border-radius: 14px; overflow: hidden; }
+.sc-hd, .sc-r { display: grid; grid-template-columns: 40px minmax(0, 1fr) 72px minmax(0, 1fr); align-items: center; gap: 4px; padding: 8px 10px; }
+.sc-hd { font-weight: 800; font-size: 12.5px; border-bottom: 1px solid var(--line, #edf0f4); }
+.sc-hl > span, .sc-al > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.sc-hl { display: flex; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+.sc-al { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.sc-mid { text-align: center; font: 700 10px ui-monospace, Menlo, monospace; color: var(--muted, #9ca3af); }
+.sc-lg, .sct .badge { width: 22px; height: 22px; flex: none; object-fit: contain; font-size: 8px; letter-spacing: 0; }
+.sc-q { background: rgba(120, 130, 150, .12); font: 800 10.5px ui-monospace, Menlo, monospace; letter-spacing: .08em; color: var(--muted, #6b7280); padding: 5px 12px; text-transform: uppercase; }
+.sc-r { border-top: 1px solid var(--line, #f1f3f7); min-height: 40px; }
+.sc-q + .sc-r { border-top: 0; }
+.sc-t { font: 600 11.5px ui-monospace, Menlo, monospace; color: var(--muted, #9ca3af); }
+.sc-s { text-align: center; font: 700 14px ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.sc-s b { font-weight: 800; }
+.sc-l { text-align: right; min-width: 0; } .sc-rr { text-align: left; min-width: 0; }
+.sc-l small, .sc-rr small { display: block; font: 600 10.5px sans-serif; overflow-wrap: normal; color: var(--muted, #6b7280); margin-top: 2px; }
+.sc-pt { display: inline-block; min-width: 34px; text-align: center; padding: 3px 7px; border-radius: 99px; font: 800 13px ui-monospace, Menlo, monospace; }
+.sp1 { background: rgba(120, 130, 150, .2); color: var(--ink, #374151); }
+.sp2 { background: rgba(37, 99, 235, .16); color: #2563eb; }
+.sp3 { background: #1d4ed8; color: #fff; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4372,6 +4392,30 @@ td.pal { white-space: nowrap; font-weight: 800; }
     rp.forEach(function (r) { t = t.replace(r[0], r[1]); });
     return t + as;
   }
+  // Évolution du score au basket : tableau avec une colonne par équipe (+1, +2, +3) et le score qui monte
+  function bkScoreTable(pl, y) {
+    var ph = 0, pa = 0, it = [];
+    pl.forEach(function (q) {
+      var hs = parseInt(q.homeScore, 10), as = parseInt(q.awayScore, 10);
+      if (isNaN(hs) || isNaN(as)) return;
+      var dh = hs - ph, da = as - pa, side = dh > 0 ? 'H' : da > 0 ? 'A' : '', n = dh > 0 ? dh : da;
+      ph = hs; pa = as;
+      if (!side || n < 1 || n > 4) side = side || '';
+      var tx = String(q.text || q.shortText || ''), m = tx.match(/^(.*?) (?:makes|made|scores)\b/i), w = m ? m[1] : '';
+      var wt = w.split(' ').filter(Boolean); if (wt.length > 1) w = /^(Jr\.?|Sr\.?|II|III|IV)$/i.test(wt[wt.length - 1]) && wt.length > 2 ? wt[wt.length - 2] + ' ' + wt[wt.length - 1] : wt[wt.length - 1];
+      it.push({ p: (q.period && q.period.number) || 0, c: (q.clock && q.clock.displayValue) || '', side: side, n: n, hs: hs, as: as, w: w });
+    });
+    if (!it.length) return '';
+    var hn = (NBT[y.h] && NBT[y.h][0]) || y.h, an = (NBT[y.a] && NBT[y.a][0]) || y.a;
+    var hl = teamLg(y.lh || nbaLogo(y.h), hn, 'sc-lg'), al = teamLg(y.la || nbaLogo(y.a), an, 'sc-lg');
+    var html = '<div class="sct"><div class="sc-hd"><span></span><div class="sc-hl"><span>' + esc(hn) + '</span>' + hl + '</div><span class="sc-mid">SCORE</span><div class="sc-al">' + al + '<span>' + esc(an) + '</span></div></div>', last = null;
+    it.slice(-40).reverse().forEach(function (r) {
+      if (r.p !== last) { last = r.p; html += '<div class="sc-q">' + (r.p > 4 ? 'Prolongation' : 'QT ' + (r.p || '')) + '</div>'; }
+      var pill = r.side ? '<span class="sc-pt sp' + Math.min(3, r.n) + '">+' + r.n + '</span>' + (r.w ? '<small>' + esc(r.w) + '</small>' : '') : '';
+      html += '<div class="sc-r"><span class="sc-t">' + esc(r.c) + '</span><span class="sc-l">' + (r.side === 'H' ? pill : '') + '</span><span class="sc-s"><b>' + r.hs + '</b> – ' + r.as + '</span><span class="sc-rr">' + (r.side === 'A' ? pill : '') + '</span></div>';
+    });
+    return html + '</div>';
+  }
   function xExtra(j, y) {
     var out = '';
     try {
@@ -4381,7 +4425,9 @@ td.pal { white-space: nowrap; font-weight: 800; }
       var pl = [];
       if (bk) pl = ((j && j.plays) || []).filter(function (q) { return q.scoringPlay; });
       else { pl = (j && j.scoringPlays) || []; if (!pl.length) pl = ((j && j.plays) || []).filter(function (q) { return q.scoringPlay; }); }
-      if (pl.length) {
+      if (pl.length && bk && bkScoreTable(pl, y)) {
+        out += '<section class="dsec" data-mcg="resume" style="--bar:var(--c-win)"><h3 class="dsec-t">Évolution du score</h3>' + bkScoreTable(pl, y) + '<p class="hint">Chaque panier marqué, du plus récent au plus ancien. Source non officielle.</p></section>';
+      } else if (pl.length) {
         var rows = pl.slice(-30).reverse().map(function (q) {
           var per = q.period && (q.period.displayValue || q.period.number), ck = q.clock && q.clock.displayValue;
           var hs = q.homeScore, as = q.awayScore;
@@ -4618,7 +4664,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T03:00';
+  var BUILD = '2026-12-24T03:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
