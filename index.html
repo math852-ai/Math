@@ -1386,6 +1386,10 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .mt-ladder i { display: block; font-style: normal; font-size: 10px; opacity: .7; }
 .mt-ladder em { flex: none; font-style: normal; font-size: 10px; font-weight: 800; }
 #bkTop .tiles { display: none; }
+.bk-live { margin: 8px 0 2px; padding: 8px 10px; border: 2px solid #101010; border-radius: 10px; background: #A9D2FF; color: #101010; font-size: 13px; line-height: 1.45; }
+.bk-live:empty { display: none; }
+.bk-live .ok { color: #0B6B38; font-weight: 800; }
+.bk-live .ko { color: #B3261E; font-weight: 800; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -3705,6 +3709,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     } catch (e) {}
     try { renderLive(false); } catch (e) {}
     try { autoSettle(); } catch (e) {}
+    try { bkLiveRefresh(); } catch (e) {}
     var xs = document.querySelectorAll('.lvx');
     for (var q = 0; q < xs.length; q++) {
       var xe = xs[q], y = LIVEX[xe.getAttribute('data-sp') + ':' + xe.getAttribute('data-h') + '-' + xe.getAttribute('data-a')], xt = '';
@@ -4459,7 +4464,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T01:48';
+  var BUILD = '2026-12-24T01:52';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5375,7 +5380,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
   var PTS_RE = /(\d+(?:[.,]\d+)?)\s*\+?\s*(?:pts?|points?)\b/;
   var PL_ALIAS = { wemby: 'wembanyama', lebron: 'james', bron: 'james', giannis: 'antetokounmpo', luka: 'doncic', sga: 'gilgeous', shai: 'gilgeous', ant: 'edwards', kd: 'durant', steph: 'curry', jokic: 'jokic', embiid: 'embiid', ja: 'morant', zion: 'williamson', wolves: 'timberwolves', sixers: 'philadelphia' };
   var PL_STOP = { points: 1, point: 1, pts: 1, marque: 1, marquer: 1, plus: 1, moins: 1, gagne: 1, gagnent: 1, victoire: 1, vainqueur: 1, emporte: 1, equipe: 1, son: 1, ses: 1, win: 1, team: 1, match: 1, joueur: 1, au: 1, avec: 1, pour: 1, dans: 1, les: 1, des: 1, que: 1, qui: 1, nba: 1, minimum: 1, mini: 1, total: 1, over: 1 };
-  function nbaPtsVerdict(text, j) {
+  function nbaPtsPick(text, j) {
     var pk = nrm(text), m = PTS_RE.exec(pk); if (!m || / ou /.test(' ' + pk + ' ')) return null;
     var need = parseFloat(m[1].replace(',', '.')), strict = /(plus de|over)/.test(pk) && need === Math.floor(need) || need !== Math.floor(need);
     var toks = pk.replace(PTS_RE, ' ').replace(/\d+/g, ' ').split(' ').filter(function (w) { return w.length >= 2; }).map(function (w) { return PL_ALIAS[w] || w; }).filter(function (w) { return w.length >= 3 && !PL_STOP[w]; });
@@ -5385,12 +5390,16 @@ td.pal { white-space: nowrap; font-weight: 800; }
         var ip = (g.labels || []).indexOf('PTS'); if (ip < 0) return;
         (g.athletes || []).forEach(function (a) {
           var parts = nrm(a.athlete && a.athlete.displayName).split(' ');
-          if (toks.some(function (w) { return parts.indexOf(w) >= 0 || (w.length >= 5 && parts.some(function (q) { return q.indexOf(w) === 0; })); })) found.push({ t: t.team || {}, pts: parseInt((a.stats || [])[ip], 10) || 0 });
+          if (toks.some(function (w) { return parts.indexOf(w) >= 0 || (w.length >= 5 && parts.some(function (q) { return q.indexOf(w) === 0; })); })) found.push({ nm: (a.athlete && a.athlete.displayName) || '', t: t.team || {}, pts: parseInt((a.stats || [])[ip], 10) || 0 });
         });
       });
     });
     if (found.length !== 1) return null;
-    var f = found[0], okPts = strict ? f.pts > need : f.pts >= need;
+    return { pk: pk, need: need, strict: strict, f: found[0], j: j };
+  }
+  function nbaPtsVerdict(text, j) {
+    var P = nbaPtsPick(text, j); if (!P) return null;
+    var pk = P.pk, need = P.need, strict = P.strict, f = P.f, okPts = strict ? f.pts > need : f.pts >= need;
     if (!okPts) return 'lost';
     if (!/(gagne|gagnent|victoire|emporte|win)/.test(pk)) return 'won';
     var comp = (((j.header || {}).competitions || [])[0] || {}).competitors || [], mine = String(f.t.id || '');
@@ -5407,6 +5416,59 @@ td.pal { white-space: nowrap; font-weight: 800; }
     return String((wc.team && wc.team.id) || wc.id) === want ? 'won' : 'lost';
   }
   var PTSBOX = {};
+
+  // ----- Affichage du match lié à un pari « points d'un joueur » (score, points du joueur, équipe) -----
+  function tnm(t) { return (t && (t.shortDisplayName || t.displayName || t.name || t.location)) || ''; }
+  function nbaPtsInfo(text, j) {
+    var P = nbaPtsPick(text, j); if (!P) return null;
+    var comp = (((j.header || {}).competitions || [])[0]) || {}, cs = comp.competitors || [], mine = String(P.f.t.id || ''), me = null, ot = null;
+    cs.forEach(function (c) { if (String((c.team && c.team.id) || c.id) === mine) me = c; else ot = c; });
+    if (!me || !ot) return null;
+    var back = me, opp = ot;
+    if (/(gagne|gagnent|victoire|emporte|win)/.test(P.pk)) {
+      var ow = nrm(tnm(ot.team)).split(' ').filter(function (w) { return w.length >= 4; }), mw = nrm(tnm(me.team) + ' ' + (P.f.t.displayName || '')).split(' ').filter(function (w) { return w.length >= 4; });
+      var hitO = ow.some(function (w) { return (' ' + P.pk + ' ').indexOf(' ' + w + ' ') >= 0; }), hitM = mw.some(function (w) { return (' ' + P.pk + ' ').indexOf(' ' + w + ' ') >= 0; });
+      if (hitO && !hitM) { back = ot; opp = me; }
+    } else back = null;
+    var st = (comp.status || {}).type || {}, fin = st.completed === true || st.state === 'post';
+    var sc = function (c) { return parseInt(c.score, 10) || 0; };
+    var line1 = esc(tnm(me.team)) + ' <b>' + sc(me) + '</b> – <b>' + sc(ot) + '</b> ' + esc(tnm(ot.team)) + ' · ' + esc(fin ? 'Terminé' : (st.shortDetail || 'En cours'));
+    var nm = P.f.nm || '';
+    var okP = P.strict ? P.f.pts > P.need : P.f.pts >= P.need;
+    var line2 = '<span class="' + (okP ? 'ok' : '') + '">' + (nm ? esc(nm.split(' ').slice(-1)[0]) : 'Joueur') + ' : <b>' + P.f.pts + '</b> / ' + esc(String(P.need).replace('.', ',')) + ' pts' + (okP ? ' ✓' : '') + '</span>';
+    if (back) {
+      var d = sc(back) - sc(opp), bn = esc(tnm(back.team));
+      line2 += ' · <span class="' + (fin ? (d > 0 ? 'ok' : 'ko') : '') + '">' + (fin ? bn + (d > 0 ? ' a gagné' : ' a perdu') : d > 0 ? bn + ' devant de ' + d + ' pts' : d < 0 ? bn + ' derrière de ' + (-d) + ' pts' : 'égalité') + '</span>';
+    }
+    return '<div>' + line1 + '</div><div>' + line2 + '</div>';
+  }
+  var PTSLV = {}, PTSLB = {};
+  function bkLiveRefresh() {
+    try {
+      if (!SITE || typeof fetch !== 'function') return;
+      var els = document.querySelectorAll('.bk-live[data-id]'); if (!els.length) return;
+      var gms = []; for (var k in LIVEX) if (LIVEX[k].sp === 'b' && LIVEX[k].id && LIVEX[k].state !== 'pre') gms.push(LIVEX[k]);
+      if (!gms.length) return;
+      var paint = function () {
+        var byId = {}; bkBets().forEach(function (b) { byId[b.id] = b; });
+        for (var i = 0; i < els.length; i++) {
+          var b = byId[els[i].getAttribute('data-id')]; if (!b || (b.sport && b.sport !== 'Basket')) continue;
+          for (var g = 0; g < gms.length; g++) {
+            var c = PTSLV[gms[g].id + gms[g].state]; if (!c) continue;
+            var h = null; try { h = nbaPtsInfo(b.pick || b.label, c.j); } catch (e) {}
+            if (h) { els[i].innerHTML = h; break; }
+          }
+        }
+      };
+      gms.forEach(function (y) {
+        var key = y.id + y.state, c = PTSLV[key];
+        if (c && (y.state === 'post' || Date.now() - c.t < 25000)) return;
+        if (PTSLB[key]) return; PTSLB[key] = 1;
+        fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) { PTSLV[key] = { j: j, t: Date.now() }; PTSLB[key] = 0; paint(); }).catch(function () { PTSLB[key] = 0; });
+      });
+      paint();
+    } catch (e) {}
+  }
   function autoPoints() {
     if (!SITE || typeof fetch !== 'function') return;
     var fin = []; for (var k in LIVEX) if (LIVEX[k].state === 'post' && LIVEX[k].sp === 'b' && LIVEX[k].id) fin.push(LIVEX[k]);
@@ -5476,7 +5538,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     try { var np = bs.filter(function (b) { return b.res === 'pending'; }), eng = 0; np.forEach(function (b) { eng += b.stake || 0; }); $('bkSum').innerHTML = bs.length ? '<span><b>' + np.length + '</b> en cours · <b>' + (bs.length - np.length) + '</b> réglés</span><span>' + (np.length ? esc(money(eng)) + ' engagés' : '') + '</span>' : ''; } catch (e) {}
     $('bkList').innerHTML = shown.length ? shown.map(function (b) {
       var gain = b.res === 'won' ? b.stake * (b.odds - 1) : b.res === 'lost' ? -b.stake : 0;
-      var lab = esc(b.label || 'Pari'), tg = [b.btype, b.comp, b.book].filter(Boolean), head = '<div class="bk-top"><b>' + lab + '</b><small>' + esc(fmtDay(b.at)) + (b.sport ? ' · ' + esc(b.sport) : '') + '</small></div>' + (b.pick ? '<p class="bk-pick">' + esc(b.pick) + '</p>' : '') + (tg.length ? '<div class="bk-tags">' + tg.map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : '') +
+      var lab = esc(b.label || 'Pari'), tg = [b.btype, b.comp, b.book].filter(Boolean), head = '<div class="bk-top"><b>' + lab + '</b><small>' + esc(fmtDay(b.at)) + (b.sport ? ' · ' + esc(b.sport) : '') + '</small></div>' + (b.pick ? '<p class="bk-pick">' + esc(b.pick) + '</p>' : '') + (PTS_RE.test(nrm(b.pick || b.label)) && (!b.sport || b.sport === 'Basket') ? '<div class="bk-live" data-id="' + esc(b.id) + '"></div>' : '') + (tg.length ? '<div class="bk-tags">' + tg.map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : '') +
         '<div class="bk-nums"><span>Cote ' + esc(fmtOdd(b.odds)) + '</span><span>Mise ' + esc(money(b.stake)) + '</span>' + (b.res === 'pending' ? '<span>Gain possible ' + esc(money(b.stake * (b.odds - 1))) + '</span>' : '') + '</div>';
       var act;
       if (b.res === 'pending') act = '<button type="button" class="bk-b w" data-bk-res="won" data-id="' + esc(b.id) + '">Gagné</button><button type="button" class="bk-b l" data-bk-res="lost" data-id="' + esc(b.id) + '">Perdu</button><button type="button" class="bk-b" data-bk-res="void" data-id="' + esc(b.id) + '">Remboursé</button>';
@@ -5489,6 +5551,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     }).join('');
     if (document.activeElement !== $('bkStop')) $('bkStop').value = stop > 0 ? fmtIn(stop) : '';
     renderBankStats(bs);
+    try { bkLiveRefresh(); } catch (e) {}
   }
   function renderBankStats(bs) {
     var done = bs.filter(function (b) { return b.res === 'won' || b.res === 'lost'; }).sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
