@@ -1362,6 +1362,30 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank :is(.hlbox, .stan
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .hlbox > summary, html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t td { color: #F4F1EA; }
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-child(even) td { background: rgba(255,255,255,.07); }
 
+
+/* Mes paris : sous-onglets, bouton + Pari, feuille, schéma montante */
+.bk-sub { display: flex; border: 2px solid var(--cf-ink, #101010); border-radius: 12px; overflow: hidden; margin: 0 0 12px; background: var(--cf-card, #fff); }
+.bk-sub button { flex: 1 1 0; min-height: 46px; border: 0; background: transparent; color: var(--cf-ink, #101010); font: 800 14px var(--font-body); cursor: pointer; }
+.bk-sub button.on { background: var(--cf-ink, #101010); color: var(--bg, #fff); }
+.bk-sum { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 10px; padding: 0 2px; font-size: 12px; color: var(--muted, #4B5365); }
+.bk-sum b { color: var(--cf-ink, #101010); }
+.bk-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 50; height: 52px; padding: 0 20px 0 14px; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; border: 2px solid #101010; background: #FFD23F; color: #101010; box-shadow: 0 3px 0 #101010; font: 800 15px var(--font-body); cursor: pointer; }
+.bk-fab span { font-size: 26px; line-height: 1; }
+#viewBank .bk-sheet { display: none; }
+#viewBank .bk-sheet.open { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; max-height: 88vh; overflow-y: auto; margin: 0; border-radius: 20px 20px 0 0; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); background: var(--cf-card, #fff); }
+#viewBank .bk-sheet[hidden] { display: none; }
+.bk-back { position: fixed; inset: 0; z-index: 85; background: rgba(16, 16, 16, .55); }
+.bk-grab { width: 44px; height: 5px; border-radius: 3px; background: #c4c9d6; margin: 0 auto 10px; }
+.bk-sh-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
+.bk-x { border: 0; background: transparent; color: inherit; font: 800 14px var(--font-body); text-decoration: underline; min-height: 44px; padding: 0 4px; cursor: pointer; }
+body.bk-lock { overflow: hidden; }
+td.pal { white-space: nowrap; font-weight: 800; }
+.mt-ladder { display: flex; align-items: center; gap: 2px; margin: 10px 0 2px; }
+.mt-ladder span { flex: 1 1 0; min-width: 0; padding: 6px 2px; text-align: center; background: #fff; color: #101010; border: 2px solid #101010; border-radius: 10px; }
+.mt-ladder b { display: block; font-size: 13px; }
+.mt-ladder i { display: block; font-style: normal; font-size: 10px; opacity: .7; }
+.mt-ladder em { flex: none; font-style: normal; font-size: 10px; font-weight: 800; }
+#bkTop .tiles { display: none; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1445,8 +1469,10 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       </form>
       <p class="hint">C’est l’argent que tu mets de côté pour parier. Elle monte et descend à chaque pari que tu clôtures.</p>
     </section>
-    <section class="tracker" id="bkAddBox" hidden>
-      <div class="trk-eyebrow">Ajouter un pari</div>
+    <div class="bk-back" id="bkBack" hidden></div>
+    <section class="tracker bk-sheet" id="bkAddBox" hidden>
+      <div class="bk-grab" aria-hidden="true"></div>
+      <div class="bk-sh-head"><div class="trk-eyebrow">Nouveau pari</div><button type="button" class="bk-x" id="bkClose">Fermer</button></div>
       <form id="bkForm" class="betform bkf" autocomplete="off">
         <div class="bkf-seg" role="group" aria-label="Type de pari"><button type="button" class="on" data-bt="Simple">Simple</button><button type="button" data-bt="Combiné">Combiné</button></div>
         <div class="field"><label for="bkSport">Sport</label><select id="bkSport" class="fld"><option value="">Non précisé</option><option>Foot</option><option>Tennis</option><option>Basket</option><option>Rugby</option><option>Hockey</option><option>Autre</option></select></div>
@@ -1463,10 +1489,15 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       <p class="hint err" id="bkErr" role="alert" hidden></p>
     </section>
     <div id="bkBody" hidden>
-      <h3 class="mday">Mes paris</h3>
+      <div class="bk-sub" id="bkSub" role="group" aria-label="Mes paris"><button type="button" class="on" data-bks="p" aria-pressed="true">Paris</button><button type="button" data-bks="r" aria-pressed="false">Réglages</button></div>
+      <div id="bkPaneP">
       <div id="bkFlt" class="bk-flt" role="group" aria-label="Filtrer mes paris"></div>
+      <div id="bkSum" class="bk-sum"></div>
       <div id="bkList"></div>
-      <details class="adv"><summary>Dépôts et retraits</summary>
+      <button type="button" class="bk-fab" id="bkFab" aria-label="Ajouter un pari"><span>+</span>Pari</button>
+      </div>
+      <div id="bkPaneR" hidden>
+      <details class="adv" open><summary>Dépôts et retraits</summary>
         <div class="tracker"><form id="bkMoveForm" class="betform" autocomplete="off">
           <div class="field"><label for="bkMoveAmt">Montant (€)</label><input id="bkMoveAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="50"></div>
           <div class="field"><label for="bkMoveType">Type</label><select id="bkMoveType" class="fld"><option value="dep">Dépôt (j’ajoute)</option><option value="ret">Retrait (je sors)</option></select></div>
@@ -1474,7 +1505,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
         </form></div>
         <div id="bkMoves"></div>
       </details>
-      <details class="adv"><summary>Bilan et statistiques</summary><div id="bkStats"></div></details>
+      <details class="adv" id="bkStatsBox" hidden><summary>Bilan et statistiques</summary><div id="bkStats"></div></details>
       <details class="adv"><summary>Alerte de perte</summary>
         <div class="tracker"><form id="bkStopForm" class="betform" autocomplete="off">
           <div class="field"><label for="bkStop">Me prévenir si je perds (% de ma bankroll de départ)</label><input id="bkStop" type="text" inputmode="decimal" autocomplete="off" placeholder="30"></div>
@@ -1490,6 +1521,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
           <p class="hint" id="bkBackupMsg" role="status"></p>
         </div>
       </details>
+      </div>
     </div>
   </div>
 
@@ -1499,6 +1531,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     <summary>Qu’est-ce qu’une montante ?</summary>
     <p>Une montante, c’est une série de paris où tu <b>rejoues le gain</b> du pari précédent. Tu commences avec une petite mise. Si le pari passe, tu remets tout (mise + gain) sur le pari suivant, et ainsi de suite. À chaque palier gagné, la somme grossit.</p>
     <p><b>Exemple à la cote 1,50 :</b> à chaque palier, tu multiplies ce que tu as par la cote.<br>Palier 1 : 10 € × 1,50 = <b>15 €</b>.<br>Palier 2 : tu remets les 15 €, 15 € × 1,50 = <b>22,50 €</b>.<br>Palier 3 : tu remets les 22,50 €, 22,50 € × 1,50 = <b>33,75 €</b>.<br>Plus tu enchaînes, plus la somme monte vite.</p>
+    <div class="mt-ladder" aria-label="Exemple à la cote 1,50"><span><b>10 €</b><i>mise</i></span><em>×1,5</em><span><b>15 €</b><i>palier 1</i></span><em>×1,5</em><span><b>22,50 €</b><i>palier 2</i></span><em>×1,5</em><span><b>33,75 €</b><i>palier 3</i></span></div>
     <p><b>Le risque :</b> il suffit d’un seul pari perdu pour que la série s’arrête. Tu perds alors ce que tu avais engagé depuis le début de la série (ou ce que tu n’avais pas mis de côté). Plus il y a de paliers, plus la chance de tous les gagner est faible.</p>
     <p><b>Mettre de côté :</b> tu peux sécuriser une partie du gain à chaque palier. Tu gagnes moins au final, mais tu perds moins si ça s’arrête.</p>
   </details>
@@ -1570,7 +1603,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
 
     <div class="tablebox">
       <table>
-        <thead><tr><th>Pari</th><th class="mcell">Match</th><th>Cote</th><th>Mise</th><th>Retour si gagné</th><th>Résultat</th><th>Net</th><th aria-label="Supprimer"></th></tr></thead>
+        <thead><tr><th>Palier</th><th class="mcell">Match</th><th>Cote</th><th>Mise</th><th>Retour si gagné</th><th>Résultat</th><th>Net</th><th aria-label="Supprimer"></th></tr></thead>
         <tbody id="betRows"></tbody>
       </table>
     </div>
@@ -1993,7 +2026,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).join('');
       var match = b.label ? esc(b.label) : '<span style="color:var(--tk-muted)">–</span>';
       if (b.sport) match += '<small>' + esc(b.sport) + '</small>';
-      return '<tr class="' + b.res + '"><td>' + rn + '</td>' +
+      return '<tr class="' + b.res + '"><td class="pal">Palier ' + rn + '</td>' +
         '<td class="mcell">' + match + '</td>' +
         '<td>' + b.odds.toLocaleString('fr-FR', { minimumFractionDigits: 2 }) + '</td>' +
         '<td>' + esc(money(b.stake)) + '</td>' +
@@ -4426,7 +4459,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T01:21';
+  var BUILD = '2026-12-24T01:42';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5428,7 +5461,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     if (stop > 0 && lossPct >= stop) al = '<div class="strip-al bad" role="status">Tu as perdu ' + pct1(lossPct) + ' de ta bankroll de départ (limite : ' + pct1(stop) + '). Fais une pause.</div>';
     else if (stop > 0 && lossPct >= stop * 0.8) al = '<div class="strip-al warn" role="status">Tu approches de ta limite de perte (' + pct1(stop) + ' de ta bankroll de départ).</div>';
     $('bkTop').innerHTML = '<div class="trk-eyebrow">Ma bankroll</div><div class="trk-net ' + (c.bank >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank)) + '</div>' +
-      '<div class="trk-netlabel">Départ ' + esc(money(c.start)) + (c.moves ? ' · dépôts et retraits ' + esc(signed(c.moves)) : '') + '</div>' +
+      '<div class="trk-netlabel">Départ ' + esc(money(c.start)) + (c.moves ? ' · dépôts et retraits ' + esc(signed(c.moves)) : '') + ' · Bénéfice <b>' + esc(signed(c.net)) + '</b></div>' +
       (bkEditing ? '<form id="bkEditForm" class="betform" autocomplete="off"><div class="field"><label for="bkEditAmt">Ma bankroll de départ (€)</label><input id="bkEditAmt" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtIn(c.start)) + '"></div><div class="bk-act"><button type="submit" class="bk-b w">Enregistrer</button><button type="button" class="bk-b" id="bkEditCancel">Annuler</button></div><p class="hint">Ça change le montant de départ. Tes paris et tes dépôts restent, et la bankroll se recalcule.</p></form>' : '<button type="button" class="bk-b" id="bkEditBtn" style="margin-top:8px">Modifier ma bankroll de départ</button>') +
       '<div class="tiles">' +
       '<div class="tile ' + (c.net >= 0 ? 't-win' : 't-pend') + '"><div class="tv">' + esc(signed(c.net)) + '</div><div class="tl">Bénéfice net' + (c.staked > 0 ? ' · ' + esc(pct1(roi)) : '') + '</div></div>' +
@@ -5440,6 +5473,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     var fl = [['all', 'Tous'], ['pending', 'En cours'], ['won', 'Gagnés'], ['lost', 'Perdus']];
     $('bkFlt').innerHTML = fl.map(function (f) { return '<button type="button" class="bk-fc' + (bkFilter === f[0] ? ' on' : '') + '" data-bkf="' + f[0] + '" aria-pressed="' + (bkFilter === f[0]) + '">' + f[1] + '</button>'; }).join('');
     var shown = bkFilter === 'all' ? bs : bs.filter(function (b) { return b.res === bkFilter; });
+    try { var np = bs.filter(function (b) { return b.res === 'pending'; }), eng = 0; np.forEach(function (b) { eng += b.stake || 0; }); $('bkSum').innerHTML = bs.length ? '<span><b>' + np.length + '</b> en cours · <b>' + (bs.length - np.length) + '</b> réglés</span><span>' + (np.length ? esc(money(eng)) + ' engagés' : '') + '</span>' : ''; } catch (e) {}
     $('bkList').innerHTML = shown.length ? shown.map(function (b) {
       var gain = b.res === 'won' ? b.stake * (b.odds - 1) : b.res === 'lost' ? -b.stake : 0;
       var lab = esc(b.label || 'Pari'), tg = [b.btype, b.comp, b.book].filter(Boolean), head = '<div class="bk-top"><b>' + lab + '</b><small>' + esc(fmtDay(b.at)) + (b.sport ? ' · ' + esc(b.sport) : '') + '</small></div>' + (b.pick ? '<p class="bk-pick">' + esc(b.pick) + '</p>' : '') + (tg.length ? '<div class="bk-tags">' + tg.map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : '') +
@@ -5556,6 +5590,25 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewRank .stand-t tr:nth-c
     if (r) bkUpdate(b.getAttribute('data-id'), { res: r, auto: r === 'pending' ? 2 : 0 });
     else if (d) bkDelete(d);
   });
+
+
+  // ===== Mes paris : sous-onglets Paris / Réglages, feuille « Nouveau pari » =====
+  (function () {
+    var sub = $('bkSub'), pp = $('bkPaneP'), pr = $('bkPaneR'), sheet = $('bkAddBox'), back = $('bkBack');
+    if (!sub || !pp || !pr || !sheet) return;
+    function pane(w) {
+      pp.hidden = w !== 'p'; pr.hidden = w !== 'r';
+      var bs = sub.querySelectorAll('button'); for (var i = 0; i < bs.length; i++) { var on = bs[i].getAttribute('data-bks') === w; bs[i].className = on ? 'on' : ''; bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    }
+    sub.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('button[data-bks]') : null; if (b) pane(b.getAttribute('data-bks')); });
+    function open(v) { sheet.classList.toggle('open', v); back.hidden = !v; document.body.classList.toggle('bk-lock', v); if (v) { try { $('bkLabel').focus(); } catch (e) {} } }
+    $('bkFab').addEventListener('click', function () { open(true); });
+    $('bkClose').addEventListener('click', function () { open(false); });
+    back.addEventListener('click', function () { open(false); });
+    $('bkForm').addEventListener('submit', function () { setTimeout(function () { if ($('bkErr').hidden) open(false); }, 60); });
+    var go = $('bkSaveGo'); if (go) go.addEventListener('click', function () { pane('r'); }, true);
+    window.addEventListener('hashchange', function () { open(false); });
+  })();
 
   // ===== Sauvegarde et restauration : un code à copier / coller (site uniquement) =====
   (function () {
