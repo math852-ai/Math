@@ -1456,6 +1456,15 @@ td.pal { white-space: nowrap; font-weight: 800; }
 
 #viewRank .stand-t.st-vnd td.nm, #viewRank .stand-t.st-vnd th.nm { width: 30px; min-width: 0; padding-left: 2px; padding-right: 2px; text-align: center; }
 #viewRank .stand-t.st-vnd .stn-b { font-size: 14px; }
+
+#viewRank .stand-t.st-vnd { table-layout: fixed; width: 100%; }
+#viewRank .stand-t.st-vnd th:first-child, #viewRank .stand-t.st-vnd td:first-child { width: 36px; }
+#viewRank .stand-t.st-vnd th:last-child, #viewRank .stand-t.st-vnd td:last-child { width: 34px; }
+#viewRank .stand-t.st-vnd td:nth-child(2) { overflow: hidden; }
+#viewRank .stand-t.st-vnd .stn { display: flex; align-items: center; gap: 5px; min-width: 0; }
+#viewRank .stand-t.st-vnd .stn-b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; letter-spacing: -.01em; text-align: left; }
+#viewRank .stand-t.st-vnd .badge, #viewRank .stand-t.st-vnd .rk-lg { width: 24px; height: 24px; font-size: 8.5px; flex: none; }
+#viewRank .stand-t.st-vnd td.nm, #viewRank .stand-t.st-vnd th.nm { width: 23px; font-size: 12.5px; padding-left: 0; padding-right: 0; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4738,7 +4747,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T09:25';
+  var BUILD = '2026-12-24T09:28';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
