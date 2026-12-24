@@ -4340,6 +4340,29 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (out) out += '<p class="hint" data-mcg="joueurs">' + (bk ? 'Min = minutes jouées, Pts = points, Reb = rebonds, Pas = passes décisives, Int = interceptions, Ctr = contres, BP = balles perdues. Tirs, 3 pts et LF = réussis-tentés.' : 'B = buts, P = passes, T = tirs, ME = mises en échec, TB = tirs bloqués, Pén = minutes de pénalité, Min = temps de glace.') + ' Source non officielle.</p>';
     return out;
   }
+  // Texte des actions (ESPN, en anglais) traduit en français
+  function frPlay(t, bk) {
+    t = String(t || '').replace(/\s+/g, ' ').trim();
+    var as = '';
+    t = t.replace(/\s*\((.+?) assists\)\s*$/i, function (m, n) { as = ' · passe de ' + n; return ''; });
+    if (bk) {
+      var m = t.match(/^(.*?) makes (.*)$/i);
+      if (m) {
+        var rest = m[2], name = m[1], fr = rest.match(/free throw (\d+) of (\d+)/i);
+        if (fr) return name + ' réussit un lancer franc (' + fr[1] + ' sur ' + fr[2] + ')' + as;
+        var ft = rest.match(/(\d+)-foot/i), three = /three point/i.test(rest);
+        var types = [[/alley.?oop dunk/i, 'alley-oop'], [/driving layup/i, 'lay-up en pénétration'], [/layup/i, 'lay-up'], [/dunk/i, 'dunk'], [/hook shot|hook/i, 'tir en crochet'], [/tip shot|putback/i, 'tap-in'], [/step.?back/i, 'tir en reculant'], [/pull.?up/i, 'tir en retrait'], [/fade.?away/i, 'tir en fadeaway'], [/floating|floater/i, 'tir flottant'], [/jumper|jump shot|jumpshot/i, 'tir à mi-distance'], [/bank/i, 'tir à la planche']], ty = '';
+        for (var i = 0; i < types.length; i++) if (types[i][0].test(rest)) { ty = types[i][1]; break; }
+        if (three && (!ty || ty === 'tir à mi-distance')) ty = 'tir';
+        if (!ty) ty = /two point|shot/i.test(rest) ? 'tir' : rest;
+        var d = ft ? ', ' + (parseInt(ft[1], 10) * 0.3048).toFixed(1).replace('.', ',') + ' m' : '';
+        return name + ' marque ' + (three ? 'un 3 points' : 'un panier') + ' (' + ty + d + ')' + as;
+      }
+    }
+    var rp = [[/ assisted by /i, ' · passe de '], [/ and /g, ' et '], [/wrist shot/i, 'tir du poignet'], [/slap shot/i, 'lancer frappé'], [/snap shot/i, 'tir sec'], [/backhand/i, 'revers'], [/tip-in|deflection/i, 'déviation'], [/power play/i, 'avantage numérique'], [/short.handed/i, 'infériorité numérique'], [/empty net/i, 'filet vide'], [/ from (\d+) ft/i, function (a, n) { return ' de ' + (parseInt(n, 10) * 0.3048).toFixed(1).replace('.', ',') + ' m'; }], [/ scores? (?:a |an )?/i, ' marque un ']];
+    rp.forEach(function (r) { t = t.replace(r[0], r[1]); });
+    return t + as;
+  }
   function xExtra(j, y) {
     var out = '';
     try {
@@ -4353,8 +4376,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
         var rows = pl.slice(-30).reverse().map(function (q) {
           var per = q.period && (q.period.displayValue || q.period.number), ck = q.clock && q.clock.displayValue;
           var hs = q.homeScore, as = q.awayScore;
-          var tx = String(q.text || q.shortText || '').replace(/\s+/g, ' ');
-          var tag = (bk ? 'Q' : 'P') + (q.period && q.period.number ? q.period.number : '');
+          var tx = frPlay(q.text || q.shortText || '', bk);
+          var tag = (bk ? 'QT' : 'P') + (q.period && q.period.number ? q.period.number : '');
           return '<li class="tl-goal"><b class="tl-m">' + esc(ck || '') + '</b><i class="tl-d"></i><div><strong>' + esc(y.h) + ' ' + esc(hs === undefined ? '' : hs) + ' – ' + esc(as === undefined ? '' : as) + ' ' + esc(y.a) + '</strong><small>' + esc((per ? tag + ' · ' : '') + tx) + '</small></div></li>';
         });
         out += '<section class="dsec" data-mcg="resume" style="--bar:var(--c-win)"><h3 class="dsec-t">Évolution du score</h3><ol class="tl">' + rows.join('') + '</ol><p class="hint">' + (bk ? 'Chaque panier marqué, du plus récent au plus ancien.' : 'Chaque but, du plus récent au plus ancien.') + ' Source non officielle.</p></section>';
@@ -4586,7 +4609,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T02:58';
+  var BUILD = '2026-12-24T02:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
