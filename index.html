@@ -4459,7 +4459,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T01:42';
+  var BUILD = '2026-12-24T01:48';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5100,7 +5100,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
     if (bkMode === 'bank' && bkSettings()) {
       var c = bkCalc(), wr = c.w + c.l > 0 ? Math.round(c.w / (c.w + c.l) * 100) + ' %' : '–';
       $('strip').innerHTML = '<button type="button" class="strip-in" aria-label="Ouvrir mes paris">' +
-        '<div class="st"><span>Bankroll</span><b>' + esc(money(c.bank)) + '</b></div>' +
+        '<div class="st"><span>Solde actuel</span><b>' + esc(money(c.bank - c.pend)) + '</b></div>' +
         '<div class="st"><span>Bénéfice net</span><b>' + esc(signed(c.net)) + '</b></div>' +
         '<div class="st"><span>Engagé</span><b>' + esc(money(c.pend)) + '</b></div>' +
         '<div class="st"><span>Réussite</span><b>' + wr + '</b></div></button>';
@@ -5460,8 +5460,8 @@ td.pal { white-space: nowrap; font-weight: 800; }
     var lossPct = c.start > 0 ? -(c.net) / c.start * 100 : 0, stop = c.st.stop || 0, al = '';
     if (stop > 0 && lossPct >= stop) al = '<div class="strip-al bad" role="status">Tu as perdu ' + pct1(lossPct) + ' de ta bankroll de départ (limite : ' + pct1(stop) + '). Fais une pause.</div>';
     else if (stop > 0 && lossPct >= stop * 0.8) al = '<div class="strip-al warn" role="status">Tu approches de ta limite de perte (' + pct1(stop) + ' de ta bankroll de départ).</div>';
-    $('bkTop').innerHTML = '<div class="trk-eyebrow">Ma bankroll</div><div class="trk-net ' + (c.bank >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank)) + '</div>' +
-      '<div class="trk-netlabel">Départ ' + esc(money(c.start)) + (c.moves ? ' · dépôts et retraits ' + esc(signed(c.moves)) : '') + ' · Bénéfice <b>' + esc(signed(c.net)) + '</b></div>' +
+    $('bkTop').innerHTML = '<div class="trk-eyebrow">Solde actuel</div><div class="trk-net ' + (c.bank - c.pend >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank - c.pend)) + '</div>' +
+      '<div class="trk-netlabel">Bankroll de départ ' + esc(money(c.start + c.moves)) + (c.pend > 0 ? ' · Engagé ' + esc(money(c.pend)) : '') + ' · Bénéfice <b>' + esc(signed(c.net)) + '</b></div>' +
       (bkEditing ? '<form id="bkEditForm" class="betform" autocomplete="off"><div class="field"><label for="bkEditAmt">Ma bankroll de départ (€)</label><input id="bkEditAmt" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtIn(c.start)) + '"></div><div class="bk-act"><button type="submit" class="bk-b w">Enregistrer</button><button type="button" class="bk-b" id="bkEditCancel">Annuler</button></div><p class="hint">Ça change le montant de départ. Tes paris et tes dépôts restent, et la bankroll se recalcule.</p></form>' : '<button type="button" class="bk-b" id="bkEditBtn" style="margin-top:8px">Modifier ma bankroll de départ</button>') +
       '<div class="tiles">' +
       '<div class="tile ' + (c.net >= 0 ? 't-win' : 't-pend') + '"><div class="tv">' + esc(signed(c.net)) + '</div><div class="tl">Bénéfice net' + (c.staked > 0 ? ' · ' + esc(pct1(roi)) : '') + '</div></div>' +
