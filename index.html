@@ -478,6 +478,7 @@ details.adv[open] { padding-bottom: 14px; }
 
 /* ---------- Match en direct (style Match center) + compos ---------- */
 .info-new { display: inline-block; font: 700 11px var(--font-body); letter-spacing: .04em; text-transform: uppercase; color: #fff; background: #D9467A; border-radius: 999px; padding: 2px 8px; margin-right: 4px; }
+html:root :is(#viewInfo, #gate) .info-soon.info-new{background:#6B3FE0;color:#fff;margin-left:4px}
 .bk-save { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: space-between; margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(56,152,236,.12); border: 1px solid rgba(56,152,236,.3); font-size: 13px; line-height: 1.4; }
 .bk-save span { flex: 1 1 200px; min-width: 0; }
 .bk-bkbtns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
@@ -5164,7 +5165,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T21:59';
+  var BUILD = '2026-12-25T22:14';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7030,7 +7031,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     };
     html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
     html += '<div id="liveX"></div>';
-    html += '<p class="hint m-foot">Bilans après la 19e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente : pas encore disponible pour l’Euroligue. Compos, stats des joueurs et direct : en essai, selon la source officielle.</p>';
+    html += '<p class="hint m-foot">Bilans après la 19e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. Forme récente : pas encore disponible pour l’Euroligue.</p>';
     detX = { sp: 'e', h: g[1], a: g[2] }; detLive = null; liveXKey = '';
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
@@ -7423,23 +7424,24 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
       '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
       li('match', G, '<b>Suivre les matchs</b> : foot, basket (NBA et Euroligue) et hockey, avec les probabilités et des cotes estimées.') +
-      li('rank', G, '<b>Le tennis, bientôt</b> : classements ATP et WTA, tournois, matchs et fiches joueurs arrivent. Le bouton « Tennis (prochainement) » est dans Matchs.') +
-      li('match', G, '<b>Le direct et la page d’un match</b> : score, buteurs et passeurs en direct (sur le site), puis cotes, forme des équipes et meilleurs marqueurs.') +
+      li('rank', G, '<b>Le tennis</b> <span class="info-new info-soon">Bientôt</span><br>Classements ATP et WTA, tournois, matchs et fiches joueurs arrivent. Le bouton « Tennis (prochainement) » est dans Matchs.') +
+      li('match', G, '<b>Le direct et la page d’un match</b> : score, buteurs et passeurs en direct' + (SITE ? '' : ' (sur le site)') + ', puis cotes, forme des équipes et meilleurs marqueurs.') +
       li('rank', G, '<b>Buteurs et passeurs</b> : une rubrique dans chaque classement de championnat.') +
-      li('info', G, '<b>Mes équipes</b> : choisis tes équipes favorites, puis le filtre « ★ Mes équipes » ne garde que leurs matchs.') +
+      li('info', G, '<b>Mes équipes</b> : choisis tes équipes favorites. Tu retrouves leurs prochains matchs dans « Mon équipe », et le filtre « ★ Mes équipes » ne garde que leurs matchs.') +
       li('ticket', G, '<b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.') +
-      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » a trois onglets : Bankroll, Montante et Simulateur. Il garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Les paris que tu as joués sont aussi réglés tout seuls à la fin du match (vainqueur et buteur).' : '')) +
+      li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » a trois onglets : Bankroll, Montante et Simulateur. Il garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Tes paris en cours s’affichent sur Aujourd’hui et sur Direct avec le score. À la fin du match, en foot, NBA et NHL, le vainqueur et le buteur au foot sont validés tout seuls. Pour les combinés, le nombre de buts et la plupart des autres, l’appli te demande de confirmer.' : '')) +
       li('rank', G, '<b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.') +
-      li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats qui comptent, avec un filtre pour tes équipes favorites.') +
+      li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats, avec des filtres et le lien vers la source quand il y en a un.') +
+      (SITE ? li('info', G, '<span class="info-new">Nouveau</span> <b>L’installer comme une appli</b> : ajoute le site à ton écran d’accueil pour l’ouvrir en un geste. Il se met à jour quand tu changes de page.') : '') +
       '</ul></section>' +
       '<section class="info-c" style="--ic:' + B + '"><h3>Bon à savoir</h3><ul class="info-l">' +
       li('info', B, 'Les cotes sont indicatives. Vérifie toujours celle de ton bookmaker avant de miser.') +
       li('info', B, 'Les probabilités sont des estimations, pas des certitudes. Aucun pari n’est sûr.') +
       li('info', B, 'L’appli ne prend aucun pari et n’est liée à aucun bookmaker.') +
-      li('info', B, 'Euroligue : la forme des équipes, les compos et le direct ne sont pas encore disponibles.') +
+      li('info', B, SITE ? 'Euroligue : le direct, les compos et les stats des joueurs sont disponibles. Il manque encore la forme des équipes.' : 'Euroligue : le direct, les compos et les stats des joueurs sont sur le site. La forme des équipes n’est pas encore disponible.') +
       li('info', B, 'Une montante, c’est rejouer ses gains pari après pari. L’explication est en haut de l’onglet Montante.') +
       li('info', B, 'Un bouton en haut permet de passer en mode sombre.') +
-      li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.' + (SITE ? ' Pour ne rien perdre, fais une sauvegarde depuis « Mes paris ».' : '')) +
+      li('info', B, SITE ? 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues. Pour ne rien perdre, fais une sauvegarde depuis « Mes paris ».' : 'Tes paris sont enregistrés dans ton compte et personne d’autre ne les voit.') +
       '</ul></section>' +
       '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Ceci n’est pas un site de paris</h3>' +
       '<p class="iw-lead"><b>Coup d’envoi ne prend aucune mise.</b> Ici, tu ne peux ni miser, ni gagner, ni perdre d’argent : les paris que tu crées sont des simulations, ceux que tu notes sont de simples notes. L’appli ne te dit jamais quoi jouer et ne promet aucun gain.</p>' +
