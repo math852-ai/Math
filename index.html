@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><!--app--><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coup d’envoi"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#EEF1F6"><link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-375x667-2.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-375x812-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-390x844-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-393x852-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-402x874-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-414x896-2.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-414x896-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-420x912-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-428x926-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-430x932-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-440x956-3.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-820x1180-2.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-834x1194-2.png"><link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-1024x1366-2.png"><script>if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});(function(){var r=document.documentElement,f=function(){var m=document.querySelector('meta[name="theme-color"]'),b=document.body&&getComputedStyle(document.body).backgroundColor;if(m&&b&&b!=='rgba(0, 0, 0, 0)')m.content=b};new MutationObserver(f).observe(r,{attributes:true,attributeFilter:['data-mode','data-theme']});window.addEventListener('load',f)})()</script><!--/app--></head><body>
 <title>MONTANTE</title>
 <meta name="claude:search" content="Rubrique OL (Olympique Lyonnais) avec ses trois prochains matchs, sa forme et ses actualités. Suivi de paris sportifs et simulateur de montante, avec une page des matchs de football européens (Ligue 1, Premier League, Liga, Serie A, Bundesliga) et leurs cotes approximatives. Côté montante, plusieurs montantes avec leur bilan, chaque pari noté avec match, sport, cote et mise, une courbe du bilan net et les retraits de gains. En dessous, un simulateur donne le gain possible, la chance d'aller au bout et la perte maximale.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1780,6 +1780,23 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   html body #mpSwitch .sub svg { display: none; }
   html body nav.tabs .tl-l { font-size: 9px; letter-spacing: -.02em; }
 }
+/* Appli sur l'écran d'accueil */
+.ap-card { position: relative; background: var(--surface); color: var(--ink); border: 1.5px solid #FF7A45; border-radius: 18px; padding: 16px; margin: 12px 0; }
+.ap-card[hidden], .ap-card:not(.all):has(+ #viewToday[hidden]) { display: none; }
+.ap-top { display: flex; align-items: center; gap: 12px; padding-right: 40px; }
+.ap-top img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
+.ap-top b { display: block; font-size: 16px; line-height: 1.25; }
+.ap-top span { display: block; margin-top: 3px; font-size: 13px; line-height: 1.35; color: var(--muted); }
+.ap-x { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted); font-size: 22px; cursor: pointer; }
+.ap-card ol { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: ap; display: grid; gap: 12px; }
+.ap-card li { counter-increment: ap; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 14.5px; line-height: 1.4; }
+.ap-card li::before { content: counter(ap); width: 26px; height: 26px; border-radius: 50%; background: #FF7A45; color: #101010; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 8px; padding: 0 16px; border: 0; border-radius: 12px; background: #FF7A45; color: #101010; font: 700 15px var(--font-body); cursor: pointer; }
+.ap-btn.alt { background: transparent; color: var(--ink); border: 1.5px solid var(--line); }
+.ap-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.ap-msg { margin: 8px 0 0; font-size: 13.5px; font-weight: 600; }
+.ap-msg:empty { display: none; }
+.ap-share { display: inline-block; vertical-align: -4px; width: 18px; height: 20px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1816,6 +1833,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   </div>
 
   <div id="strip" class="strip" hidden></div>
+  <div id="appCard" class="ap-card" hidden></div>
   <div id="viewToday" hidden></div>
   <div id="viewSearch" hidden></div>
   <div id="viewOL" hidden></div>
@@ -5110,7 +5128,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T11:51';
+  var BUILD = '2026-12-25T12:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6370,6 +6388,63 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     });
     ta.addEventListener('input', function () { armed = false; });
     info();
+  })();
+  // ===== Appli sur l'écran d'accueil (site uniquement) =====
+  (function () {
+    var card = $('appCard'); if (!SITE || !card) return;
+    var alone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+    var has = function () { return bkBets().length > 0 || all.length > 0; };
+    var top = function (t, u) { return '<button type="button" class="ap-x" data-ap="x" aria-label="Fermer">×</button><div class="ap-top"><img src="icons/icon-180.png" alt="" width="52" height="52"><div><b>' + t + '</b><span>' + u + '</span></div></div>'; };
+    var say = function (t) { var m = card.querySelector('.ap-msg'); if (m) m.textContent = t; };
+    var share = '<svg class="ap-share" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12V2M5.5 5 9 1.6 12.5 5M5 8H3v10h12V8h-2"/></svg>';
+    var prompt = null;
+    if (alone) card.classList.add('all');
+    function show() {
+      var h = '';
+      if (alone) {
+        if (has() || get('ce-app-ok')) { card.hidden = true; return; }
+        h = top('Récupère tes paris', 'L’appli démarre vide : elle ne voit pas les données de Safari.') +
+          '<p style="margin:12px 0 0;font-size:14.5px;line-height:1.4">Dans Safari, ouvre le site et touche « Copier mes données ». Reviens ici, puis touche « Coller mes données ».</p><div class="ap-row"><button type="button" class="ap-btn" data-ap="paste">Coller mes données</button><button type="button" class="ap-btn alt" data-ap="x">Commencer à zéro</button></div><p class="ap-msg" role="status"></p>';
+      } else {
+        if (get('ce-app-non') || !(ios || prompt)) { card.hidden = true; return; }
+        h = top('Coup d’envoi sur ton écran d’accueil', 'En plein écran, comme une vraie appli.') + '<ol>' +
+          (has() ? '<li><div>Copie tes paris pour les retrouver dans l’appli.<br><button type="button" class="ap-btn" data-ap="copy">Copier mes données</button><p class="ap-msg" role="status"></p></div></li>' : '') +
+          (prompt ? '<li><div>Installe l’appli.<br><button type="button" class="ap-btn" data-ap="inst">Installer</button></div></li>' :
+            '<li><div>Dans Safari, touche <b>Partager</b> ' + share + ' (parfois caché dans le menu « … »), puis <b>Sur l’écran d’accueil</b> et <b>Ajouter</b>.</div></li>') +
+          (has() ? '<li><div>Ouvre l’appli et touche <b>Coller mes données</b>.</div></li>' : '') + '</ol>';
+      }
+      card.innerHTML = h; card.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); prompt = e; show(); });
+    window.addEventListener('appinstalled', function () { card.hidden = true; });
+    card.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-ap]') : null; if (!b) return;
+      var k = b.getAttribute('data-ap');
+      if (k === 'x') { set(alone ? 'ce-app-ok' : 'ce-app-non', '1'); card.hidden = true; }
+      else if (k === 'inst' && prompt) { prompt.prompt(); }
+      else if (k === 'copy') { $('bkCopy').click(); setTimeout(function () { say(/^Code copié/.test($('bkBackupMsg').textContent) ? 'C’est copié. Passe à l’étape 2.' : 'La copie n’a pas marché. Va dans Mes paris, puis « Sauvegarder mes données ».'); }, 400); }
+      else if (k === 'paste') {
+        var ko = function () { say('Je n’ai pas pu lire la copie. Va dans Mes paris, puis « Sauvegarde et restauration », et colle le code dans la case.'); };
+        try {
+          navigator.clipboard.readText().then(function (t) {
+            if (!/^\s*MONT1\./.test(t || '')) { say('Je ne trouve pas tes données dans la copie. Refais « Copier mes données » dans Safari, puis reviens ici.'); return; }
+            $('bkBackup').value = t; $('bkBackup').dispatchEvent(new Event('input'));
+            $('bkRestore').click(); if (/trouvée/.test($('bkBackupMsg').textContent)) $('bkRestore').click();
+            say($('bkBackupMsg').textContent);
+          }, ko);
+        } catch (x) { ko(); }
+      }
+    });
+    // Retour dans l'appli après plus de 30 minutes : on recharge pour avoir la dernière version, sauf si une saisie est en cours
+    var gone = 0;
+    if (alone) document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') { gone = Date.now(); return; }
+      var ae = document.activeElement, open = document.querySelector('.bk-sheet.open') || (ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName));
+      if (gone && Date.now() - gone > 1800000 && !open && navigator.onLine !== false) location.reload();
+    });
+    try { show(); } catch (e) { card.hidden = true; }
   })();
   function setMode(m) { bkMode = m; try { localStorage.setItem('montante-mode', m); } catch (e) {} showView('montante'); }
   $('mpBank').addEventListener('click', function () { setMode('bank'); });
