@@ -5128,7 +5128,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T12:53';
+  var BUILD = '2026-12-25T16:37';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5159,6 +5159,36 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       } else if (!force) { lastRef = new Date(); var u0 = $('updTxt'); if (u0 && u0.textContent !== 'Actualisation…') u0.textContent = updLabel(); }
       else if (force) { var u = $('updTxt'); lastRef = new Date(); actusRefresh(); if (u) u.textContent = updLabel('Déjà à jour.'); standPoll(); formPoll(); livePoll(); }
     }).catch(function () {});
+  }
+  // À chaque changement de page : scores en direct, classements, et nouvelle version du site s'il y en a une
+  var navT = { live: 0, el: 0, stand: 0, head: 0 }, navTag = '', navKey = '';
+  function navBusy() {
+    var ae = document.activeElement, sl = $('slip');
+    return !!document.querySelector('.bk-sheet.open') || !!(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) || !!(sl && !sl.hidden && sl.offsetHeight) || /^(montante|sim)$/.test(curKey);
+  }
+  function navHead() {
+    fetch(location.pathname, { method: 'HEAD', cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) return;
+      var g = r.headers.get('etag') || r.headers.get('last-modified') || ''; if (!g) return;
+      lastRef = new Date(); var u = $('updTxt'); if (u && u.textContent !== 'Actualisation…') u.textContent = updLabel();
+      if (!navTag) { navTag = g; return; }
+      if (g === navTag || navBusy()) return;
+      return fetch(location.pathname + '?c=' + Date.now(), { cache: 'no-store' }).then(function (q) { return q.text(); }).then(function (t) {
+        var m = /var BUILD = '([^']+)'/.exec(t), seen = ''; try { seen = sessionStorage.getItem('montante-rlb') || ''; } catch (e) {}
+        if (!m || m[1] === BUILD) { navTag = g; return; }
+        if (seen === m[1] || navBusy()) return;
+        try { sessionStorage.setItem('montante-rlb', m[1]); } catch (e) { return; }
+        siteReload();
+      });
+    }).catch(function () {});
+  }
+  function navRefresh() {
+    if (!SITE || typeof fetch !== 'function' || curKey === navKey) return;
+    var first = !navKey, now = Date.now(); navKey = curKey; if (first) { setTimeout(navHead, 3000); return; }
+    if (now - navT.live > 4000) { navT.live = now; try { livePoll(); } catch (e) {} }
+    if (now - navT.el > 4000) { navT.el = now; try { elLivePoll(); } catch (e) {} }
+    if (curKey === 'rank' && now - navT.stand > 60000) { navT.stand = now; try { standPoll(); } catch (e) {} }
+    if (now - navT.head > 8000) { navT.head = now; navHead(); }
   }
   var shareM = null;
   var SITE_URL = 'https://math852-ai.github.io/Math/';
@@ -7267,6 +7297,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     applySearch(v, det, ndet || (bi >= 0 ? {} : null));
     markSlip();
     try { if (location.hash.slice(1) !== target) location.hash = target; } catch (e) {}
+    try { navRefresh(); } catch (e) {}
   }
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -7297,7 +7328,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     if (SITE) { $('updTxt').textContent = 'Actualisation…'; checkNew(true); setTimeout(function () { if ($('updTxt').textContent === 'Actualisation…') { lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel(); } }, 4000); }
     else { try { refresh(); } catch (e) {} lastRef = new Date(); actusRefresh(); $('updTxt').textContent = updLabel('Page actualisée.'); }
   });
-  if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun ? 'ol' : location.hash.slice(1));
+  if (gateNeeded()) { showView('today'); openGate(); } else showView(firstRun && !location.hash ? 'ol' : location.hash.slice(1));
 
   startDb();
 })();
