@@ -1704,6 +1704,9 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
 .tn-list b { font-size: 15.5px; color: var(--ink); }
 .tn-list span { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
 .tn-note { margin: 4px 2px 8px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
+html body #subBar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+html body #subBar .sub { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 6px 4px; line-height: 1.15; white-space: normal; }
+html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -5011,7 +5014,7 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T02:22';
+  var BUILD = '2026-12-25T02:25';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
