@@ -1113,7 +1113,7 @@ html body #subBar .sub, html body #mpSwitch .sub { border-color: var(--sc); back
 html body #subBar .sub[aria-pressed="true"], html body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); color: #fff; }
 html body #subBar .sub[aria-pressed="true"]::before, html body #mpSwitch .sub[aria-pressed="true"]::before { content: none; }
 html body #subBar { gap: 6px; } html body #subBar .sub { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
-#subTennis { --sc: #12A150; } .sub-soon { opacity: .75; border-style: dashed !important; cursor: default; } .sub-soon span { font-weight: 500; font-size: 12px; opacity: .85; }
+#subTennis { --sc: #12A150; } .sub-soon { opacity: .85; border-style: dashed !important; } .sub-soon span { font-weight: 500; font-size: 12px; opacity: .85; }
 #tabAll { --sc: #6B4EFF; } #subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
 #mpSwitch .sub { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 14px; }
 #mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; } #mpSim { --sc: #B7791F; }
@@ -1680,6 +1680,30 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button{c
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.on{background:var(--s-line);color:var(--s-g);box-shadow:none}
 html[data-mode="dark"] .lv-box { background: #1A1D24; border-color: #3A3F4A; }
 html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); color: #F4F1EA; }
+.tn-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 14px 14px 14px; margin: 0 0 10px; color: #fff; isolation: isolate; background: #05070C; box-shadow: 0 10px 28px rgba(5,7,12,.45); }
+.tn-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(55% 60% at 86% 14%, rgba(201,242,58,.30), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px); }
+.tn-ball { position: absolute; right: 18px; top: 12px; width: 46px; height: 46px; border-radius: 50%; z-index: 1; background: radial-gradient(circle at 35% 30%, #F6FF8A, #C9E22E 60%, #9BB81A); box-shadow: 0 0 28px rgba(201,242,58,.8); overflow: hidden; }
+.tn-ball::before, .tn-ball::after { content: ""; position: absolute; width: 120%; height: 120%; border: 2.5px solid rgba(255,255,255,.8); border-radius: 50%; top: -10%; }
+.tn-ball::before { left: -78%; }
+.tn-ball::after { right: -78%; }
+.tn-pill { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 8px; color: #C9F23A; font: 800 11px var(--font-body); letter-spacing: .18em; text-transform: uppercase; padding: 0; margin: 4px 0 18px; }
+.tn-pill b { width: 8px; height: 8px; border-radius: 50%; background: #C9F23A; box-shadow: 0 0 10px #C9F23A; }
+.tn-sb { margin: 0 0 8px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,.2); font: 800 15px ui-monospace, Menlo, monospace; background: rgba(255,255,255,.05); }
+.tn-sb div { display: grid; grid-template-columns: 1fr 28px 28px 28px; align-items: center; padding: 6px 12px; }
+.tn-sb div + div { border-top: 1px solid rgba(255,255,255,.16); }
+.tn-sb div.on { background: rgba(201,242,58,.12); }
+.tn-sb b { font: 800 13px var(--font-body); letter-spacing: .02em; color: #fff; }
+.tn-sb span { text-align: center; color: #C9F23A; }
+.tn-h { margin: 0 0 3px; font: 900 20px/1.05 var(--font-body); text-transform: none; color: #fff; }
+.tn-p { margin: 0; font: 500 12.5px/1.35 var(--font-body); color: rgba(255,255,255,.85); }
+.tn-chip { display: inline-block; margin-top: 8px; background: #C9F23A; color: #05070C; font: 900 11px var(--font-body); letter-spacing: .14em; text-transform: uppercase; padding: 5px 11px; border-radius: 999px; }
+.tn-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 10px; }
+.tn-list li { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 2px 10px rgba(15,26,42,.05); }
+.tn-list i { flex: none; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; font-style: normal; font-size: 24px; background: color-mix(in srgb, var(--tc) 18%, var(--surface)); border: 2px solid var(--tc); }
+.tn-list div { min-width: 0; display: grid; gap: 2px; }
+.tn-list b { font-size: 15.5px; color: var(--ink); }
+.tn-list span { font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.tn-note { margin: 4px 2px 8px; font-size: 13px; line-height: 1.45; color: var(--muted); text-align: center; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1708,7 +1732,7 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
     <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">🏒 NHL</button>
     <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 Basket</button>
     <button type="button" class="sub" id="tabOL" data-view="ol" aria-pressed="false">🦁 OL</button>
-    <button type="button" class="sub sub-soon" id="subTennis" aria-disabled="true" title="Le tennis arrive bientôt">🎾 Tennis <span>(prochainement)</span></button>
+    <button type="button" class="sub sub-soon" id="subTennis" data-view="tennis" aria-pressed="false" title="Le tennis arrive bientôt">🎾 Tennis <span>(prochainement)</span></button>
   </div>
   <div class="searchbar" id="searchBar" hidden>
     <input id="q" type="search" autocomplete="off" placeholder="Chercher une équipe : Real, Lyon, Toronto…" aria-label="Chercher une équipe">
@@ -1726,6 +1750,23 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
   <div id="viewNBA" hidden><div id="bListView"></div><div id="bDetail" hidden></div></div>
   <div id="viewRank" hidden></div>
   <div id="viewInfo" hidden></div>
+  <div id="viewTennis" hidden><section class="tn-hero" aria-label="Le tennis arrive">
+      <div class="tn-ball" aria-hidden="true"></div>
+      <span class="tn-pill"><b></b>Prochainement</span>
+      <div class="tn-sb"><div class="on"><b>ATP · Messieurs</b><span>6</span><span>4</span><span>…</span></div><div><b>WTA · Dames</b><span>4</span><span>6</span><span>…</span></div></div>
+      <h2 class="tn-h">Le tennis arrive</h2>
+      <p class="tn-p">Classements, tournois, matchs et joueurs, au même endroit que le foot et le basket.</p>
+      <span class="tn-chip">Bientôt</span>
+    </section>
+    <ul class="tn-list">
+      <li><i style="--tc:#12A150">🏆</i><div><b>Les classements</b><span>ATP chez les messieurs, WTA chez les dames, mis à jour après chaque tournoi.</span></div></li>
+      <li><i style="--tc:#1F6FEB">📅</i><div><b>Le calendrier des tournois</b><span>Les Grands Chelems, les Masters 1000 et les autres grands rendez-vous, avec les tableaux et les dates.</span></div></li>
+      <li><i style="--tc:#D92D20">🔴</i><div><b>Les matchs</b><span>Le programme du jour, le direct et les résultats, set par set.</span></div></li>
+      <li><i style="--tc:#6B4EFF">👤</i><div><b>Les fiches joueurs</b><span>Classement, forme récente, surface préférée et face-à-face entre deux joueurs.</span></div></li>
+      <li><i style="--tc:#F2A60D">⭐</i><div><b>Mes joueurs</b><span>Suis tes joueurs préférés, comme tu suis tes équipes de foot : leurs matchs passent en premier.</span></div></li>
+      <li><i style="--tc:#F27A1A">📰</i><div><b>Les actus</b><span>Les nouvelles des joueurs et des tournois, dans la page Actus.</span></div></li>
+    </ul>
+    <p class="tn-note">Pas encore de date précise. Le premier grand rendez-vous sera sans doute l’Open d’Australie, en janvier.</p></div>
   <div id="viewActus" hidden></div>
   <div id="viewMatchs" hidden>
     <div id="mListView">
@@ -4970,7 +5011,7 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T02:06';
+  var BUILD = '2026-12-25T02:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6870,7 +6911,7 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
     var bm = /^nba-(\d+)$/.exec(v || '');
     var bn0 = bm ? parseInt(bm[1], 10) : -1;
     var bi = bm && (NBA_GAMES[bn0] || (bn0 >= 1000 && EL_GAMES[bn0 - 1000])) ? bn0 : -1;
-    if (ndet) { v = 'nhl'; det = null; } else if (bi >= 0) { v = 'nba'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'all' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim' && v !== 'live' && v !== 'favs') v = 'montante';
+    if (ndet) { v = 'nhl'; det = null; } else if (bi >= 0) { v = 'nba'; det = null; } else if (det) v = 'matchs'; else if (v !== 'matchs' && v !== 'all' && v !== 'ol' && v !== 'nhl' && v !== 'nba' && v !== 'today' && v !== 'rank' && v !== 'info' && v !== 'actus' && v !== 'sim' && v !== 'live' && v !== 'favs' && v !== 'tennis') v = 'montante';
     curN = ndet; curB = bi;
     $('viewNHL').hidden = v !== 'nhl';
     $('tabNHL').setAttribute('aria-pressed', v === 'nhl' ? 'true' : 'false');
@@ -6916,11 +6957,13 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
     $('tabAll').setAttribute('aria-pressed', v === 'all' ? 'true' : 'false');
     $('tabOL').setAttribute('aria-pressed', v === 'ol' ? 'true' : 'false');
     $('subFoot').setAttribute('aria-pressed', v === 'matchs' ? 'true' : 'false');
-    var grp = v === 'ol' || v === 'matchs' || v === 'nhl' || v === 'nba' || v === 'all';
+    $('viewTennis').hidden = v !== 'tennis';
+    $('subTennis').setAttribute('aria-pressed', v === 'tennis' ? 'true' : 'false');
+    var grp = v === 'ol' || v === 'matchs' || v === 'nhl' || v === 'nba' || v === 'all' || v === 'tennis';
     if (grp) lastSub = v;
     $('tabMatchs').setAttribute('aria-selected', grp ? 'true' : 'false');
     $('subBar').hidden = !(grp && !det && !ndet && bi < 0);
-    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || v === 'sim' || v === 'live' || v === 'favs' || !!det || !!ndet || bi >= 0;
+    $('searchBar').hidden = v === 'montante' || v === 'rank' || v === 'info' || v === 'actus' || v === 'sim' || v === 'live' || v === 'favs' || v === 'tennis' || !!det || !!ndet || bi >= 0;
     if (!det && !ndet && bi < 0) baseV = v;
     $('tabMontante').setAttribute('aria-selected', v === 'montante' || v === 'sim' ? 'true' : 'false');
     $('mListView').hidden = !!det;
@@ -6958,7 +7001,7 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
-    if (/^(ol|all|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
+    if (/^(ol|all|today|matchs|nhl|nba|live|favs|rank|info|actus|sim|montante|tennis|nhl-\d+|nba-\d+|match-[a-z0-9]+-\d+)$/.test(v)) showView(v);
   });
   if (SITE) { try { $('tabOL').textContent = '🦁 Mon équipe'; } catch (e) {} }
   if (SITE) { setTimeout(livePoll, 1500); setInterval(livePoll, 15000); setTimeout(elLivePoll, 2500); setInterval(elLivePoll, 10000); setTimeout(standPoll, 800); setTimeout(formPoll, 1600); setTimeout(function () { checkNew(false); }, 1200); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { checkNew(false); } }); }
