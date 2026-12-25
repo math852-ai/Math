@@ -1113,6 +1113,7 @@ html body #subBar .sub, html body #mpSwitch .sub { border-color: var(--sc); back
 html body #subBar .sub[aria-pressed="true"], html body #mpSwitch .sub[aria-pressed="true"] { background: var(--sc); border-color: var(--sc); color: #fff; }
 html body #subBar .sub[aria-pressed="true"]::before, html body #mpSwitch .sub[aria-pressed="true"]::before { content: none; }
 html body #subBar { gap: 6px; } html body #subBar .sub { white-space: nowrap; padding: 8px 11px; font-size: 13px; }
+#subTennis { --sc: #12A150; } .sub-soon { opacity: .75; border-style: dashed !important; cursor: default; } .sub-soon span { font-weight: 500; font-size: 12px; opacity: .85; }
 #tabAll { --sc: #6B4EFF; } #subFoot { --sc: #12A150; } #tabNHL { --sc: #1F6FEB; } #tabNBA { --sc: #F27A1A; } #tabOL { --sc: #D92D20; }
 #mpSwitch .sub { white-space: nowrap; padding-left: 10px; padding-right: 10px; font-size: 14px; }
 #mpBank { --sc: #0E9F6E; } #mpMont { --sc: #7A4FE0; } #mpSim { --sc: #B7791F; }
@@ -1677,6 +1678,8 @@ html:root:not([data-theme="none"]) #viewBank .bk-sheet #bkForm{margin-top:-6px}
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg{background:var(--s-soft)}
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button{color:var(--s-mut)}
 html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.on{background:var(--s-line);color:var(--s-g);box-shadow:none}
+html[data-mode="dark"] .lv-box { background: #1A1D24; border-color: #3A3F4A; }
+html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); color: #F4F1EA; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1705,6 +1708,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
     <button type="button" class="sub" id="tabNHL" data-view="nhl" aria-pressed="false">🏒 NHL</button>
     <button type="button" class="sub" id="tabNBA" data-view="nba" aria-pressed="false">🏀 Basket</button>
     <button type="button" class="sub" id="tabOL" data-view="ol" aria-pressed="false">🦁 OL</button>
+    <button type="button" class="sub sub-soon" id="subTennis" aria-disabled="true" title="Le tennis arrive bientôt">🎾 Tennis <span>(prochainement)</span></button>
   </div>
   <div class="searchbar" id="searchBar" hidden>
     <input id="q" type="search" autocomplete="off" placeholder="Chercher une équipe : Real, Lyon, Toronto…" aria-label="Chercher une équipe">
@@ -4966,7 +4970,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T01:56';
+  var BUILD = '2026-12-25T02:06';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6950,7 +6954,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
   $('infoBtn').addEventListener('click', function () { showView('info'); window.scrollTo(0, 0); });
   $('subBar').addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button') : null;
-    if (b) showView(b.getAttribute('data-view'));
+    if (b && b.getAttribute('data-view')) showView(b.getAttribute('data-view'));
   });
   window.addEventListener('hashchange', function () {
     var v = location.hash.slice(1);
