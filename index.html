@@ -4966,7 +4966,7 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T01:46';
+  var BUILD = '2026-12-25T01:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6688,9 +6688,18 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
   });
   // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par la tâche quotidienne.
   var NEWS_SRC = 'Foot Mercato, DailyMercato et Top Mercato';
-  var NEWS_URL = 'https://www.dailymercato.com/';
-  var NEWS_DATE = '23 déc. 2026';
+  var NEWS_URL = 'https://www.topmercato.com/';
+  var NEWS_DATE = '25 déc. 2026';
   var NEWS = [
+    { d: '24 déc.', tag: 'Transfert', teams: ['Tottenham'], t: 'Selon Top Mercato, Tottenham, en panne devant le but, viserait un buteur de Bundesliga évalué à 45 M€ ; De Zerbi serait derrière cette piste.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Liverpool', 'Man United'], t: 'Selon Top Mercato, Balde aurait refusé Manchester United et choisi Liverpool, mais le dossier serait bloqué.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Arsenal'], t: 'Selon Top Mercato, Arsenal hésiterait entre deux pistes : 100 M€ pour Nusa ou un prêt express de Vinicius Jr. Arteta doit trancher.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Liverpool'], t: 'Selon Top Mercato, Giovanni Leoni, à peine revenu sur les terrains, attire déjà l’attention de clubs de Serie A.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Lille', 'Man United'], t: 'Selon Top Mercato, Ngoy séduit Manchester United, mais Lille aurait fixé un prix dissuasif.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Selon Top Mercato, Ez Abde serait vu comme une solution idéale pour le PSG au mercato.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Marseille', 'Le Havre'], t: 'Selon Top Mercato, l’OM serait en contact avec Simon Ebonog (Le Havre).' },
+    { d: '24 déc.', tag: 'Info', teams: ['Strasbourg'], t: 'Strasbourg a un nouvel entraîneur : Vitor Matos est sur le banc, et Top Mercato s’interroge sur les joueurs qui pourraient souffrir du changement.' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Nantes'], t: 'Selon Top Mercato, Nantes cherche une solution pour remplacer Lepenant au mercato d’hiver.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Lens', 'Milan'], t: 'Selon Gianluca Di Marzio, un départ de Ganiou (Lens) en janvier n’est pas exclu : environ 45 M€ évoqués, Milan sonde le défenseur après la blessure de Gila, mais aucune offre n’a été faite.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Inter'], t: 'Selon Sky Sports, plusieurs clubs de Premier League ont demandé des nouvelles de Marcus Thuram ; l’Inter ne veut pas vendre en janvier, sauf offre énorme.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Man City', 'Juventus', 'Inter', 'Real Madrid'], t: 'Donnarumma (Manchester City) pourrait être placé sur la liste des transferts après une erreur contre Hull, selon Team Talk ; la Juventus, l’Inter et le Real seraient intéressés.' },
@@ -6727,14 +6736,14 @@ html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bkf-seg button.o
     return (+P.day) + ' ' + ab[(+P.month) - 1];
   }
   function nwCls(n) { return n.tag === 'Résultat' ? 'res' : n.tag === 'Transfert' ? 'tr' : 'inf'; }
-  // « Nouveau » : actu d'aujourd'hui, ou d'hier avant midi (les actus n'ont que le jour, pas l'heure)
+  // « Nouveau » : actu d'aujourd'hui ou d'hier (au moins 24 h, les actus n'ont que le jour, pas l'heure)
   function nwIsNew(n) {
     try {
       var M = { 'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5, 'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11 };
       var m = /^(\d{1,2})\s+(\S+)/.exec(n.d || ''), y = /(\d{4})\s*$/.exec(NEWS_DATE || ''); if (!m || !y || !(m[2] in M)) return false;
       var g = {}; new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', hour12: false }).formatToParts(new Date()).forEach(function (q) { g[q.type] = parseInt(q.value, 10); });
       var diff = Math.round((Date.UTC(g.year, g.month - 1, g.day) - Date.UTC(parseInt(y[1], 10), M[m[2]], parseInt(m[1], 10))) / 86400000);
-      return diff === 0 || (diff === 1 && (g.hour % 24) < 12);
+      return diff === 0 || diff === 1;
     } catch (e) { return false; }
   }
   function renderActus() {
