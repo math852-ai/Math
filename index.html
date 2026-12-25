@@ -6113,8 +6113,8 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   var betCoupon = null, BETX = [], betBackT = {}, BETP = {};
   function betSplit(t) { var q = String(t || '').split(/\s+(?:-|–|—|vs|contre|v)\s+/i); return q.length === 2 && q[0].trim() && q[1].trim() ? [q[0].trim(), q[1].trim()] : null; }
   function betName(u, n) { if (!u || !n) return false; return nrm(u) === nrm(n) || liveSame(u, n) || teamHit(u, n) || teamHit(n, u); }
-  function betKick(h, a, sport) {
-    var now = Date.now(), best = null, put = function (t, c, sp, x, y) { var e = (nrm(h) === nrm(x) ? 1 : 0) + (nrm(a) === nrm(y) ? 1 : 0); if (t > now - 10800000 && (!best || e > best.e || e === best.e && t < best.t)) best = { t: t, c: c, sp: sp, e: e }; };
+  function betKick(h, a, sport, at) {
+    var now = at || Date.now(), best = null, put = function (t, c, sp, x, y) { var e = (nrm(h) === nrm(x) ? 1 : 0) + (nrm(a) === nrm(y) ? 1 : 0); if (t > now - 10800000 && (!best || e > best.e || e === best.e && t < best.t)) best = { t: t, c: c, sp: sp, e: e }; };
     if (!sport || sport === 'Foot' || sport === 'Autre') LEAGUES.forEach(function (l) { l.m.forEach(function (m) { if (betName(h, m[1]) && betName(a, m[2])) put(Date.parse(m[0]), LIVE_CODES[l.id] || 'all', 'Foot', m[1], m[2]); }); });
     if (!best && (!sport || sport === 'Hockey' || sport === 'Autre')) NHL_GAMES.forEach(function (g) { if (betName(h, NT[g.h][0]) && betName(a, NT[g.a][0])) put(g.t, 'n', 'Hockey', NT[g.h][0], NT[g.a][0]); });
     if (!best && (!sport || sport === 'Basket' || sport === 'Autre')) NBA_GAMES.forEach(function (g) { if (betName(h, NBT[g[1]][0]) && betName(a, NBT[g[2]][0])) put(Date.parse(g[0]), 'b', 'Basket', NBT[g[1]][0], NBT[g[2]][0]); });
@@ -6127,18 +6127,41 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var q = betSplit(lb); if (!q || !pk || /^combin/i.test(lb)) return null;
     return { m: q[0] + ' - ' + q[1], s: pk, sp: sport || '' };
   }
+  // Pari écrit librement : ville à la place de l'équipe NBA, équipes dans l'autre sens, ou une seule équipe
+  var NBCITY = { 'san antonio': 'SAS', 'new york': 'NYK', 'boston': 'BOS', 'miami': 'MIA', 'chicago': 'CHI', 'houston': 'HOU', 'dallas': 'DAL', 'denver': 'DEN', 'golden state': 'GSW', 'phoenix': 'PHX', 'philadelphie': 'PHI', 'philadelphia': 'PHI', 'milwaukee': 'MIL', 'minnesota': 'MIN', 'oklahoma city': 'OKC', 'oklahoma': 'OKC', 'orlando': 'ORL', 'toronto': 'TOR', 'atlanta': 'ATL', 'charlotte': 'CHA', 'cleveland': 'CLE', 'detroit': 'DET', 'indiana': 'IND', 'memphis': 'MEM', 'brooklyn': 'BKN', 'portland': 'POR', 'sacramento': 'SAC', 'utah': 'UTA', 'washington': 'WAS', 'new orleans': 'NOP', 'nouvelle orleans': 'NOP' };
+  function betCity(u, sp) { var c = sp === 'Basket' && NBCITY[nrm(u)]; return c ? NBT[c][0] : u; }
+  function betFix(l, at) {
+    if (!l || l.t) return l;
+    var q = betSplit(l.m); if (!q) return l;
+    var h = betCity(q[0], l.sp), a = betCity(q[1], l.sp), k = betKick(h, a, l.sp, at), sw = false;
+    if (!k && !/score exact/i.test(l.s)) { k = betKick(a, h, l.sp, at); sw = !!k; }
+    if (!k || k.t > at + 432000000) return l;
+    var s = l.s; [[q[0], h], [q[1], a]].forEach(function (z) { if (z[0] !== z[1] && nrm(s).indexOf(nrm(z[0])) === 0) s = z[1] + s.slice(z[0].length); });
+    return { m: sw ? a + ' - ' + h : h + ' - ' + a, s: s, sp: l.sp || k.sp, t: k.t, c: k.c };
+  }
+  function betOne(label, pick, sport, at) {
+    var w = /\s+(gagne|gagnent|vainqueur|victoire|gagnant)$/i, lb = String(label || '').trim(), pk = String(pick || '').trim(), u = nrm(betCity(lb.replace(w, ''), sport)), best = null;
+    if (!u || /^combin/i.test(lb)) return null;
+    var put = function (t, c, sp, h, a) { if ((nrm(h) === u || nrm(a) === u) && t > at - 10800000 && t < at + 259200000 && (!best || t < best.t)) best = { t: t, c: c, sp: sp, h: h, a: a, n: nrm(h) === u ? h : a }; };
+    if (sport === 'Basket') NBA_GAMES.forEach(function (g) { put(Date.parse(g[0]), 'b', 'Basket', NBT[g[1]][0], NBT[g[2]][0]); });
+    else if (sport === 'Hockey') NHL_GAMES.forEach(function (g) { put(g.t, 'n', 'Hockey', NT[g.h][0], NT[g.a][0]); });
+    else if (sport === 'Foot') LEAGUES.forEach(function (l) { l.m.forEach(function (m) { put(Date.parse(m[0]), LIVE_CODES[l.id] || 'all', 'Foot', m[1], m[2]); }); });
+    if (!best) return null;
+    return { m: best.h + ' - ' + best.a, s: !pk && !w.test(lb) ? '' : !pk || /^(gagne|victoire|vainqueur|gagnant)$/i.test(pk) ? best.n + ' gagne' : pk, sp: best.sp, t: best.t, c: best.c, g: 1 };
+  }
   function betLegs(label, pick, sport) {
     var c = betCoupon; betCoupon = null;
     if (c && c.sig === nrm(label) + '|' + nrm(pick)) return c.legs;
-    var l = betParse(label, pick, sport); if (!l) return '';
+    var l = betParse(label, pick, sport); if (!l) { l = betOne(label, pick, sport, Date.now()); return l ? JSON.stringify([l]) : ''; }
+    l = betFix(l, Date.now()); if (l.t) return JSON.stringify([l]);
     var q = betSplit(l.m), k = betKick(q[0], q[1], sport) || {};
     l.t = k.t || 0; l.c = k.c || ''; if (!l.sp && k.sp) l.sp = k.sp;
     return JSON.stringify([l]);
   }
   function betLegsOf(b) {
-    if (b.legs) { try { var a = JSON.parse(b.legs); if (Array.isArray(a) && a.length) return a; } catch (e) {} }
+    if (b.legs) { try { var a = JSON.parse(b.legs); if (Array.isArray(a) && a.length) return a.map(function (l) { return betFix(l, b.at || Date.now()); }); } catch (e) {} }
     if (b.btype === 'Combiné') return [];
-    var l = betParse(b.label, b.pick, b.sport); return l ? [l] : [];
+    var l = betParse(b.label, b.pick, b.sport); l = l ? betFix(l, b.at || Date.now()) : betOne(b.label, b.pick, b.sport, b.at || Date.now()); return l ? [l] : [];
   }
   function betEt(ev) { try { var y = ev.status.type; return /AET|PEN|EXTRA|SHOOTOUT|OVERTIME/i.test((y.name || '') + ' ' + (y.detail || '')) || (ev.status.period || 0) > 2; } catch (e) { return false; } }
   // Match lié à une sélection : direct, puis résultats récupérés après coup
@@ -6222,7 +6245,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   }
   function betEval(b) {
     var ls = betLegsOf(b).map(function (l) { var M = betMatch(l, b); return { l: l, M: M, g: betGrade(l, M) }; }), n = ls.length, v = '', sure = false;
-    if (n === 1 && ls[0].g) { v = ls[0].g.v; sure = ls[0].g.sure; }
+    if (n === 1 && ls[0].g) { v = ls[0].g.v; sure = ls[0].g.sure && !ls[0].l.g; }
     else if (n > 1) { if (ls.some(function (e) { return e.g && e.g.v === 'lost'; })) v = 'lost'; else if (ls.every(function (e) { return e.g && e.g.v === 'won'; })) v = 'won'; }
     return { ls: ls, v: v, sure: sure };
   }
@@ -6270,7 +6293,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   }
   function betScore(e) {
     var x = e.M && e.M.x, q = betSplit(e.l.m), t = e.l.t;
-    if (x && x.state !== 'pre' && x.sh != null) return { live: x.state === 'in', txt: q[0] + ' <b>' + esc(String(x.sh)) + ' - ' + esc(String(x.sa)) + '</b> ' + q[1], st: x.state === 'in' ? (x.ht ? 'Mi-temps' : x.clock ? String(x.clock) : 'En direct') : 'Terminé' + (e.M.sp === 'f' && x.et ? ' après prolongation' : '') };
+    if (x && x.state !== 'pre' && x.sh != null) return { live: x.state === 'in', txt: q[0] + ' <b>' + esc(String(x.sh)) + ' - ' + esc(String(x.sa)) + '</b> ' + q[1], st: x.state === 'in' ? (x.ht ? 'Mi-temps' : e.M.sp === 'f' ? String(x.clock || 'En direct') : xClock(x.clock, e.M.sp).replace(/\s*quart-temps/, ' QT').replace(/\s*période/, e.M.sp === 'b' ? ' QT' : ' pér.') || 'En direct') : 'Terminé' + (e.M.sp === 'f' && x.et ? ' après prolongation' : '') };
     return { txt: '', st: t ? (/^(Aujourd.hui|Demain)/.exec(dayLabel(t)) || [new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })])[0] + ' à ' + dfHour.format(new Date(t)) : '' };
   }
   function betLines(E, multi) {
@@ -6291,7 +6314,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var els = document.querySelectorAll('.bt-row[data-id]');
     for (i = 0; i < els.length; i++) { var b0 = ps.filter(function (b) { return String(b.id) === els[i].getAttribute('data-id'); })[0]; var h0 = b0 ? betLines(ev[b0.id], ev[b0.id].ls.length > 1) + betAsk(b0, ev[b0.id]) : ''; if (els[i].innerHTML !== h0) els[i].innerHTML = h0; }
     var card = $('betCard'); if (!card) return;
-    if (curKey !== 'today' || !ps.length) { card.hidden = true; return; }
+    if ((curKey !== 'today' && curKey !== 'live') || !ps.length) { card.hidden = true; return; }
     var rank = function (b) { var E = ev[b.id]; return E.v && b.auto !== 2 ? 0 : E.ls.some(function (e) { return e.M && e.M.x.state === 'in'; }) ? 1 : 2; };
     var tt = function (b) { var m = 9e15; ev[b.id].ls.forEach(function (e) { if (e.l.t && e.l.t > Date.now() - 10800000 && e.l.t < m) m = e.l.t; }); return m; };
     ps.sort(function (a, b) { return rank(a) - rank(b) || tt(a) - tt(b) || (b.at || 0) - (a.at || 0); });
