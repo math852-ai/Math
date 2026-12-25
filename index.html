@@ -3206,8 +3206,16 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var miss = rows.filter(function (r) { return !footLogo(r[1], lid); }).map(function (r) { return r[1]; });
     return miss.length ? '<p class="tf-na">Logos : ' + (rows.length - miss.length) + ' équipes sur ' + rows.length + '. Manquent : ' + esc(miss.join(', ')) + '.</p>' : '';
   }
+  // Championship 2026-27 : numéros ESPN des 24 clubs (la liste automatique ne répond pas pour ce championnat)
+  var CHLG = { 'Middlesbrough': 369, 'Wolverhampton Wanderers': 380, 'West Bromwich Albion': 383, 'Stoke City': 336, 'Birmingham City': 392, 'Southampton': 376, 'Swansea City': 318, 'West Ham United': 371, 'Norwich City': 381, 'Sheffield United': 398, 'Queens Park Rangers': 334, 'Wrexham': 352, 'Bolton Wanderers': 358, 'Portsmouth': 385, 'Blackburn Rovers': 365, 'Cardiff City': 347, 'Charlton Athletic': 372, 'Millwall': 391, 'Lincoln City': 314, 'Watford': 395, 'Derby County': 374, 'Bristol City': 333, 'Burnley': 379, 'Preston North End': 394 };
+  function chLogo(name) {
+    var n = { 'QPR': 'Queens Park Rangers', 'Wolves': 'Wolverhampton Wanderers', 'West Brom': 'West Bromwich Albion', 'Sheffield Utd': 'Sheffield United', 'Sheff Utd': 'Sheffield United', 'Preston NE': 'Preston North End' }[name] || name, k = CHLG[n] ? n : '';
+    if (!k) for (var t in CHLG) if (liveNorm(t).indexOf(liveNorm(n) + ' ') === 0) { k = t; break; }
+    return k ? 'https://a.espncdn.com/i/teamlogos/soccer/500/' + CHLG[k] + '.png' : '';
+  }
   function footLogo(name, lid) { try { return footLogo0(name, lid); } catch (e) { return ''; } }
   function footLogo0(name, lid) {
+    if (SITE && lid === 'ch') { var c0 = chLogo(name); if (c0) return c0; }
     var code = LIVE_CODES[lid]; if (!code) return ''; flgLoad(code);
     var arr = FLG[code]; if (!arr) return '';
     var n = liveNorm(LIVE_ALIAS[name] || name), i;
@@ -5156,7 +5164,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T16:47';
+  var BUILD = '2026-12-25T16:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
