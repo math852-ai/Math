@@ -4296,6 +4296,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       if (sg !== doneSig) { doneSig = sg; if (/^(matchs|today|nhl|nba|ol)$/.test(curKey)) refresh(); }
     } catch (e) {}
     try { renderLive(false); } catch (e) {}
+    try { if (!$('viewActus').hidden && nwAuto().map(function (n) { return n.t; }).join('|') !== nwAutoSig) renderActus(); } catch (e) {}
     try {
       if (prefs.simple && !$('viewToday').hidden) {
         var tsg = ''; for (var kq in LIVE) if (LIVE[kq].state !== 'pre') tsg += kq + LIVE[kq].state + LIVE[kq].sh + LIVE[kq].sa + LIVE[kq].clock + ';';
@@ -5109,7 +5110,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T10:47';
+  var BUILD = '2026-12-25T11:51';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6843,20 +6844,49 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var hn = NBT[g[1]][0], an = NBT[g[2]][0];
     prefillBet({ h: hn, a: an }, (k === 0 ? hn : an) + ' gagne', oddOf((k === 0 ? q.p : 1 - q.p) * 100), 'Basket');
   });
-  // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par la tâche quotidienne.
-  var NEWS_SRC = 'Foot Mercato, DailyMercato et Top Mercato';
+  // Actus : résumés écrits à la main, avec lien vers la source. Mises à jour par les tâches planifiées.
+  // RÈGLES ACTUS (demande de Matheo, 25 déc.), valables pour TOUTES les tâches, prioritaires sur leur consigne :
+  // - AJOUTER les nouvelles actus en tête ; ne supprimer que celles de plus de 3 jours. Viser 30 à 50 actus, dont plusieurs sur Lyon.
+  // - format : { d, tag, teams, t, s: 'nom du site', u: 'lien exact de l’article' } ; s et u obligatoires, liens réellement trouvés.
+  // - les RÉSULTATS de foot s’ajoutent tout seuls (nwAuto) : ne pas les écrire, sauf fait marquant.
+  var NEWS_SRC = 'Foot Mercato, DailyMercato, L’Équipe, So Foot, Maxifoot et Top Mercato';
   var NEWS_URL = 'https://www.topmercato.com/';
   var NEWS_DATE = '25 déc. 2026';
   var NEWS = [
+    { d: '25 déc.', tag: 'Transfert', teams: ['Lens'], t: 'Pas de départ prévu cet hiver pour Ganiou et Baidoo à Lens, selon DailyMercato.', s: 'DailyMercato', u: 'https://www.lensfoot.com/' },
+    { d: '25 déc.', tag: 'Transfert', teams: ['PSG', 'Juventus'], t: 'Kenan Yildiz plairait au PSG, mais Luis Enrique voudrait d’abord être rassuré, selon Livefoot.', s: 'Livefoot', u: 'https://www.livefoot.fr/' },
+    { d: '25 déc.', tag: 'Transfert', teams: ['Man City', 'PSG'], t: 'Haaland pourrait animer le mercato d’hiver : la presse l’annonce tantôt au PSG, tantôt en Espagne. Rien de concret pour l’instant.', s: 'Ouest-France', u: 'https://www.ouest-france.fr/sport/football/mercato-haaland-vinicius-psg-ces-stars-et-cadors-du-football-europeen-qui-pourraient-animer-le-marche-des-transferts-des-cet-hiver-ef72073a-ff96-11f1-83ca-55352d6cd7ec' },
+    { d: '25 déc.', tag: 'Transfert', teams: ['Marseille', 'Le Mans'], t: 'L’OM viserait Lucas Calodat (Le Mans) pour prendre la suite d’Emerson, selon Foot Marseillais.', s: 'Foot Marseillais', u: 'https://www.footmarseillais.com/' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'L’avenir de Loïs Openda à Lyon s’assombrit : un départ dès cet hiver ne serait pas exclu, selon Made in Foot.', s: 'Made in Foot', u: 'https://madeinfoot.ouest-france.fr/infos/article-mercato-ol-l-avenir-de-lois-openda-a-lyon-s-assombrit-un-depart-des-cet-hiver-n-est-pas-a-exclure-550181.html' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Lyon', 'Marseille', 'Lens', 'Brest'], t: 'Ludovic Ajorque, libre en juin, est très demandé. DailyMercato place Lyon devant l’OM, mais Foot01 assure qu’il ne signera pas à l’OL.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-ol-ajorque-lyon-devant-om-libre-juin' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Le départ de Turner serait presque bouclé à Lyon, selon Maxifoot.', s: 'Maxifoot', u: 'https://www.maxifoot.fr/lyon/le-depart-de-turner-quasiment-acte-foot-470183.htm' },
+    { d: '24 déc.', tag: 'Info', teams: ['Lyon'], t: 'Michael Gerlinger, le directeur général de l’OL, est candidat au futur conseil d’administration de la Ligue.', s: 'L’Équipe', u: 'https://www.lequipe.fr/Football/Actualites/Michael-gerlinger-le-dg-de-l-ol-et-jean-marc-gallot-president-delegue-du-paris-fc-candidats-au-futur-ca-de-la-ligue/1753069' },
+    { d: '24 déc.', tag: 'Info', teams: ['Lyon'], t: 'Mois de janvier chargé pour l’OL : sept matchs sont au programme.', s: 'Olympique et Lyonnais', u: 'https://www.olympique-et-lyonnais.com/ol-sept-matchs-au-programme-en-janvier,417560.html' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Tottenham', 'Trabzonspor'], t: 'Officiel : Richarlison quitte Tottenham pour Trabzonspor, contre environ 12 M€ bonus compris. Il arrivera le 1er janvier.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a6584003491683179194-tottenham-vend-richarlison-a-trabzonspor' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Real Madrid', 'Arsenal'], t: 'Arsenal relance la piste Vinicius Jr pour un prêt, et le Real y serait ouvert.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a6207928227426041649-le-real-madrid-ouvre-la-porte-a-un-pret-de-vinicius-jr-arsenal-revient-a-la-charge' },
+    { d: '24 déc.', tag: 'Info', teams: ['Chelsea'], t: 'Le gardien Mike Penders (21 ans) prolonge à Chelsea jusqu’en 2033.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a3013678166837287024-mike-penders-prolonge-a-chelsea' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Real Madrid', 'Man United'], t: 'Le Real refuserait de vendre Éder Militão à Manchester United, selon AS.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a3708712236811060851-le-real-madrid-a-tranche-pour-lavenir-deder-militao' },
+    { d: '24 déc.', tag: 'Info', teams: ['Man United'], t: 'Dernier de Premier League, Manchester United a besoin de renforts dès janvier : Pochettino met la pression sur ses dirigeants.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a2969452423358185408-manchester-united-mauricio-pochettino-met-un-gros-coup-de-pression-pour-le-mercato' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Liverpool', 'Bayern'], t: 'Le Bayern suit Rio Ngumoha, sous contrat à Liverpool jusqu’en 2028 et pas encore prolongé.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a6400571988800037798-liverpool-andoni-iraola-se-prononce-sur-lavenir-de-rio-ngumoha' },
+    { d: '24 déc.', tag: 'Info', teams: ['Lecce'], t: 'Lecce discute avec Leonardo Bonucci pour lui confier son banc, selon la Gazzetta dello Sport.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a7731890880252192275-lecce-veut-confier-son-banc-a-leonardo-bonucci' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Atlético', 'Inter'], t: 'L’Inter s’intéresserait à Robin Le Normand, qui joue peu à l’Atlético. Un départ en janvier serait possible.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a6677240466021013411-atletico-de-madrid-un-club-italien-se-penche-sur-robin-le-normand' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Barcelone'], t: 'Wojciech Szczęsny (36 ans) laisse entendre qu’il va quitter le Barça.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a8596991942483210309-barca-wojciech-szczesny-confirme-quasiment-son-depart' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Sporting', 'Everton'], t: 'Le Sporting aurait refusé 45 M€ d’Everton pour l’ancien Marseillais Luis Suárez.', s: 'Football Club de Marseille', u: 'https://www.footballclubdemarseille.fr/om-actualites/sporting-refuse-offre-45-millions-everton-luis-suarez.html' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Naples'], t: 'Le départ de Kevin De Bruyne de Naples serait imminent.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a1449545909506725008-pourquoi-tout-sest-mal-passe-entre-kevin-de-bruyne-et-naples' },
+    { d: '24 déc.', tag: 'Transfert', teams: ['Strasbourg', 'Le Havre'], t: 'Jean-Baptiste Bosey (Strasbourg) part en prêt au Havre.', s: 'L’Équipe', u: 'https://www.lequipe.fr/Football/Actualites/Mercato-le-strasbourgeois-jean-baptiste-bosey-en-pret-au-havre/1753040' },
+    { d: '24 déc.', tag: 'Info', teams: ['Crystal Palace'], t: 'Touché aux ischios, Jean-Philippe Mateta sera absent plusieurs semaines.', s: 'So Foot', u: 'https://www.sofoot.com/breves/premier-league-touche-aux-ischios-jean-philippe-mateta-va-manquer-plusieurs-semaines-de-competition' },
+    { d: '24 déc.', tag: 'Info', teams: ['Toulouse'], t: 'Appelé récemment en équipe de France, Guillaume Restes (Toulouse) dit ne pas savoir de quoi son avenir sera fait.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a694275841995443227-toulouse-guillaume-restes-fait-le-point-sur-son-avenir' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Tottenham'], t: 'Selon Top Mercato, Tottenham, en panne devant le but, viserait un buteur de Bundesliga évalué à 45 M€ ; De Zerbi serait derrière cette piste.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Liverpool', 'Man United'], t: 'Selon Top Mercato, Balde aurait refusé Manchester United et choisi Liverpool, mais le dossier serait bloqué.' },
-    { d: '24 déc.', tag: 'Transfert', teams: ['Arsenal'], t: 'Selon Top Mercato, Arsenal hésiterait entre deux pistes : 100 M€ pour Nusa ou un prêt express de Vinicius Jr. Arteta doit trancher.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Liverpool'], t: 'Selon Top Mercato, Giovanni Leoni, à peine revenu sur les terrains, attire déjà l’attention de clubs de Serie A.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Lille', 'Man United'], t: 'Selon Top Mercato, Ngoy séduit Manchester United, mais Lille aurait fixé un prix dissuasif.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Selon Top Mercato, Ez Abde serait vu comme une solution idéale pour le PSG au mercato.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Marseille', 'Le Havre'], t: 'Selon Top Mercato, l’OM serait en contact avec Simon Ebonog (Le Havre).' },
     { d: '24 déc.', tag: 'Info', teams: ['Strasbourg'], t: 'Strasbourg a un nouvel entraîneur : Vitor Matos est sur le banc, et Top Mercato s’interroge sur les joueurs qui pourraient souffrir du changement.' },
     { d: '24 déc.', tag: 'Transfert', teams: ['Nantes'], t: 'Selon Top Mercato, Nantes cherche une solution pour remplacer Lepenant au mercato d’hiver.' },
+    { d: '23 déc.', tag: 'Info', teams: ['Benfica', 'PSG'], t: 'Officiel : Gianluca Prestianni, suivi par le PSG, prolonge à Benfica jusqu’en 2031. Sa clause passe à 110 M€ d’après la presse.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-psg-prestianni-prolonge-benfica-clause-110-millions' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['Lyon', 'Atlético'], t: 'Lyon aurait tenté un prêt d’Arnau Ortiz, mais l’Atlético freinerait.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-ol-arnau-ortiz-pret-atletico-madrid' },
+    { d: '23 déc.', tag: 'Transfert', teams: ['Lyon', 'Málaga'], t: 'L’OL s’intéresserait à Adrián Niño, auteur de 9 buts en Liga avec Málaga.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-ol-adrian-nino-malaga-atletico-rachat' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Lens', 'Milan'], t: 'Selon Gianluca Di Marzio, un départ de Ganiou (Lens) en janvier n’est pas exclu : environ 45 M€ évoqués, Milan sonde le défenseur après la blessure de Gila, mais aucune offre n’a été faite.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Inter'], t: 'Selon Sky Sports, plusieurs clubs de Premier League ont demandé des nouvelles de Marcus Thuram ; l’Inter ne veut pas vendre en janvier, sauf offre énorme.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['Man City', 'Juventus', 'Inter', 'Real Madrid'], t: 'Donnarumma (Manchester City) pourrait être placé sur la liste des transferts après une erreur contre Hull, selon Team Talk ; la Juventus, l’Inter et le Real seraient intéressés.' },
@@ -6873,7 +6903,6 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     { d: '22 déc.', tag: 'Transfert', teams: ['Man United'], t: 'Manchester United prépare un grand ménage : Zirkzee, Heaven, Lisandro Martínez et Mazraoui seraient sur la liste des départs, selon The Sun.' },
     { d: '22 déc.', tag: 'Info', teams: ['Man City'], t: 'Manchester City prolonge Nico O’Reilly avec un contrat longue durée et une hausse de salaire, selon Fabrizio Romano.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Bayern'], t: 'Le Bayern veut recruter Rio Ngumoha ; Michael Olise est conseillé de rester par Trezeguet alors que le Real et le PSG l’aiment bien.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Tottenham'], t: 'Richarlison : Tottenham a accepté l’offre de 12 M€ de Trabzonspor et le joueur a passé sa visite médicale.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Leipzig'], t: 'Leipzig s’apprête à recruter Ryan Augusto (19 ans, Bragantino) pour environ 15 M€, devant le Barça.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Monaco'], t: 'Schalke 04, Hambourg et Cologne se penchent sur Mika Biereth (Monaco) pour l’hiver.' },
     { d: '22 déc.', tag: 'Transfert', teams: ['Toulouse'], t: 'Toulouse aurait ciblé Mitchell Baker pour le mercato d’hiver.' },
@@ -6903,19 +6932,75 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       return diff === 0 || diff === 1;
     } catch (e) { return false; }
   }
+  // Résultats de foot ajoutés tout seuls dès qu’un match suivi se termine (gardés 3 jours sur le téléphone)
+  var nwList = NEWS, nwAutoSig = '';
+  function nwKey(d) { var m = /^(\d{1,2}) (\S+)$/.exec(d || ''); if (!m || NW_MOIS[m[2]] == null) return 0; var mo = NW_MOIS[m[2]], ref = NW_MOIS[(/^\d+ (\S+)/.exec(NEWS_DATE) || [])[1]] || 0; return (mo < 3 && ref > 8 ? 12 : mo > 8 && ref < 3 ? -12 : 0) * 40 + mo * 40 + (+m[1]); }
+  // Rattrapage : matchs finis pendant que l’appli était fermée (3 derniers jours)
+  var NWX = [], nwBackT = 0;
+  function nwBack() {
+    if (!SITE || typeof fetch !== 'function' || Date.now() - nwBackT < 600000) return;
+    nwBackT = Date.now(); var now = nwBackT, codes = {}, sv = {};
+    try { sv = JSON.parse(localStorage.getItem('montante-resultats') || '{}') || {}; } catch (e) {}
+    LEAGUES.forEach(function (l) { l.m.forEach(function (m) { var t = Date.parse(m[0]); if (LIVE_CODES[l.id] && now - t > 6300000 && now - t < 259200000 && !sv[m[1] + '|' + m[2] + '|' + m[0]]) codes[LIVE_CODES[l.id]] = 1; }); });
+    var ymd = function (t) { return new Date(t).toISOString().slice(0, 10).replace(/-/g, ''); };
+    Object.keys(codes).forEach(function (c) {
+      fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + c + '/scoreboard?dates=' + ymd(now - 259200000) + '-' + ymd(now)).then(function (r) { return r.json(); }).then(function (j) {
+        (j.events || []).forEach(function (ev) {
+          try {
+            if (!ev.status.type.completed) return;
+            var h = null, a = null; ev.competitions[0].competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
+            NWX.push({ d: Date.parse(ev.date), h: h.team.displayName, a: a.team.displayName, sh: h.score, sa: a.score, state: 'post' });
+          } catch (e) {}
+        });
+        if (!$('viewActus').hidden) renderActus();
+      }).catch(function () {});
+    });
+  }
+  function nwAuto() {
+    var K = 'montante-resultats', sv = {}, now = Date.now(), ch = false, big = { l1: 1, pl: 1, ll: 1, sa: 1, bl: 1, cl: 1, el: 1 }, fv = prefs.favs || [];
+    try { sv = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) { sv = {}; }
+    for (var k in sv) if (!sv[k] || !(now - sv[k].t < 259200000)) { delete sv[k]; ch = true; }
+    LEAGUES.forEach(function (l) {
+      l.m.forEach(function (m) {
+        var t = Date.parse(m[0]); if (!(now - t > 0 && now - t < 259200000)) return;
+        var id = m[1] + '|' + m[2] + '|' + m[0], x = null;
+        try { x = liveFind(m[1], m[2]); } catch (e) {}
+        if (!x || x.state !== 'post') for (var q = 0; q < NWX.length; q++) if (Math.abs(NWX[q].d - t) < 64800000 && liveSame(m[1], NWX[q].h) && liveSame(m[2], NWX[q].a)) { x = NWX[q]; break; }
+        if (!x || x.state !== 'post' || x.sh == null || x.sa == null || !/^\d+$/.test(String(x.sh)) || !/^\d+$/.test(String(x.sa)) || (x.d && Math.abs(x.d - t) > 64800000)) return;
+        if (sv[id] && sv[id].sh === String(x.sh) && sv[id].sa === String(x.sa)) return;
+        sv[id] = { t: t, h: m[1], a: m[2], sh: String(x.sh), sa: String(x.sa), l: l.name, id: l.id }; ch = true;
+      });
+    });
+    if (ch) try { localStorage.setItem(K, JSON.stringify(sv)); } catch (e) {}
+    var MO = Object.keys(NW_MOIS), out = [];
+    Object.keys(sv).forEach(function (k) {
+      var r = sv[k], fav = fv.indexOf(r.h) >= 0 || fv.indexOf(r.a) >= 0;
+      if (!fav && !big[r.id] && !/Coupe de France/.test(r.l)) return;
+      if (NEWS.some(function (n) { return n.tag === 'Résultat' && n.teams.indexOf(r.h) >= 0 && n.teams.indexOf(r.a) >= 0; })) return;
+      var p = {}; new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).formatToParts(new Date(r.t)).forEach(function (q) { p[q.type] = parseInt(q.value, 10); });
+      out.push({ d: p.day + ' ' + MO[p.month - 1], tag: 'Résultat', teams: [r.h, r.a], t: r.h + ' ' + r.sh + ' - ' + r.sa + ' ' + r.a + ' (' + r.l + ')', auto: true, k: r.t, fav: fav });
+    });
+    return out.sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.k - a.k; });
+  }
   function renderActus() {
+    try { nwBack(); } catch (e) {}
+    var auto = []; try { auto = nwAuto(); } catch (e) {}
+    nwAutoSig = auto.map(function (n) { return n.t; }).join('|');
+    var NEWS0 = NEWS.map(function (n, i) { return [n, i]; }).concat(auto.map(function (n, i) { return [n, i - 1000]; })).sort(function (a, b) { return nwKey(b[0].d) - nwKey(a[0].d) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    nwList = NEWS0;
     var fv = prefs.favs || [], today = nwToday();
-    var nRes = NEWS.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS.filter(function (n) { return n.tag === 'Transfert'; }).length;
-    var list = NEWS.filter(function (n) {
+    var nRes = NEWS0.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS0.filter(function (n) { return n.tag === 'Transfert'; }).length;
+    var list = NEWS0.filter(function (n) {
       if (newsF === 'res') return n.tag === 'Résultat';
       if (newsF === 'tr') return n.tag === 'Transfert';
+      if (newsF === 'inf') return n.tag !== 'Résultat' && n.tag !== 'Transfert';
       if (newsF === 'fav') return n.teams.some(function (t) { return fv.indexOf(t) >= 0; });
       return true;
     });
     var chip = function (k, l) { return '<button type="button" class="' + (newsF === k ? 'on' : '') + '" data-nf="' + k + '" aria-pressed="' + (newsF === k) + '">' + l + '</button>'; };
-    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + ' Mises à jour trois fois par jour.</div></div></section>' +
-      '<div class="nw-sum"><div style="background:#101010;color:#fff"><b>' + NEWS.length + '</b><span>actus récentes</span></div><div style="background:#FFD23F"><b>' + nRes + '</b><span>résultats</span></div><div style="background:#A9D2FF"><b>' + nTr + '</b><span>transferts</span></div></div>' +
-      '<div class="nw-chips" role="group" aria-label="Filtre">' + chip('all', 'Toutes') + chip('res', 'Résultats') + chip('tr', 'Transferts') + chip('fav', '★ Mes équipes') + '</div>';
+    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + ' Les résultats s’ajoutent tout seuls à la fin des matchs.</div></div></section>' +
+      '<div class="nw-sum"><div style="background:#101010;color:#fff"><b>' + NEWS0.length + '</b><span>actus récentes</span></div><div style="background:#FFD23F"><b>' + nRes + '</b><span>résultats</span></div><div style="background:#A9D2FF"><b>' + nTr + '</b><span>transferts</span></div></div>' +
+      '<div class="nw-chips" role="group" aria-label="Filtre">' + chip('all', 'Toutes') + chip('res', 'Résultats') + chip('tr', 'Transferts') + chip('inf', 'Infos') + chip('fav', '★ Mes équipes') + '</div>';
     if (newsF === 'fav' && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
     var days = [], by = {};
@@ -6930,8 +7015,8 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
         var stk = '<span class="nx-stk' + (n.teams.length > 1 ? ' two' : '') + '">' + n.teams.slice(0, 2).map(lg).join('') + '</span>';
         var tg = n.tag === 'Transfert' ? 'tr' : n.tag === 'Résultat' ? 'res' : 'inf';
         var op = !!nxOpen[n.t];
-        return '<div class="nx-row' + (op ? ' open' : '') + '" data-nx="' + NEWS.indexOf(n) + '"><button type="button" class="nx-main" aria-expanded="' + op + '">' + stk + '<span class="nx-body"><span class="nx-meta"><span class="nx-tag ' + tg + '">' + esc(n.tag) + '</span>' + (isNew ? '<span class="nx-new">Nouveau</span>' : '') + (rum ? '<span class="nx-rum">Rumeur</span>' : '') + (n.teams.length > 2 ? '<span class="nx-plus">+' + (n.teams.length - 2) + (n.teams.length > 3 ? ' équipes' : ' équipe') + '</span>' : '') + '</span><span class="nx-t">' + esc(n.t.replace(/^Selon Top Mercato, /, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</span></span><i class="nx-ch" aria-hidden="true">›</i></button>' +
-          '<div class="nx-more"' + (op ? '' : ' hidden') + '><div class="nw-teams">' + n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="nw-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + lg(t) + esc(t) + '</button>'; }).join('') + '</div><a class="nw-src" href="' + NEWS_URL + '" target="_blank" rel="noopener">Lire ↗</a></div></div>';
+        return '<div class="nx-row' + (op ? ' open' : '') + '" data-nx="' + NEWS0.indexOf(n) + '"><button type="button" class="nx-main" aria-expanded="' + op + '">' + stk + '<span class="nx-body"><span class="nx-meta"><span class="nx-tag ' + tg + '">' + esc(n.tag) + '</span>' + (isNew ? '<span class="nx-new">Nouveau</span>' : '') + (rum ? '<span class="nx-rum">Rumeur</span>' : '') + (n.teams.length > 2 ? '<span class="nx-plus">+' + (n.teams.length - 2) + (n.teams.length > 3 ? ' équipes' : ' équipe') + '</span>' : '') + '</span><span class="nx-t">' + esc(n.t.replace(/^Selon Top Mercato, /, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</span></span><i class="nx-ch" aria-hidden="true">›</i></button>' +
+          '<div class="nx-more"' + (op ? '' : ' hidden') + '><div class="nw-teams">' + n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="nw-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + lg(t) + esc(t) + '</button>'; }).join('') + '</div>' + (n.auto ? '' : '<a class="nw-src" href="' + esc(n.u || NEWS_URL) + '" target="_blank" rel="noopener">Lire' + (n.s ? ' sur ' + esc(n.s) : '') + ' ↗</a>') + '</div></div>';
       }).join('') + '</div>';
     });
     h += '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Les rumeurs de transfert ne sont pas confirmées.</p>';
@@ -6939,7 +7024,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   }
   $('viewActus').addEventListener('click', function (e) {
     var xm = e.target.closest ? e.target.closest('.nx-main') : null;
-    if (xm) { var mo = xm.parentNode.querySelector('.nx-more'), op = xm.getAttribute('aria-expanded') !== 'true'; xm.setAttribute('aria-expanded', op ? 'true' : 'false'); mo.hidden = !op; xm.parentNode.classList.toggle('open', op); var nn = NEWS[parseInt(xm.parentNode.getAttribute('data-nx'), 10)]; if (nn) nxOpen[nn.t] = op; return; }
+    if (xm) { var mo = xm.parentNode.querySelector('.nx-more'), op = xm.getAttribute('aria-expanded') !== 'true'; xm.setAttribute('aria-expanded', op ? 'true' : 'false'); mo.hidden = !op; xm.parentNode.classList.toggle('open', op); var nn = nwList[parseInt(xm.parentNode.getAttribute('data-nx'), 10)]; if (nn) nxOpen[nn.t] = op; return; }
     var b = e.target.closest ? e.target.closest('button[data-nf]') : null;
     if (!b) return;
     newsF = b.getAttribute('data-nf');
