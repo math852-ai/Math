@@ -1707,6 +1707,8 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
 html body #subBar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 html body #subBar .sub { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: 6px 4px; line-height: 1.15; white-space: normal; }
 html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
+.iw-lead { font-size: 15px; line-height: 1.5; }
+.iw-h2 { margin-top: 14px !important; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -5014,7 +5016,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T02:25';
+  var BUILD = '2026-12-25T02:28';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6855,6 +6857,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       '<p class="info-p">Cette appli est faite pour t’informer, pas pour te pousser à jouer. Tu peux suivre les matchs, comparer les cotes, lire les classements et construire un pari sans jamais le placer.</p></section>' +
       '<section class="info-c" style="--ic:' + G + '"><h3>Ce que tu peux faire</h3><ul class="info-l">' +
       li('match', G, '<b>Suivre les matchs</b> : foot, basket (NBA et Euroligue) et hockey, avec les probabilités et des cotes estimées.') +
+      li('rank', G, '<b>Le tennis, bientôt</b> : classements ATP et WTA, tournois, matchs et fiches joueurs arrivent. Le bouton « Tennis (prochainement) » est dans Matchs.') +
       li('match', G, '<b>Le direct et la page d’un match</b> : score, buteurs et passeurs en direct (sur le site), puis cotes, forme des équipes et meilleurs marqueurs.') +
       li('rank', G, '<b>Buteurs et passeurs</b> : une rubrique dans chaque classement de championnat.') +
       li('info', G, '<b>Mes équipes</b> : choisis tes équipes favorites, puis le filtre « ★ Mes équipes » ne garde que leurs matchs.') +
@@ -6872,7 +6875,9 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       li('info', B, 'Un bouton en haut permet de passer en mode sombre.') +
       li('info', B, 'Tes données restent sur ton appareil : si tu changes de téléphone ou effaces les données du navigateur, elles sont perdues.' + (SITE ? ' Pour ne rien perdre, fais une sauvegarde depuis « Mes paris ».' : '')) +
       '</ul></section>' +
-      '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Parier comporte des risques</h3>' +
+      '<section class="info-warn" aria-label="Avertissement"><div class="iw-age">18+</div><div><h3>Ceci n’est pas un site de paris</h3>' +
+      '<p class="iw-lead"><b>Coup d’envoi ne prend aucune mise.</b> Ici, tu ne peux ni miser, ni gagner, ni perdre d’argent : les paris que tu crées sont des simulations, ceux que tu notes sont de simples notes. L’appli ne te dit jamais quoi jouer et ne promet aucun gain.</p>' +
+      '<h3 class="iw-h2">Parier comporte des risques</h3>' +
       '<p>Les jeux d’argent sont interdits aux moins de 18 ans. Parier peut créer une dépendance, des problèmes d’argent et des tensions avec ton entourage. On peut perdre tout ce qu’on mise.</p>' +
       '<p>Ne mise que ce que tu peux te permettre de perdre, fixe-toi une limite et n’essaie jamais de te refaire après une perte. Si le jeu devient un souci, <b>Joueurs Info Service</b> t’écoute au <b>09 74 75 13 13</b>, de 8 h à 2 h, 7 jours sur 7.</p></div></section>';
   }
