@@ -1719,6 +1719,8 @@ html[data-mode="dark"] #viewActus .nx-more .nw-team.on { color: #101010; }
 html[data-mode="dark"] #viewActus .nx-rum { color: #9AA3B2; border-color: #4A505C; }
 html[data-mode="dark"] #viewActus .nx-tag.inf { background: #3A3F4A; color: #F4F1EA; }
 
+.ol-top .rk-lg { flex: none; width: 64px; height: 64px; padding: 7px; box-sizing: border-box; background: #fff; border-radius: 50%; object-fit: contain; }
+.mt-pill .rk-lg { flex: none; width: 24px; height: 24px; object-fit: contain; }
 .tn-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 14px 14px 14px; margin: 0 0 10px; color: #fff; isolation: isolate; background: #05070C; box-shadow: 0 10px 28px rgba(5,7,12,.45); }
 .tn-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(55% 60% at 86% 14%, rgba(201,242,58,.30), transparent 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px), repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 22px); }
 .tn-ball { position: absolute; right: 18px; top: 12px; width: 46px; height: 46px; border-radius: 50%; z-index: 1; background: radial-gradient(circle at 35% 30%, #F6FF8A, #C9E22E 60%, #9BB81A); box-shadow: 0 0 28px rgba(201,242,58,.8); overflow: hidden; }
@@ -3060,7 +3062,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
   var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
   function flgRefresh() {
     clearTimeout(flgT);
-    flgT = setTimeout(function () { try { if (((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) || ((window.pageYOffset || 0) < 600 && curKey === 'rank')) refresh(); } catch (e) {} try { flgFill(); } catch (e) {} }, 400);
+    flgT = setTimeout(function () { try { if (((window.pageYOffset || 0) < 80 && /^(today|all|matchs|live)$/.test(curKey)) || ((window.pageYOffset || 0) < 600 && curKey === 'rank')) refresh(); } catch (e) {} try { flgFill(); } catch (e) {} try { if (SITE && !$('viewOL').hidden) renderOL(); } catch (e) {} }, 400);
   }
   // Classements et listes : on remplace les pastilles en attente par le logo dès qu'il est connu, sans refaire la page
   function flgFill() {
@@ -5055,7 +5057,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T02:48';
+  var BUILD = '2026-12-25T02:56';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5246,6 +5248,18 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     return null;
   }
   var myTeamSel = null;
+  // Prochains matchs de mon équipe : même présentation que « Aujourd’hui » (jour, championnat, puis la ligne ou la carte)
+  function olDays(list) {
+    var html = '', days = [], by = {};
+    list.forEach(function (m) { var k = dfKey.format(new Date(m.t)); if (!by[k]) { by[k] = []; days.push(k); } by[k].push(m); });
+    days.forEach(function (k) {
+      var d = by[k];
+      html += '<h3 class="mday">' + esc(dayLabel(d[0].t)) + (prefs.simple ? ' <small>(' + d.length + ')</small>' : '') + '</h3>';
+      if (prefs.simple) html += d.map(function (m) { return '<h3 class="lv-gh">' + esc(m.l.name) + '</h3><div class="lv-box">' + tdRow({ k: 'f', t: m.t, l: m.l, h: m.h, a: m.a, p: m.p, id: m.id }, 0) + '</div>'; }).join('');
+      else html += '<div class="mgrid">' + d.map(function (m) { var i = olList.indexOf(m); if (i < 0) i = olList.push(m) - 1; return cardHtml(m, i); }).join('') + '</div>';
+    });
+    return html;
+  }
   function renderMyTeams() {
     if (pickOpen === null) pickOpen = prefs.favs.length === 0;
     if (myTeamSel !== '' && (myTeamSel === null || prefs.favs.indexOf(myTeamSel) < 0)) myTeamSel = prefs.favs[0] || '';
@@ -5260,7 +5274,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     olList = [];
     var now = Date.now();
     if (!prefs.favs.length) html += '<p class="ol-empty">Choisis au moins une équipe pour voir ses prochains matchs ici.</p>';
-    if (prefs.favs.length > 1) html += '<div class="mt-pills" role="group" aria-label="Mes équipes">' + prefs.favs.map(function (n) { return '<button type="button" class="mt-pill' + (myTeamSel === n ? ' on' : '') + '" data-mts="' + esc(n) + '" aria-pressed="' + (myTeamSel === n) + '">' + badge(n) + '<span>' + esc(n) + '</span></button>'; }).join('') + '<button type="button" class="mt-pill' + (myTeamSel === '' ? ' on' : '') + '" data-mts="" aria-pressed="' + (myTeamSel === '') + '"><span>Toutes</span></button></div>';
+    if (prefs.favs.length > 1) html += '<div class="mt-pills" role="group" aria-label="Mes équipes">' + prefs.favs.map(function (n) { return '<button type="button" class="mt-pill' + (myTeamSel === n ? ' on' : '') + '" data-mts="' + esc(n) + '" aria-pressed="' + (myTeamSel === n) + '">' + (rkLg(n, teamLeagueId(n)) || badge(n)) + '<span>' + esc(n) + '</span></button>'; }).join('') + '<button type="button" class="mt-pill' + (myTeamSel === '' ? ' on' : '') + '" data-mts="" aria-pressed="' + (myTeamSel === '') + '"><span>Toutes</span></button></div>';
     prefs.favs.forEach(function (name) {
       if (myTeamSel && name !== myTeamSel) return;
       var lid = teamLeagueId(name), t = lid ? teamInfo(lid, name) : null, mine = [];
@@ -5271,11 +5285,11 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       });
       mine.sort(function (x, y) { return x.t - y.t; });
       mine = mine.slice(0, 3);
-      html += '<section class="tracker ol-hero"><div class="ol-top">' + badge(name) + '<div><div class="ol-name">' + esc(name) + '</div><div class="ol-sub">' + (t ? esc(PICK_LG.filter(function (x) { return x[0] === lid; })[0][1]) + ' · ' + ord(t.rank) + ' du classement' : 'Pas de classement dans mes données') + '</div></div></div>';
+      html += '<section class="tracker ol-hero"><div class="ol-top">' + (rkLg(name, lid) || badge(name)) + '<div><div class="ol-name">' + esc(name) + '</div><div class="ol-sub">' + (t ? esc(PICK_LG.filter(function (x) { return x[0] === lid; })[0][1]) + ' · ' + ord(t.rank) + ' du classement' : 'Pas de classement dans mes données') + '</div></div></div>';
       if (t) html += '<div class="ol-tiles"><div class="ol-tile"><b>' + ord(t.rank) + '</b><span>Classement</span></div><div class="ol-tile"><b>' + t.pts + '</b><span>Points</span></div><div class="ol-tile"><b>' + t.w + '-' + t.d + '-' + t.l + '</b><span>V - N - D</span></div></div>' + recBar(t);
       html += '</section><h3 class="ol-h">Prochains matchs de ' + esc(name) + '</h3>';
       if (mine.length) {
-        html += '<div class="mgrid">' + mine.map(function (m) { olList.push(m); return cardHtml(m, olList.length - 1); }).join('') + '</div>';
+        html += olDays(mine);
       } else html += '<p class="ol-empty">Aucun match programmé dans mes données.</p>';
       if (name === 'Lyon') {
         html += '<h3 class="ol-h">Actualités de Lyon</h3><div class="news-list">' + OL_NEWS.slice(0, 4).map(function (n) {
@@ -5306,7 +5320,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     });
     olList.sort(function (x, y) { return x.t - y.t; });
     olList = olList.slice(0, 3);
-    var html = '<section class="tracker ol-hero" aria-label="Olympique Lyonnais"><div class="ol-top">' + badge('Lyon') +
+    var html = '<section class="tracker ol-hero" aria-label="Olympique Lyonnais"><div class="ol-top">' + (rkLg('Lyon', 'l1') || badge('Lyon')) +
       '<div><div class="ol-name">Olympique Lyonnais</div><div class="ol-sub">Ligue 1' + (t ? ' · ' + ord(t.rank) + ' du classement' : '') + '</div></div></div>';
     if (t) {
       html += '<div class="ol-tiles"><div class="ol-tile"><b>' + ord(t.rank) + '</b><span>Classement</span></div>' +
@@ -5321,7 +5335,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
 
     html += '<h3 class="ol-h">3 prochains matchs</h3>';
     if (olList.length) {
-      html += '<div class="mgrid">' + olList.map(function (m, i) { return cardHtml(m, i); }).join('') + '</div>' +
+      html += olDays(olList) +
         '<p class="hint m-foot">Appuie sur un match pour voir ses stats, la forme, le domicile et l’extérieur et plus de cotes. La date du match de Coupe de France n’est pas encore confirmée. Ensuite, Lyon joue en Ligue Europa à Białystok (21 janv.) puis reçoit Leverkusen (28 janv.).</p>';
     } else {
       html += '<p class="ol-empty">Aucun match de Lyon n’est programmé dans mes données.</p>';
@@ -5618,7 +5632,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     applyTheme();
   });
   applyTheme();
-  $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); try { if (!$('viewToday').hidden) renderToday(); } catch (e) {} });
+  $('modeBtn').addEventListener('click', function () { prefs.simple = !prefs.simple; savePrefs(); applyMode(); try { if (!$('viewToday').hidden) renderToday(); } catch (e) {} try { if (!$('viewOL').hidden) renderOL(); } catch (e) {} });
   applyMode();
 
   function norm(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
@@ -7025,7 +7039,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     allMode = v === 'all';
     if (v === 'today' || v === 'all') renderToday();
     if (v === 'matchs') { if (det) renderDetail(det); else renderMatches(); }
-    $('modeBtn').hidden = !(v === 'today' || v === 'matchs' || v === 'all');
+    $('modeBtn').hidden = !(v === 'today' || v === 'matchs' || v === 'all' || v === 'ol');
     try { livePaint(); } catch (e) {}
     var target = ndet ? 'nhl-' + ndet.i : bi >= 0 ? 'nba-' + bi : det ? 'match-' + det.id : v;
     curKey = target; postView(v);
