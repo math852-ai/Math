@@ -1484,6 +1484,170 @@ td.pal { white-space: nowrap; font-weight: 800; }
 .ts-up .tu-lg { width: 46px; height: 46px; object-fit: contain; }
 .ts-up .tu-t .badge { width: 46px; height: 46px; font-size: 14px; }
 .ts-up .tu-vs { align-self: center; justify-self: center; font-size: 11px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--muted) 14%, transparent); }
+/* ---------- Mes paris : style Clair (cartes douces, contours noirs sur les paris) ---------- */
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim){
+  --s-card:#fff;--s-ink:#0F1A2A;--s-mut:#5B6B80;--s-ol:#0F1A2A;--s-soft:#F1F5F9;--s-line:#E3E9F1;--s-fld:#C5D0DE;
+  --s-g:#12875A;--s-gs:#E3F7EC;--s-r:#D13C3C;--s-rs:#FDE8E8;--s-a:#9A6200;--s-as:#FFF1CC;--s-b:#E8F0FE;--s-on:#fff;--s-sh:0 4px 18px rgba(15,26,42,.07);--s-seg:#E8EDF4;
+  --cf-ink:var(--s-ink);--cf-card:var(--s-card);--cf-mut:var(--s-mut);--cf-soft:var(--s-soft);--cf-track:var(--s-line);--cf-field:var(--s-card);
+  --tk-ink:var(--s-ink);--tk-muted:var(--s-mut);--tk-line:var(--s-line);--tk-field:var(--s-card);
+  --c-win:var(--s-g);--c-loss:var(--s-r);--c-pend:var(--s-a);--c-cyan:var(--s-ink);--win:var(--s-g);--loss:var(--s-r);--warn:var(--s-a);
+  --ink:var(--s-ink);--muted:var(--s-mut);--line:var(--s-ol);--surface:var(--s-card);--track:var(--s-line);--accent:var(--s-g);--accent-ink:var(--s-on);
+}
+html[data-mode="dark"]:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim){
+  --s-card:#151D28;--s-ink:#E6EDF3;--s-mut:#8B98A8;--s-ol:#B9C5D3;--s-soft:#1D2735;--s-line:#263241;--s-fld:#3A4658;
+  --s-g:#4ADE80;--s-gs:rgba(74,222,128,.14);--s-r:#FB7185;--s-rs:rgba(251,113,133,.15);--s-a:#FBBF24;--s-as:rgba(251,191,36,.14);--s-b:rgba(96,165,250,.14);--s-on:#0C1117;--s-sh:none;--s-seg:#151D28;
+}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) :is(.tracker,.panel,.ticket){background:var(--s-card);color:var(--s-ink);border:1px solid var(--s-line);border-radius:22px;box-shadow:var(--s-sh)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .priv-note{background:var(--s-soft);border:0;box-shadow:none;color:var(--s-mut);border-radius:14px}
+/* Solde */
+html:root:not([data-theme="none"]) #viewBank #bkTop,html:root:not([data-theme="none"]) #viewMontante .trk-top{background:var(--s-card);color:var(--s-ink);--tk-muted:var(--s-mut);--tk-ink:var(--s-ink);--c-win:var(--s-g);--c-loss:var(--s-r)}
+html:root:not([data-theme="none"]) #viewMontante .trk-top{border:0;border-bottom:1px solid var(--s-line);border-radius:0;margin:-16px -16px 16px;padding:18px 16px 14px;box-shadow:none}
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-eyebrow,html:root:not([data-theme="none"]) #viewMontante .trk-top .trk-eyebrow{background:none;color:var(--s-mut);padding:0;border-radius:0;font:600 13px var(--font-body);letter-spacing:0;text-transform:none}
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-net,html:root:not([data-theme="none"]) #viewMontante .trk-net{color:var(--s-ink);font:800 42px var(--font-body);letter-spacing:-.03em}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .trk-net.neg{color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewBank #bkTop .trk-netlabel,html:root:not([data-theme="none"]) #viewMontante .trk-netlabel{color:var(--s-mut);font-weight:500}
+html:root:not([data-theme="none"]) #viewBank #bkTop :is(.mh-title,.hint){color:var(--s-mut)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile{background:var(--s-soft);border:0;border-radius:16px;color:var(--s-ink)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile.t-win{background:var(--s-gs);color:var(--s-g)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile.t-pend{background:var(--s-as);color:var(--s-a)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile .tl{color:var(--s-mut);opacity:1;font-weight:600}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile :is(.tv){color:inherit}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile.t-win .tl{color:var(--s-g)} html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) .tile.t-pend .tl{color:var(--s-a)}
+/* Boutons */
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .btn,html:root:not([data-theme="none"]) #viewBank #bkTop .btn.w,html:root:not([data-theme="none"]) #viewBank .bk-save .btn{background:var(--s-g);color:var(--s-on);border:2px solid var(--s-g);border-radius:14px}
+html[data-mode="dark"]:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .btn:not(.alt):not(.ghost){background:var(--s-g);color:var(--s-on);border-color:var(--s-g)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .btn:is(.alt,.ghost),html:root:not([data-theme="none"]) #viewBank #bkTop .btn:not(.w){background:transparent;color:var(--s-ink);border:2px solid var(--s-ol)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .btn.ghost.warn{color:var(--s-r);border-color:var(--s-r)}
+html:root:not([data-theme="none"]) .bk-fab{background:var(--s-g);color:#fff;border:0;box-shadow:0 8px 20px rgba(18,135,90,.38)}
+html[data-mode="dark"]:root:not([data-theme="none"]) .bk-fab{color:#0C1117;box-shadow:0 8px 20px rgba(74,222,128,.25)}
+/* Titres, champs */
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) :is(.tracker,.panel) label{color:var(--s-mut);font:700 11.5px var(--font-body);letter-spacing:.1em}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) :is(.tracker,.panel) :is(input[type="text"],select.fld,textarea.fld){background:var(--s-card);color:var(--s-ink);border:2px solid var(--s-fld);border-radius:14px}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) :is(.tracker,.panel) :is(input,select,button):focus-visible{outline:3px solid var(--s-g);outline-offset:1px;box-shadow:none}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) input[type="range"]{accent-color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewBank .bkf-seg{background:var(--s-seg)}
+html:root:not([data-theme="none"]) #viewBank .bkf-seg button.on{background:var(--s-card);color:var(--s-ink);box-shadow:0 1px 4px rgba(15,26,42,.15)}
+html:root:not([data-theme="none"]) #viewBank .bkf-q button{border-color:var(--s-fld)}
+html:root:not([data-theme="none"]) #viewBank .bkf-prev div{background:var(--s-soft);border:0}
+/* Filtres + lignes de paris (contour noir) */
+html:root:not([data-theme="none"]) #viewBank .bk-fc{border:2px solid var(--s-ol);border-radius:12px;color:var(--s-ink);background:transparent}
+html:root:not([data-theme="none"]) #viewBank .bk-fc.on,html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bk-fc.on{background:var(--s-ink);color:var(--s-card);border-color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewBank .bk-row{background:var(--s-card);border:2px solid var(--s-ol);border-left:2px solid var(--s-ol);border-radius:18px;padding:14px 16px 14px 20px;box-shadow:inset 7px 0 0 var(--s-a),var(--s-sh);color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-won{box-shadow:inset 7px 0 0 var(--s-g),var(--s-sh);border-left-color:var(--s-ol)}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-lost{box-shadow:inset 7px 0 0 var(--s-r),var(--s-sh);border-left-color:var(--s-ol)}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-void{box-shadow:inset 7px 0 0 var(--s-mut),var(--s-sh);border-left-color:var(--s-ol)}
+html:root:not([data-theme="none"]) #viewBank :is(.bk-top small,.bk-sub,.bk-pick){color:var(--s-mut)}
+html:root:not([data-theme="none"]) #viewBank .bk-tags i{background:var(--s-soft);color:var(--s-mut);border-radius:8px}
+html:root:not([data-theme="none"]) #viewBank .bk-b{border:2px solid var(--s-ol);background:var(--s-card);color:var(--s-ink);border-radius:12px}
+html:root:not([data-theme="none"]) #viewBank .bk-b.w{background:var(--s-gs);color:var(--s-g);border-color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewBank .bk-b.l{background:var(--s-rs);color:var(--s-r);border-color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewBank .bk-b.x{background:transparent;color:var(--s-mut);border-color:var(--s-fld)}
+html:root:not([data-theme="none"]) #viewBank .bk-pill{background:var(--s-soft);color:var(--s-mut);border-radius:99px;padding:6px 12px}
+html:root:not([data-theme="none"]) #viewBank .bk-pill.won{background:var(--s-gs);color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewBank .bk-pill.lost{background:var(--s-rs);color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewBank .bk-save{background:var(--s-as);border:1px solid var(--s-a);color:var(--s-ink);border-radius:16px}
+html:root:not([data-theme="none"]) #viewBank .strip-al{background:var(--s-b);border:1px solid var(--s-line);color:var(--s-ink);border-radius:14px}
+html:root:not([data-theme="none"]) #viewBank .strip-al.bad{background:var(--s-rs);color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewBank :is(.bk-st th,.bk-sec){color:var(--s-mut)}
+html:root:not([data-theme="none"]) #viewBank .bk-st td{border-top-color:var(--s-line)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) details.adv{background:var(--s-card);border:1px solid var(--s-line);border-radius:20px;box-shadow:var(--s-sh);color:var(--s-ink)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante) details.adv>summary{color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewMontante details.adv .chartbox{background:var(--s-soft);border:0;border-radius:14px}
+html:root:not([data-theme="none"]) #viewMontante .chart .ln{stroke:var(--s-g)}
+html:root:not([data-theme="none"]) #viewMontante .chart .ar{fill:var(--s-gs)}
+html:root:not([data-theme="none"]) #viewMontante .chart .dw{fill:var(--s-g);stroke:var(--s-card)}
+html:root:not([data-theme="none"]) #viewMontante .chart .dl{fill:var(--s-r);stroke:var(--s-card)}
+/* Montante */
+html:root:not([data-theme="none"]) #viewMontante .mchip{border:2px solid var(--s-ol);color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewMontante .mchip.on{background:var(--s-ink);color:var(--s-card);border-color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewMontante .mchip.on b{color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewMontante .mchip.new{border-style:dashed}
+html:root:not([data-theme="none"]) #viewMontante .pip{border:2px solid var(--s-ol);color:var(--s-ink);background:var(--s-b);border-radius:12px}
+html:root:not([data-theme="none"]) #viewMontante .pip.won{background:var(--s-gs);color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewMontante .pip.lost{background:var(--s-rs);color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewMontante .pip.out{background:var(--s-soft)}
+html:root:not([data-theme="none"]) #viewMontante .pip.pending{background:var(--s-card);border:2px dashed var(--s-ol)}
+html:root:not([data-theme="none"]) #viewMontante .pips-empty{color:var(--s-mut)}
+html:root:not([data-theme="none"]) #viewMontante .tracker td.pos{color:var(--s-g)} html:root:not([data-theme="none"]) #viewMontante .tracker td.neg{color:var(--s-r)}
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.won td:first-child{box-shadow:inset 6px 0 var(--s-g)}
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.lost td:first-child{box-shadow:inset 6px 0 var(--s-r)}
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.pending td:first-child{box-shadow:inset 6px 0 var(--s-a)}
+html:root:not([data-theme="none"]) #viewMontante .tracker tr.out td:first-child{box-shadow:inset 6px 0 var(--s-mut)}
+html:root:not([data-theme="none"]) #viewMontante select.res{background:var(--s-as);color:var(--s-a);border:2px solid var(--s-ol)}
+html:root:not([data-theme="none"]) #viewMontante select.res.won{background:var(--s-gs);color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewMontante select.res.lost{background:var(--s-rs);color:var(--s-r)}
+/* Cartes d'explication */
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) details.mt-expl{background:var(--s-b);color:var(--s-ink);border:1px solid var(--s-line);border-radius:20px}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) details.mt-expl summary::before{background:var(--s-g);color:var(--s-on)}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) details.mt-expl p{color:var(--s-ink)}
+/* Simulateur */
+html:root:not([data-theme="none"]) #viewSim .presets button{border:2px solid var(--s-ol);border-radius:12px;color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewSim .presets button[aria-pressed="true"]{background:var(--s-ink);color:var(--s-card);border-color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewSim output{background:var(--s-gs);color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child{background:var(--s-card);color:var(--s-ink);--muted:var(--s-mut);--win:var(--s-g);--loss:var(--s-r);--warn:var(--s-a)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child :is(.tk-title,.big,.stat .v){color:var(--s-ink)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .big{color:var(--s-g)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child :is(.tk-odds,.tk-odds b,.big-sub,.stat .k){color:var(--s-mut)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .stats{border-top:1px solid var(--s-line)}
+html:root:not([data-theme="none"]) #viewSim .sect:first-child .stat .v.loss{color:var(--s-r)}
+/* Sélecteur Bankroll / Montante / Simulateur */
+html body #mpSwitch{background:var(--seg,#E8EDF4);padding:4px;border-radius:16px;gap:4px}
+html body #mpSwitch .sub{border:0;background:transparent;color:#5B6B80;border-radius:12px;min-height:42px;font-weight:700}
+html body #mpSwitch .sub[aria-pressed="true"]{background:#fff;color:#0F1A2A;border:0;box-shadow:0 1px 4px rgba(15,26,42,.16)}
+html[data-mode="dark"] body #mpSwitch{background:#151D28}
+html[data-mode="dark"] body #mpSwitch .sub{background:transparent;border:0;color:#8B98A8}
+html[data-mode="dark"] body #mpSwitch .sub[aria-pressed="true"]{background:#263241;color:#4ADE80;border:0;box-shadow:none}
+html:root:not([data-theme="none"]) #viewBank #bkTop :is(.btn,.bk-b):not(.w){background:transparent;color:var(--s-ink);border:2px solid var(--s-ol)}
+html:root:not([data-theme="none"]) #viewBank .bk-sub{background:var(--s-seg);border:2px solid var(--s-ol);border-radius:16px;padding:4px;gap:4px}
+html:root:not([data-theme="none"]) #viewBank .bk-sub button{border-radius:11px;color:var(--s-mut);min-height:42px}
+html:root:not([data-theme="none"]) #viewBank .bk-sub button.on{background:var(--s-card);color:var(--s-ink);box-shadow:0 1px 4px rgba(15,26,42,.18)}
+html[data-mode="dark"]:root:not([data-theme="none"]) #viewBank .bk-sub button.on{background:var(--s-line);color:var(--s-g);box-shadow:none}
+html:root:not([data-theme="none"]) #viewSim .sect+.sect{border-top:1px solid var(--s-line)}
+html:root:not([data-theme="none"]) #viewSim .sect+.sect::before,html:root:not([data-theme="none"]) #viewSim .sect+.sect::after{display:none}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) details.mt-expl summary{color:var(--s-ink)}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) .mt-ladder span{background:var(--s-card);color:var(--s-ink);border:2px solid var(--s-ol);border-radius:12px}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) .mt-ladder i{color:var(--s-mut)}
+html:root:not([data-theme="none"]) :is(#viewMontante,#viewSim) .mt-ladder em{color:var(--s-mut)}
+html:not([data-mode="dark"]):root:not([data-theme="none"]) #viewBank .bk-row,html:not([data-mode="dark"]):root:not([data-theme="none"]) #viewBank .bk-row:is(.r-won,.r-lost,.r-void){box-shadow:var(--s-sh);padding:14px 16px}
+/* Cases plus compactes */
+html:root:not([data-theme="none"]) #viewBank .bk-row{padding:10px 14px!important;gap:5px;margin-bottom:8px;border-radius:16px}
+html:root:not([data-theme="none"]) #viewBank .bk-top b{font-size:15.5px}
+html:root:not([data-theme="none"]) #viewBank .bk-pick{margin:0;font-size:13px}
+html:root:not([data-theme="none"]) #viewBank .bk-tags{margin-top:2px;gap:4px}
+html:root:not([data-theme="none"]) #viewBank .bk-tags i{font-size:10.5px;padding:1px 7px}
+html:root:not([data-theme="none"]) #viewBank .bk-nums{font-size:13px;gap:2px 12px}
+html:root:not([data-theme="none"]) #viewBank .bk-act{gap:6px;margin-top:2px}
+html:root:not([data-theme="none"]) #viewBank .bk-row .bk-b{min-height:38px;padding:0 11px;font-size:13px;border-radius:10px}
+html:root:not([data-theme="none"]) #viewBank .bk-row .bk-b.x{min-width:38px;padding:0}
+html:root:not([data-theme="none"]) #viewBank .bk-pill{padding:5px 11px;font-size:12.5px}
+/* Façon style 2 : ligne simple, résultat à droite */
+html:root:not([data-theme="none"]) #viewBank .bk-tags{display:none}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:center;padding:12px 14px!important}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) :is(.bk-top,.bk-pick,.bk-nums){grid-column:1}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-top{display:block}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-top small{display:block;margin-top:1px}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-act{grid-column:2;grid-row:1 / span 3;flex-direction:column;align-items:flex-end;gap:6px;margin:0}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-pill{font-size:14px;padding:6px 12px}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-act .bk-b{min-height:30px;padding:0 10px;font-size:12px;border-width:1px;border-color:var(--s-fld);color:var(--s-mut);margin:0}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-act .bk-b.x{display:none}
+html:root:not([data-theme="none"]) #viewBank .bk-row .bk-auto{display:none}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-nums{flex-wrap:nowrap;gap:10px;font-size:12px;white-space:nowrap}
+html:root:not([data-theme="none"]) #viewBank .bk-row:not(.r-pending) .bk-top small{font-size:12px}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-nums{flex-wrap:nowrap;gap:10px;white-space:nowrap;font-size:12.5px}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-nums{flex-wrap:wrap;white-space:normal;font-size:12.5px;gap:2px 10px}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-top{min-width:0}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-act{flex-wrap:nowrap}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-act .bk-b{padding:0 9px;min-width:0}
+html:root:not([data-theme="none"]) #viewBank .bk-row.r-pending .bk-act .bk-b.x{min-width:36px;margin-left:auto}
+html:root:not([data-theme="none"]) #viewBank .bk-row{min-width:0;overflow:hidden}
+/* Finitions */
+html:root:not([data-theme="none"]) #viewBank #bkTop{background:linear-gradient(180deg,var(--s-gs) 0,var(--s-card) 70%);border-color:var(--s-line)}
+html:root:not([data-theme="none"]) #viewBank .bk-sub{border:1px solid var(--s-line)}
+html:root:not([data-theme="none"]) :is(#viewBank,#viewMontante,#viewSim) .priv-note{font-size:12.5px;padding:10px 14px;line-height:1.4}
+html:root:not([data-theme="none"]) #viewBank .bk-save{padding:12px 14px}
+html:root:not([data-theme="none"]) #viewBank .bk-save .btn{min-height:42px}
+html:root:not([data-theme="none"]) #viewBank .bk-fc{min-height:40px;font-size:12.5px;border-width:1.5px}
+html:root:not([data-theme="none"]) #viewBank .bk-b.x{border-width:1px}
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4773,7 +4937,7 @@ td.pal { white-space: nowrap; font-weight: 800; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-24T23:31';
+  var BUILD = '2026-12-25T01:36';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
