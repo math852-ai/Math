@@ -1719,6 +1719,7 @@ html[data-mode="dark"] #viewActus .nx-more .nw-team.on { color: #101010; }
 html[data-mode="dark"] #viewActus .nx-rum { color: #9AA3B2; border-color: #4A505C; }
 html[data-mode="dark"] #viewActus .nx-tag.inf { background: #3A3F4A; color: #F4F1EA; }
 
+html[data-mode="dark"] :is(img[src*="incrowdsports"], img[src*="cortextech"], img[src*="wikimedia"]) { background: #F4F1EA; border-radius: 7px; padding: 2px; box-sizing: border-box; }
 .ol-top .rk-lg { flex: none; width: 64px; height: 64px; padding: 7px; box-sizing: border-box; background: #fff; border-radius: 50%; object-fit: contain; }
 .mt-pill .rk-lg { flex: none; width: 24px; height: 24px; object-fit: contain; }
 .tn-hero { position: relative; overflow: hidden; border-radius: 24px; padding: 14px 14px 14px; margin: 0 0 10px; color: #fff; isolation: isolate; background: #05070C; box-shadow: 0 10px 28px rgba(5,7,12,.45); }
@@ -3027,22 +3028,43 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
   // ----- Logos Euroligue (TheSportsDB, base gratuite : un appel par club, gardés 14 jours) -----
   var ELLG = {}, EL_DBG = { n: 0, err: '', t: 0 }, EL_BUSY = false;
   var EL_Q = { OLY: 'Olympiacos', FBT: 'Fenerbahce', PAO: 'Panathinaikos', VBC: 'Valencia Basket', DUB: 'Dubai Basketball', CZV: 'Crvena Zvezda', ZAL: 'Zalgiris', PBB: 'Paris Basketball', RMB: 'Real Madrid Baloncesto', VIR: 'Virtus Bologna', PAR: 'Partizan', HTA: 'Hapoel Tel Aviv', BAR: 'FC Barcelona Basquet', MIL: 'Olimpia Milano', EFS: 'Anadolu Efes', KBA: 'Baskonia', BJK: 'Besiktas Basketball', BAY: 'Bayern Munich Basketball', MTA: 'Maccabi Tel Aviv', ASV: 'ASVEL' };
-  try { var elc = JSON.parse(localStorage.getItem('montante-ellg2') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
+  try { var elc = JSON.parse(localStorage.getItem('montante-ellg3') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
   function elLogo(code) { try { if (!ELLG[code]) elLoad(); } catch (e) {} return ELLG[code] || ''; }
+  // Source principale : la liste officielle des clubs de l'Euroligue (un seul appel). Wikipédia ne sert qu'à compléter.
+  var EL_RX = { OLY: /olympiacos/, FBT: /fenerbahce/, PAO: /panathinaikos/, VBC: /valencia/, DUB: /dubai/, CZV: /crvena|red star/, ZAL: /zalgiris/, PBB: /paris/, RMB: /real madrid/, VIR: /virtus/, PAR: /partizan/, HTA: /hapoel/, BAR: /barcelona/, MIL: /milan/, EFS: /efes/, KBA: /baskonia/, BJK: /besiktas/, BAY: /bayern/, MTA: /maccabi/, ASV: /asvel/ };
+  function elOfficial() {
+    var urls = ['https://feeds.incrowdsports.com/provider/euroleague-feeds/v2/competitions/E/seasons/E2026/clubs', 'https://api-live.euroleague.net/v2/competitions/E/seasons/E2026/clubs'];
+    var take = function (o, d) {
+      if (!o || typeof o !== 'object' || d > 5) return;
+      var u = o.images && o.images.crest;
+      if (o.name && /^https?:/.test(u || '')) {
+        var n = String(o.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        for (var c in EL_RX) if (!ELLG[c] && EL_RX[c].test(n)) { ELLG[c] = u.replace(/^http:/, 'https:'); break; }
+        return;
+      }
+      for (var k in o) take(o[k], d + 1);
+    };
+    var go = function (i) {
+      if (i >= urls.length) return Promise.resolve();
+      return fetch(urls[i]).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { take(j, 0); if (!Object.keys(ELLG).length) throw new Error('vide'); }).catch(function () { return go(i + 1); });
+    };
+    return go(0);
+  }
   function elLoad() {
     if (!SITE || EL_BUSY || typeof fetch !== 'function' || (EL_DBG.t && Date.now() - EL_DBG.t < 120000)) return;
     var todo = Object.keys(EL_Q).filter(function (c) { return !ELLG[c]; });
     if (!todo.length) return;
     EL_BUSY = true; EL_DBG.t = Date.now(); EL_DBG.err = '';
-    (function next(i) {
+    elOfficial().then(function () { todo = Object.keys(EL_Q).filter(function (c) { return !ELLG[c]; }); next(0); });
+    function next(i) {
       if (i >= todo.length) {
         EL_BUSY = false; EL_DBG.n = Object.keys(ELLG).length;
-        try { localStorage.setItem('montante-ellg2', JSON.stringify({ t: Date.now(), m: ELLG })); } catch (e) {}
+        try { localStorage.setItem('montante-ellg3', JSON.stringify({ t: Date.now(), m: ELLG })); } catch (e) {}
         try { if (!/^(montante|bank|actus|news)$/.test(curKey) && (window.pageYOffset || 0) < (curKey === 'rank' ? 600 : 80)) refresh(); } catch (e) {}
         return;
       }
       var c = todo[i], q = EL_Q[c];
-      var wiki = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=120&gsrsearch=' + encodeURIComponent(q + ' basketball club');
+      var wiki = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=120&pilicense=any&gsrsearch=' + encodeURIComponent(q + ' basketball club');
       fetch(wiki).then(function (r) { return r.json(); }).then(function (j) {
         var pg = j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
         pg.sort(function (a, b) { return (a.index || 9) - (b.index || 9); });
@@ -3055,8 +3077,9 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
           if (/^https?:/.test(u || '')) ELLG[c] = u.replace(/^http:/, 'https:') + (/\.(png|jpg)$/i.test(u) ? '/small' : '');
         });
       }).catch(function (e) { EL_DBG.err = String((e && e.message) || e).slice(0, 40); }).then(function () { setTimeout(function () { next(i + 1); }, 250); });
-    })(0);
+    }
   }
+  if (SITE) setTimeout(function () { try { elLoad(); } catch (e) {} }, 1200);
   function elDbg() { return SITE ? '<p class="tf-na">Logos Euroligue : ' + EL_DBG.n + ' sur 20' + (EL_DBG.err ? ' (' + esc(EL_DBG.err) + ')' : EL_BUSY ? ' (chargement…)' : '') + '.</p>' : ''; }
   // ----- Logos du foot (ESPN, liste des équipes par championnat, gardée 7 jours) et de la NHL -----
   var FLG = {}, FLG_BUSY = {}, FLG_FAIL = {}, flgT = 0;
@@ -5057,7 +5080,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T02:56';
+  var BUILD = '2026-12-25T03:01';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
