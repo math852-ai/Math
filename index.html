@@ -1751,6 +1751,35 @@ html body #subBar .sub { display: flex; flex-direction: column; align-items: cen
 html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
 .iw-lead { font-size: 15px; line-height: 1.5; }
 .iw-h2 { margin-top: 14px !important; }
+/* Corrections d'affichage (nuit du 25 déc.) */
+.hlbox:not(.tracker .hlbox) .hl { color: var(--ink); }
+html[data-mode="dark"] #viewActus .m-empty { color: var(--muted); }
+html[data-mode="dark"] .est-note { color: #FF9AA3; background: rgba(255, 77, 109, .14); border-color: #FF4D6D; }
+.news-tag { color: #fff; }
+.news-tag.t-match { background: #B03A06; }
+.news-tag.t-inf { background: #B3202C; }
+.news-tag.t-mer { background: #1D5FB8; }
+.news-tag.t-rum { background: #6B3FD4; }
+.news-tag.t-club { background: #0B6B45; }
+#viewOL #pickBox { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 14px; margin: 12px 0; }
+#viewOL #pickBox[open] { padding-bottom: 14px; }
+#viewOL #pickBox > summary { font-weight: 700; font-size: 15px; min-height: 44px; color: var(--ink); }
+#viewToday > .m-foot { margin-top: 18px; padding-top: 0; }
+.stand-t th { color: #5B6678 !important; }
+html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
+#viewRank .stand-t.st-vnd th.nm { letter-spacing: 0 !important; text-align: center; font-size: 11px; padding-left: 0 !important; padding-right: 0 !important; }
+.mk-g .odd small { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.cmp-r .ch small, .cmp-r .ca small { overflow-wrap: normal; word-break: normal; hyphens: none; font-family: var(--font-body); font-size: 11px; }
+.cmp-r .tf-lb { white-space: normal; max-width: 100%; text-align: center; padding: 2px 6px; font-size: 9.5px; line-height: 1.2; }
+.det-teams .rk { padding: 2px 8px; white-space: nowrap; font-size: 11px; letter-spacing: -.02em; }
+.mt-pill .badge { font-size: 8.5px; letter-spacing: 0; }
+#viewActus .nw-chips { flex-wrap: wrap; overflow: visible; }
+.tf-sc b { white-space: nowrap; }
+@media (max-width: 350px) {
+  html body #mpSwitch .sub { font-size: 12px; padding-left: 4px; padding-right: 4px; gap: 4px; min-width: 0; }
+  html body #mpSwitch .sub svg { display: none; }
+  html body nav.tabs .tl-l { font-size: 9px; letter-spacing: -.02em; }
+}
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -1782,7 +1811,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     <button type="button" class="sub sub-soon" id="subTennis" data-view="tennis" aria-pressed="false" title="Le tennis arrive bientôt">🎾 Tennis <span>(prochainement)</span></button>
   </div>
   <div class="searchbar" id="searchBar" hidden>
-    <input id="q" type="search" autocomplete="off" placeholder="Chercher une équipe : Real, Lyon, Toronto…" aria-label="Chercher une équipe">
+    <input id="q" type="search" autocomplete="off" placeholder="Chercher une équipe (ex. Lyon)" aria-label="Chercher une équipe">
     <button type="button" id="qClear" aria-label="Effacer la recherche" hidden>×</button>
   </div>
 
@@ -5080,7 +5109,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T03:01';
+  var BUILD = '2026-12-25T10:47';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5417,7 +5446,8 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     ['2026-12-21T19:00:00Z','TOR','WSH',43.4],['2026-12-22T00:00:00Z','FLA','STL',63.6],['2026-12-22T00:00:00Z','PHI','CBJ',49.6],['2026-12-22T02:00:00Z','VAN','UTA',28.4],
     ['2026-12-22T03:00:00Z','VGK','CAR',41.1],['2026-12-23T00:00:00Z','PIT','BUF',null],['2026-12-23T00:00:00Z','TB','STL',null],['2026-12-23T00:00:00Z','CBJ','MTL',null],
     ['2026-12-23T00:00:00Z','NYI','BOS',null],['2026-12-23T00:00:00Z','DET','TOR',null],['2026-12-23T00:00:00Z','NYR','NJ',null],['2026-12-23T01:00:00Z','NSH','WPG',null],
-    ['2026-12-23T01:00:00Z','DAL','CGY',null],['2026-12-23T01:00:00Z','MIN','LA',null],['2026-12-23T02:30:00Z','ANA','VGK',null],['2026-12-23T02:40:00Z','SEA','SJ',null]
+    ['2026-12-23T01:00:00Z','DAL','CGY',null],['2026-12-23T01:00:00Z','MIN','LA',null],['2026-12-23T02:30:00Z','ANA','VGK',null],['2026-12-23T02:40:00Z','SEA','SJ',null],
+    ['2026-12-26T23:00:00Z','FLA','TB',null],['2026-12-27T00:00:00Z','BOS','NYI',null],['2026-12-27T00:00:00Z','BUF','NJ',null],['2026-12-27T00:00:00Z','MTL','TOR',null],['2026-12-27T00:00:00Z','CAR','PIT',null],['2026-12-27T00:00:00Z','NSH','DET',null],['2026-12-27T00:00:00Z','MIN','WPG',null],['2026-12-27T01:00:00Z','WSH','CBJ',null],['2026-12-27T03:00:00Z','CGY','VAN',null],['2026-12-27T03:00:00Z','LA','UTA',null],['2026-12-27T03:00:00Z','SJ','VGK',null],['2026-12-27T20:00:00Z','CHI','PHI',null],['2026-12-27T22:00:00Z','STL','NYR',null],['2026-12-27T23:00:00Z','CBJ','EDM',null],['2026-12-28T00:00:00Z','MTL','DAL',null],['2026-12-28T00:00:00Z','NJ','BOS',null],['2026-12-28T00:00:00Z','NYI','OTT',null],['2026-12-28T01:00:00Z','ANA','COL',null],['2026-12-28T19:00:00Z','MIN','VGK',null],['2026-12-29T00:00:00Z','WSH','EDM',null],['2026-12-29T00:00:00Z','BUF','DET',null],['2026-12-29T00:00:00Z','FLA','NSH',null],['2026-12-29T00:00:00Z','CAR','TB',null],['2026-12-29T00:30:00Z','WPG','SJ',null],['2026-12-29T02:30:00Z','VAN','LA',null],['2026-12-30T00:00:00Z','MTL','CBJ',null],['2026-12-30T00:00:00Z','OTT','DAL',null],['2026-12-30T00:00:00Z','TB','NSH',null],['2026-12-30T00:00:00Z','NYR','DET',null],['2026-12-30T00:00:00Z','PIT','CAR',null],['2026-12-30T01:00:00Z','CGY','SJ',null],['2026-12-30T01:00:00Z','CHI','VGK',null],['2026-12-30T02:00:00Z','COL','STL',null],['2026-12-30T02:00:00Z','UTA','NJ',null],['2026-12-30T02:40:00Z','SEA','PHI',null],['2026-12-30T03:00:00Z','ANA','TOR',null],['2026-12-30T21:00:00Z','NYI','WSH',null],['2026-12-31T00:00:00Z','FLA','BUF',null],['2026-12-31T00:30:00Z','BOS','EDM',null],['2026-12-31T02:30:00Z','VAN','SEA',null],['2026-12-31T03:00:00Z','LA','TOR',null],['2026-12-31T19:00:00Z','OTT','PIT',null],['2026-12-31T19:00:00Z','DET','CAR',null],['2026-12-31T19:00:00Z','TB','MTL',null],['2026-12-31T19:00:00Z','CBJ','WSH',null],['2026-12-31T20:00:00Z','VGK','STL',null],['2026-12-31T23:00:00Z','UTA','COL',null],['2027-01-01T01:00:00Z','CGY','WPG',null],['2027-01-01T02:00:00Z','DAL','NYR',null]
   ];
   var NHL_GAMES = NGAMES.map(function (g, i) {
     var est = g[3] === null, p;
@@ -6465,7 +6495,7 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     else items = items.filter(function (it) { return dfKey.format(new Date(it.t)) === dayKey; });
     var days = allMode ? allDays : [dayKey];
     todayList = [];
-    var html = allMode ? '<section class="tracker" aria-label="Tous les matchs"><div class="mh-top"><div><div class="trk-eyebrow">Foot, NHL, basket</div><h2 class="mh-title">Tous les matchs à venir</h2></div><div class="mh-note">' + items.length + ' matchs sur ' + allDays.length + ' jour' + (allDays.length > 1 ? 's' : '') + '</div></div></section>' : '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot et NHL</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
+    var html = allMode ? '<section class="tracker" aria-label="Tous les matchs"><div class="mh-top"><div><div class="trk-eyebrow">Foot, NHL, basket</div><h2 class="mh-title">Tous les matchs à venir</h2></div><div class="mh-note">' + items.length + ' matchs sur ' + allDays.length + ' jour' + (allDays.length > 1 ? 's' : '') + '</div></div></section>' : '<div class="subtabs" id="dayBar" role="group" aria-label="Jour"><button type="button" class="sub" data-doff="0" aria-pressed="' + (todayOff === 0) + '">Aujourd’hui (' + nT + ')</button><button type="button" class="sub" data-doff="1" aria-pressed="' + (todayOff === 1) + '">Demain (' + nM + ')</button></div><section class="tracker" aria-label="À jouer"><div class="mh-top"><div><div class="trk-eyebrow">Foot, NHL et basket</div><h2 class="mh-title">À jouer</h2></div><div class="mh-note">Données du ' + snapDay() + '.</div></div>' + fbar() + '</section>';
     if (!items.length) html += '<p class="m-empty">' + (filtersOn() ? 'Aucun match ne correspond à tes filtres.' : (todayOff ? 'Pas de match demain dans mes données.' : 'Plus de match aujourd’hui dans mes données.')) + '</p>';
     if (!allMode && !prefs.simple) html += mustWatch(items, days);
     days.slice(0, allMode ? 7 : 1).forEach(function (day) {
@@ -6570,7 +6600,8 @@ html body #subBar .sub-soon span { display: block; font-size: 10.5px; }
     ['2026-12-24T00:30:00Z','MIA','CHI',null],['2026-12-24T00:30:00Z','BKN','SAS',null],['2026-12-24T00:30:00Z','NYK','UTA',null],['2026-12-24T00:30:00Z','BOS','POR',null],['2026-12-24T00:30:00Z','PHI','HOU',null],
     ['2026-12-24T01:00:00Z','NOP','OKC',null],['2026-12-24T01:00:00Z','MIL','MIN',null],['2026-12-24T01:00:00Z','MEM','TOR',null],['2026-12-24T02:00:00Z','PHX','IND',null],
     ['2026-12-24T03:00:00Z','LAL','DEN',null],['2026-12-24T03:00:00Z','SAC','DAL',null],['2026-12-24T03:30:00Z','LAC','GSW',null],
-    ['2026-12-25T17:00:00Z','NYK','SAS',null],['2026-12-25T19:30:00Z','BOS','MIA',null],['2026-12-25T22:00:00Z','LAL','PHI',null],['2026-12-26T01:00:00Z','MIN','OKC',null],['2026-12-26T03:30:00Z','GSW','DEN',null],['2026-12-26T18:00:00Z','WAS','POR',null],['2026-12-26T20:30:00Z','ATL','CHA',null],['2026-12-26T22:00:00Z','UTA','IND',null],['2026-12-26T23:00:00Z','BKN','NOP',null],['2026-12-27T00:00:00Z','ORL','TOR',null],['2026-12-27T01:00:00Z','DAL','PHX',null],['2026-12-27T01:00:00Z','CHI','DET',null],['2026-12-27T03:30:00Z','LAC','MEM',null]
+    ['2026-12-25T17:00:00Z','NYK','SAS',null],['2026-12-25T19:30:00Z','BOS','MIA',null],['2026-12-25T22:00:00Z','LAL','PHI',null],['2026-12-26T01:00:00Z','MIN','OKC',null],['2026-12-26T03:30:00Z','GSW','DEN',null],['2026-12-26T18:00:00Z','WAS','POR',null],['2026-12-26T20:30:00Z','ATL','CHA',null],['2026-12-26T22:00:00Z','UTA','IND',null],['2026-12-26T23:00:00Z','BKN','NOP',null],['2026-12-27T00:00:00Z','ORL','TOR',null],['2026-12-27T01:00:00Z','DAL','PHX',null],['2026-12-27T01:00:00Z','CHI','DET',null],['2026-12-27T03:30:00Z','LAC','MEM',null],
+    ['2026-12-27T20:30:00Z','HOU','OKC',null],['2026-12-27T23:00:00Z','CLE','WAS',null],['2026-12-27T23:00:00Z','MIA','CHA',null],['2026-12-27T23:00:00Z','NYK','BKN',null],['2026-12-27T23:00:00Z','ORL','MIL',null],['2026-12-27T23:00:00Z','SAC','UTA',null],['2026-12-28T00:00:00Z','DET','POR',null],['2026-12-28T00:00:00Z','SAS','ATL',null],['2026-12-28T01:00:00Z','DEN','IND',null],['2026-12-28T01:30:00Z','GSW','MIN',null],['2026-12-28T02:00:00Z','LAC','PHI',null],['2026-12-28T02:00:00Z','LAL','MEM',null],['2026-12-29T00:30:00Z','TOR','NOP',null],['2026-12-29T01:00:00Z','BOS','CLE',null],['2026-12-29T02:00:00Z','PHX','GSW',null],['2026-12-29T03:30:00Z','DEN','MIN',null],['2026-12-30T00:00:00Z','ATL','CHI',null],['2026-12-30T00:00:00Z','CHA','ORL',null],['2026-12-30T00:00:00Z','IND','LAC',null],['2026-12-30T01:00:00Z','DAL','MIA',null],['2026-12-30T01:00:00Z','MEM','SAS',null],['2026-12-30T01:00:00Z','OKC','MIL',null],['2026-12-30T03:00:00Z','POR','BKN',null],['2026-12-30T03:00:00Z','SAC','PHI',null],['2026-12-30T03:30:00Z','LAL','HOU',null]
   ];
   function nbaP(g) {
     if (g[3] !== null) return { p: g[3] / 100, est: false };
