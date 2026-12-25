@@ -5164,7 +5164,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T18:10';
+  var BUILD = '2026-12-25T20:55';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6469,8 +6469,9 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var lossPct = c.start > 0 ? -(c.net) / c.start * 100 : 0, stop = c.st.stop || 0, al = '';
     if (stop > 0 && lossPct >= stop) al = '<div class="strip-al bad" role="status">Tu as perdu ' + pct1(lossPct) + ' de ta bankroll de départ (limite : ' + pct1(stop) + '). Fais une pause.</div>';
     else if (stop > 0 && lossPct >= stop * 0.8) al = '<div class="strip-al warn" role="status">Tu approches de ta limite de perte (' + pct1(stop) + ' de ta bankroll de départ).</div>';
+    var dep = 0, ret = 0; bkMoves().forEach(function (m) { if (m.amount >= 0) dep += m.amount; else ret -= m.amount; });
     $('bkTop').innerHTML = '<div class="trk-eyebrow">Solde actuel</div><div class="trk-net ' + (c.bank - c.pend >= c.start + c.moves ? 'pos' : 'neg') + '">' + esc(money(c.bank - c.pend)) + '</div>' +
-      '<div class="trk-netlabel">Bankroll de départ ' + esc(money(c.start + c.moves)) + (c.pend > 0 ? ' · Engagé ' + esc(money(c.pend)) : '') + ' · Bénéfice <b>' + esc(signed(c.net)) + '</b></div>' +
+      '<div class="trk-netlabel">Bankroll de départ ' + esc(money(c.start)) + (dep > 0 ? ' · Ajouté ' + esc(money(dep)) : '') + ' · Déjà retiré <b>' + esc(money(ret)) + '</b>' + (c.pend > 0 ? ' · Engagé ' + esc(money(c.pend)) : '') + ' · Bénéfice <b>' + esc(signed(c.net)) + '</b></div>' +
       (bkEditing ? '<form id="bkEditForm" class="betform" autocomplete="off"><div class="field"><label for="bkEditAmt">Ma bankroll de départ (€)</label><input id="bkEditAmt" type="text" inputmode="decimal" autocomplete="off" value="' + esc(fmtIn(c.start)) + '"></div><div class="bk-act"><button type="submit" class="bk-b w">Enregistrer</button><button type="button" class="bk-b" id="bkEditCancel">Annuler</button></div><p class="hint">Ça change le montant de départ. Tes paris et tes dépôts restent, et la bankroll se recalcule.</p></form>' : '<button type="button" class="bk-b" id="bkEditBtn" style="margin-top:8px">Modifier ma bankroll de départ</button>') +
       '<div class="tiles">' +
       '<div class="tile ' + (c.net >= 0 ? 't-win' : 't-pend') + '"><div class="tv">' + esc(signed(c.net)) + '</div><div class="tl">Bénéfice net' + (c.staked > 0 ? ' · ' + esc(pct1(roi)) : '') + '</div></div>' +
