@@ -5165,7 +5165,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-25T23:36';
+  var BUILD = '2026-12-26T09:10';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7200,8 +7200,10 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
   // - les RÉSULTATS de foot s’ajoutent tout seuls (nwAuto) : ne pas les écrire, sauf fait marquant.
   var NEWS_SRC = 'Foot Mercato, Mediasportif, But! Football Club, DailyMercato, L’Équipe, So Foot, Maxifoot et Top Mercato';
   var NEWS_URL = 'https://www.topmercato.com/';
-  var NEWS_DATE = '25 déc. 2026';
+  var NEWS_DATE = '26 déc. 2026';
   var NEWS = [
+    { d: '26 déc.', tag: 'Transfert', teams: ['Saint-Étienne'], t: 'Le dossier Mihailo Ivanović (Millwall, 22 ans) avancerait pour l’ASSE, autour de 9 M€ selon But! Football Club ; ce samedi, le site évoque aussi un malaise en interne chez Kilmer Sports. Rien d’officiel.', s: 'But! Football Club', u: 'https://www.butfootballclub.fr/1724430-asse-mercato-le-dossier-ivanovic-cache-un-gros-malaise-chez-kilmer-sports-molina-a-lance-l-alerte/' },
+    { d: '25 déc.', tag: 'Transfert', teams: ['Man United', 'PSG', 'Liverpool', 'Chelsea', 'Arsenal', 'Dortmund'], t: 'Selon El Crack Deportivo, Manchester United envisagerait une offre en janvier pour Facundo Herrera (Boca Juniors, défenseur central, 20 ans), aussi suivi par plusieurs grands clubs. Boca chercherait à relever sa clause de 20 M€.', s: 'Top Mercato', u: 'https://www.topmercato.com/2164025-mercato-manchester-united-defie-le-psg-pour-facundo-herrera-la-nouvelle-etoile-de-boca-juniors/' },
     { d: '25 déc.', tag: 'Transfert', teams: ['Lyon', 'Juventus'], t: 'Loïs Openda : un retour à la Juventus dès janvier était évoqué, mais selon un relais d’Actu Ligue 1 son prêt ne serait pas rompu cet hiver et il resterait à Lyon jusqu’en juin. Rien d’officiel.', s: 'But! Football Club', u: 'https://www.butfootballclub.fr/1724407-ol-du-nouveau-pour-lois-openda-a-lapproche-du-mercato-hivernal/' },
     { d: '25 déc.', tag: 'Info', teams: ['Lyon'], t: 'Ederson annonce être en rémission après une nouvelle étape dans son combat contre le cancer, rapporte Foot Mercato.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a2243956548873567885-ol-nice-ederson-remporte-une-nouvelle-bataille-contre-le-cancer' },
     { d: '25 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Selon Mediasportif, la valeur de Felix Bacher aurait doublé : il deviendrait la meilleure plus-value possible pour l’OL.', s: 'Mediasportif', u: 'https://www.mediasportif.fr/2026/12/25/ol-mercato-felix-bacher-voit-sa-valeur-doubler-et-devient-la-meilleure-plus-value-possible/' },
@@ -7263,19 +7265,6 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     { d: '23 déc.', tag: 'Transfert', teams: ['Real Madrid', 'Man United'], t: 'Selon le quotidien AS, le Real Madrid a repoussé les approches de Manchester United pour Éder Militão.' },
     { d: '23 déc.', tag: 'Info', teams: ['Real Madrid'], t: 'Vinicius Jr dit dans une interview que son grand rêve est de retourner un jour à Flamengo ; son contrat au Real court jusqu’en 2032.' },
     { d: '23 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Selon Corriere dello Sport, la Roma suit Quentin Ndjantou (PSG) ; Paris négocie de son côté une prolongation jusqu’en 2031.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Lille'], t: 'Selon L’Équipe, Önal, Sahraoui et Perrin pourraient quitter le LOSC en janvier, faute de temps de jeu ; le club cherche aussi un latéral droit après la rupture des ligaments de Tiago Santos.' },
-    { d: '22 déc.', tag: 'Résultat', teams: ['Inter', 'Lazio'], t: 'Supercoupe d’Italie : la Lazio bat l’Inter 2-1 lors de la finale disputée à Milan.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Lyon', 'Séville'], t: 'Youssouf Fofana (27 ans, Séville) serait proche de rejoindre l’OL cet été, selon Foot Mercato.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Lyon juge l’arrivée de Benzema quasi impossible et cherche plutôt un attaquant en prêt cet hiver.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Marseille', 'Man United'], t: 'L’OM cherche un latéral gauche et suit Harry Amass (Manchester United) ; De Lange reste la priorité d’un mercato d’hiver sobre.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Juventus', 'Marseille'], t: 'La Juventus se renseigne auprès de l’OM pour Emerson Palmieri et Pierre-Emile Højbjerg.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['PSG'], t: 'Le PSG cherche un ailier gauche mais refuse de payer trop cher ; il s’intéresse aussi à Tornike Kvaratskhelia (Dinamo Tbilissi), le frère de Khvicha.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Man United'], t: 'Manchester United prépare un grand ménage : Zirkzee, Heaven, Lisandro Martínez et Mazraoui seraient sur la liste des départs, selon The Sun.' },
-    { d: '22 déc.', tag: 'Info', teams: ['Man City'], t: 'Manchester City prolonge Nico O’Reilly avec un contrat longue durée et une hausse de salaire, selon Fabrizio Romano.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Bayern'], t: 'Le Bayern veut recruter Rio Ngumoha ; Michael Olise est conseillé de rester par Trezeguet alors que le Real et le PSG l’aiment bien.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Leipzig'], t: 'Leipzig s’apprête à recruter Ryan Augusto (19 ans, Bragantino) pour environ 15 M€, devant le Barça.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Monaco'], t: 'Schalke 04, Hambourg et Cologne se penchent sur Mika Biereth (Monaco) pour l’hiver.' },
-    { d: '22 déc.', tag: 'Transfert', teams: ['Toulouse'], t: 'Toulouse aurait ciblé Mitchell Baker pour le mercato d’hiver.' },
   ];
   var newsF = 'all', nxOpen = {};
   var NW_MOIS = { 'janv.': 0, 'févr.': 1, 'mars': 2, 'avr.': 3, 'mai': 4, 'juin': 5, 'juil.': 6, 'août': 7, 'sept.': 8, 'oct.': 9, 'nov.': 10, 'déc.': 11 };
