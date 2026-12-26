@@ -390,10 +390,11 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .mc-tabs button { flex: 1; padding: 0 4px; white-space: nowrap; min-height: 44px; border-radius: 12px; border: 0; background: var(--surface); color: var(--ink); font: 500 14px var(--font-body); cursor: pointer; }
 .mc-tabs button[aria-pressed="true"] { background: #D62839; color: #fff; font-weight: 600; }
 .mc-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mc-on #liveStats > .hint { margin: 14px 2px 0; }
 .mc-only { display: none; }
 .mc-on [data-mcg]:not(.mcg-on) { display: none; }
 .mc-on .mc-only.mcg-on { display: block; }
-.mc-on .det-hero .pbar, .mc-on .det-hero .det-leg, .mc-on .det-hero .lv .lv-sc, .mc-on .det-hero .lv small:not(.lv-g) { display: none; }
+.mc-on .det-hero.live .pbar, .mc-on .det-hero.live .det-leg, .mc-on .det-hero .lv .lv-sc, .mc-on .det-hero .lv small:not(.lv-g) { display: none; }
 .mc-on .det-hero .lv.lv-d { background: none; padding: 0; margin: 4px 0 8px; justify-content: center; }
 .mc-on .det-hero .lv-in, .mc-on .det-hero .lv-end { border-radius: 999px; padding: 4px 12px; font-size: 12px; letter-spacing: .04em; }
 .mc-on .det-hero .lv-ck { color: #fff; font-weight: 600; }
@@ -4395,12 +4396,12 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     if (ls && detLive) {
       var y = liveFind(detLive.h, detLive.a);
       if (y && (y.state === 'in' || y.state === 'post' || y.state === 'pre') && y.id) liveStats(y, ls);
-      else { var hint = SITE ? '<p class="hint">Les compos, les stats et le score en grand apparaissent ici dès environ 1 h avant le coup d’envoi (dès que la compo est sortie).</p>' : ''; if (ls.innerHTML !== hint) ls.innerHTML = hint; }
+      else { var hint = '<p class="hint" data-mcg="compos">' + (SITE ? 'La compo officielle apparaît ici environ 1 h avant le coup d’envoi, dès qu’elle est sortie.' : 'La compo officielle s’affiche sur le site, environ 1 h avant le coup d’envoi.') + '</p>'; if (ls.innerHTML !== hint) ls.innerHTML = hint; }
       var hv = document.querySelector('.det-hero .vs');
       if (hv) {
         var hero = hv.closest('.det-hero'), isL = y && (y.state === 'in' || y.state === 'post');
         if (hero) hero.classList.toggle('live', !!isL);
-        var mdv = $('mDetail'), mct = $('mcTabs'); if (mdv) mdv.classList.toggle('mc-on', !!isL); if (mct) mct.hidden = !isL; mcApply();
+        var mdv = $('mDetail'), mct = $('mcTabs'); if (mdv) mdv.classList.add('mc-on'); if (mct) mct.hidden = false; mcApply();
         var vt = isL ? esc(y.sh) + ' – ' + esc(y.sa) : 'vs';
         if (hv.innerHTML !== vt) hv.innerHTML = vt;
       }
@@ -4745,7 +4746,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
         '</div><p class="hint">Données en direct d’une source non officielle : elles peuvent avoir quelques minutes de retard.</p></section>';
       var lu = lineupHtml(j); out += lu;
       var pc = $('probCompo'); if (pc) pc.hidden = !!lu;
-      if (!out) out = '<p class="hint">Compos et stats pas encore disponibles pour ce match.</p>';
+      if (!out) out = '<p class="hint" data-mcg="compos">La compo officielle apparaît ici environ 1 h avant le coup d’envoi, dès qu’elle est sortie.</p>';
       el.innerHTML = out; mcApply();
     }).catch(function () { el.innerHTML = ''; });
   }
@@ -5168,7 +5169,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-26T11:35';
+  var BUILD = '2026-12-26T11:42';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5274,7 +5275,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     return '<section class="dsec mc-only" data-mcg="resume stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Forme sur 5 matchs</h3>' + row(m.h, a) + row(m.a, b) + '</section>';
   }
   function renderDetail(m) {
-    mcTab = 'resume';
+    if (!detLive || detLive.h !== m.h || detLive.a !== m.a || !document.querySelector('#mDetail #mcTabs') || $('mDetail').hidden) mcTab = 'resume';
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
     var day = dayLabel(m.t);
     var html = '<button type="button" class="back" id="mBack">← Tous les matchs</button>';
@@ -5295,7 +5296,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
         '<div class="det-leg"><span class="l-h">' + Math.round(m.p[0]) + ' %</span><span class="l-d">Nul ' + Math.round(m.p[1]) + ' %</span><span class="l-a">' + Math.round(m.p[2]) + ' %</span></div>';
     }
     html += '<div class="lv lv-d" data-h="' + esc(m.h) + '" data-a="' + esc(m.a) + '" data-lg="' + m.l.id + '"></div>';
-    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section><div class="mc-tabs" id="mcTabs" role="group" aria-label="Sections du match" hidden><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="compos">Compos</button></div><div id="liveStats"></div>' + probCompo(m);
+    html += '<button type="button" class="det-share" id="shareBtn">Partager ce match</button><span class="share-msg" id="shareMsg" role="status"></span></section><div class="mc-tabs" id="mcTabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="compos">Compos</button></div><div id="liveStats"></div>' + probCompo(m);
 
     if (m.p) {
       mk = marketGroups(m);
@@ -5327,7 +5328,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
         cmpRow('Points / match', fmtOdd(h.ppg), fmtOdd(a.ppg)) +
         cmpRow('Forme', '<span class="tf-lb ' + h.form[1] + '">' + h.form[0] + '</span>', '<span class="tf-lb ' + a.form[1] + '">' + a.form[0] + '</span>');
       html += form5Card(m) + '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Forme et classement</h3>' +
-        '<p class="dsec-s">La forme se calcule sur le bilan de toute la saison (points par match). Je n’ai pas le détail des 5 derniers matchs.</p>' + rows + '</section>';
+        '<p class="dsec-s">La forme se calcule sur le bilan de toute la saison (points par match).</p>' + rows + '</section>';
     }
     var hh = haInfo(lid, m.h, 'h'), aa = haInfo(lid, m.a, 'a');
     if (hh && aa) {
@@ -5350,7 +5351,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     if (mk) more += playerMarkets(m, mk);
     html += '<details class="adv more" data-mcg="stats"' + (prefs.simple ? '' : ' open') + '><summary>Voir plus : penaltys, buteurs, passeurs, face-à-face</summary>' + more + '</details>';
     html += '<p class="hint m-foot">' + (STAND_STAMP ? 'Classements (points, victoires, nuls, défaites) : actualisés le ' + STAND_STAMP + '. Bilans domicile/extérieur et buteurs : données du ' + snapDay() + '.' : 'Classements, bilans domicile/extérieur et buteurs : données du ' + snapDay() + '.') + ' Les cotes sont des estimations (marge de 6 % comme un bookmaker) : vérifie toujours la cote réelle avant de parier.</p>';
-    $('mDetail').innerHTML = html;
+    $('mDetail').innerHTML = html; $('mDetail').classList.add('mc-on'); mcApply();
   }
 
   function findMatch(lid, idx) {
