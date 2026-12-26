@@ -394,6 +394,10 @@ select.res option { color: #10222F; background: #FFFFFF; }
 html:root .hd-note { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #3A2A00; font: 500 14px/1.4 var(--font-body); }
 html:root .hd-note span { flex: 1 1 180px; min-width: 0; }
 html:root .hd-note button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #101828; color: #fff; font: 600 14px var(--font-body); }
+html:root .cp-tag { display: inline-block; vertical-align: middle; margin-left: 6px; padding: 4px 10px; border-radius: 999px; font: 700 12px/1.2 var(--font-body); letter-spacing: 0; text-transform: none; white-space: nowrap; }
+html:root .cp-tag.ok { background: #067647; color: #fff; }
+html:root .cp-tag.pb { background: #FFC857; color: #2B1D00; }
+html:root .mc-on #liveStats:has(+ #probCompo:not([hidden])) > .hint { display: none; }
 .mc-only { display: none; }
 .mc-on [data-mcg]:not(.mcg-on) { display: none; }
 .mc-on .mc-only.mcg-on { display: block; }
@@ -4610,7 +4614,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       });
     });
     if (ok < 2) return '';
-    return legendBd('f') + '<div class="pt-fm"><span>' + esc(teams[1].f) + '</span><b>' + (prob ? 'FORMATION PROBABLE' : 'FORMATION') + '</b><span>' + esc(teams[0].f) + '</span></div><div class="pitch" role="img" aria-label="Compositions placées sur le terrain"><div class="pt-mid"></div><div class="pt-circle"></div><div class="pt-box pt-top"></div><div class="pt-box pt-bot"></div><span class="pt-t pt-tt">' + esc(teams[1].n) + '</span><span class="pt-t pt-tb">' + esc(teams[0].n) + '</span>' + out + '</div>';
+    return legendBd('f') + '<div class="pt-fm"><span>' + esc(teams[1].f) + '</span><b>' + (prob ? 'COMPO PROBABLE' : 'COMPO OFFICIELLE') + '</b><span>' + esc(teams[0].f) + '</span></div><div class="pitch" role="img" aria-label="Compositions placées sur le terrain"><div class="pt-mid"></div><div class="pt-circle"></div><div class="pt-box pt-top"></div><div class="pt-box pt-bot"></div><span class="pt-t pt-tt">' + esc(teams[1].n) + '</span><span class="pt-t pt-tb">' + esc(teams[0].n) + '</span>' + out + '</div>';
   }
   function legendBd(sp) {
     if (sp === 'f') return '<div class="lg-bd"><span><em>⚽</em> But</span><span><em>👟</em> Passe décisive</span></div>';
@@ -4684,6 +4688,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     return x.out ? '<small class="cp-sub dn">↓ ' + esc(x.m) + ' remplacé par ' + esc(x.out) + '</small>' : '<small class="cp-sub up">↑ ' + esc(x.m) + ' entre pour ' + esc(x.inn) + '</small>';
   }
   function ballHtml(n) { return n ? '<em class="pt-g" title="But">⚽' + (n > 1 ? '<small>' + n + '</small>' : '') + '</em>' : ''; }
+  function cpTag(off) { return '<span class="cp-tag ' + (off ? 'ok' : 'pb') + '">' + (off ? '✓ Officielles' : 'Probables') + '</span>'; }
   function lineupHtml(j) {
     var SM = scorerMap(j), SB = subMap(j), SA = assistMap(j);
     var ro = (j && j.rosters) || [];
@@ -4704,7 +4709,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       });
       if (tm.length === 2) pt = pitchHtml(tm);
     } catch (e) {}
-    return '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions</h3>' + pt + '<div class="cp-cols">' + cols.join('') + '</div></section>';
+    return '<section class="dsec" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions ' + cpTag(true) + '</h3><p class="dsec-s">Les vrais titulaires, annoncés par les clubs.</p>' + pt + '<div class="cp-cols">' + cols.join('') + '</div></section>';
   }
   function timelineHtml(j) {
     var rows = [];
@@ -4745,7 +4750,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     }).join('') + '</ol></section>';
   }
   function liveStats(y, el) {
-    var key = y.id + y.sh + y.sa + y.clock + y.state;
+    var key = y.id + y.sh + y.sa + y.clock + y.state + (y.state === 'pre' ? Math.floor(Date.now() / 60000) : '');
     if (liveStatKey === key && el.innerHTML) return;
     liveStatKey = key;
     fetch('https://site.api.espn.com/apis/site/v2/sports/soccer/' + y.code + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); }).then(function (j) {
@@ -5183,7 +5188,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-26T12:56';
+  var BUILD = '2026-12-26T12:58';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5263,7 +5268,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     var li = function (a) { return a.map(function (n) { var x = typeof n === 'string' ? [n] : n; return '<li>' + (x[2] ? '<b>' + esc(x[2]) + '</b> ' : '') + esc(x[0]) + (x[1] ? ' <small>' + esc(x[1]) + '</small>' : '') + '</li>'; }).join(''); };
     var pl = function (a) { return a.map(function (n) { var x = typeof n === 'string' ? [n] : n; return { name: x[0], num: x[2] }; }); };
     var ptc = pitchHtml([{ n: m.h, f: c.hf, p: pl(c.h) }, { n: m.a, f: c.af, p: pl(c.a) }], !c.off);
-    return '<section class="dsec" id="probCompo" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">' + (c.off ? 'Compositions officielles' : 'Compositions probables') + '</h3>' + ptc + '<div class="cp-cols">' +
+    return '<section class="dsec" id="probCompo" data-mcg="compos" style="--bar:var(--c-pend)"><h3 class="dsec-t">Compositions ' + cpTag(c.off) + '</h3><p class="dsec-s">' + (c.off ? 'Les vrais titulaires, annoncés par les clubs.' : 'Prévision de la presse. La compo officielle la remplace environ 1 h avant le match.') + '</p>' + ptc + '<div class="cp-cols">' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.h) + '<small>' + esc(c.hf) + '</small></div><ul class="cp-l">' + li(c.h) + '</ul></div>' +
       '<div class="cp-c"><div class="cp-t">' + esc(m.a) + '<small>' + esc(c.af) + '</small></div><ul class="cp-l">' + li(c.a) + '</ul></div></div>' +
       (c.off ? '<p class="hint">Compo officielle relevée (' + esc(c.src) + ', ' + esc(c.d) + ').</p></section>' : '<p class="hint">Prévision de la presse (' + esc(c.src) + ', ' + esc(c.d) + '), pas la compo officielle. Elle est remplacée par la vraie compo dès qu’elle sort.</p></section>');
