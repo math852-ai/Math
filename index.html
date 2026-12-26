@@ -535,6 +535,7 @@ html:root :is(#viewInfo, #gate) .info-soon.info-new{background:#6B3FE0;color:#ff
 .pt-tt { top: 6px; }
 .pt-tb { bottom: 6px; }
 .pt-p { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; width: 74px; z-index: 1; }
+html:root .pitch { aspect-ratio: auto; height: 640px; }
 .pt-f { position: relative; display: block; width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: #1d3447; border: 2px solid #3b4a58; box-sizing: border-box; }
 .pt-p.ph .pt-f { border-color: #3C8DE0; } .pt-p.pa .pt-f { border-color: #FFC857; }
 .pt-f u { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #fff; font: 700 13px var(--font-num); }
@@ -4573,6 +4574,8 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       '<div class="sb-bar"><i class="sb-h" style="flex:' + (t ? a : 1) + '"></i><i class="sb-a" style="flex:' + (t ? b : 1) + '"></i></div></div>';
   }
   // Terrain : équipes = [{ n: nom, f: '4-3-3', p: [{ name, num }] }] (gardien en premier), domicile en bas, extérieur en haut.
+  // Pas de numéro (compo probable) : initiales du joueur dans la pastille
+  function ptIni(n) { var w = String(n || '').split(/[\s-]+/).filter(Boolean); return (w.length > 1 ? w[0].charAt(0) + w[w.length - 1].charAt(0) : (w[0] || '').slice(0, 2)).toUpperCase(); }
   function pitchHtml(teams, prob) {
     var out = '', ok = 0;
     teams.forEach(function (t, ti) {
@@ -4587,7 +4590,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
         var f = li / (n - 1), y = ti === 0 ? 91 - f * 36 : 9 + f * 36;
         ln.forEach(function (p, pj) {
           var x = (pj + 1) / (ln.length + 1) * 100, nm = String(p.name || '').split(' ').slice(-1)[0];
-          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><span class="pt-f"><u>' + esc(p.num || '') + '</u>' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span><span class="pt-n"><i>' + esc(p.num || '') + '</i> ' + esc(nm) + '</span>' + ballHtml(p.g) + astHtml(p.as) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
+          out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><span class="pt-f' + (p.num ? '' : ' pt-ini') + '"><u>' + esc(p.num || ptIni(p.name)) + '</u>' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span><span class="pt-n">' + (p.num ? '<i>' + esc(p.num) + '</i> ' : '') + esc(nm) + '</span>' + ballHtml(p.g) + astHtml(p.as) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
         });
       });
     });
@@ -5165,7 +5168,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-26T09:10';
+  var BUILD = '2026-12-26T11:35';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
