@@ -391,6 +391,9 @@ select.res option { color: #10222F; background: #FFFFFF; }
 .mc-tabs button[aria-pressed="true"] { background: #D62839; color: #fff; font-weight: 600; }
 .mc-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mc-on #liveStats > .hint { margin: 14px 2px 0; }
+html:root .hd-note { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #FFF0C2; color: #3A2A00; font: 500 14px/1.4 var(--font-body); }
+html:root .hd-note span { flex: 1 1 180px; min-width: 0; }
+html:root .hd-note button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #101828; color: #fff; font: 600 14px var(--font-body); }
 .mc-only { display: none; }
 .mc-on [data-mcg]:not(.mcg-on) { display: none; }
 .mc-on .mc-only.mcg-on { display: block; }
@@ -3719,10 +3722,21 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     renderRank();
   });
   var lOpen = false;
+  // Rappel visible quand un filtre ou un championnat décoché cache des matchs
+  function hideNote() {
+    var hid = LEAGUES.filter(function (l) { return !leagueOn(l.id); }).map(function (l) { return l.name; }), t = [];
+    if (prefs.ffav) t.push('le filtre « ★ Mes équipes » est activé'); if (prefs.ftonight) t.push('le filtre « Ce soir » est activé');
+    if (hid.length) t.push((hid.length > 1 ? 'championnats masqués : ' : 'championnat masqué : ') + (hid.length > 4 ? hid.slice(0, 4).join(', ') + ' et ' + (hid.length - 4) + ' autre' + (hid.length > 5 ? 's' : '') : hid.join(', ')));
+    return t.length ? '<div class="hd-note" role="status"><span><b>Des matchs sont cachés</b> : ' + esc(t.join(', ')) + '.</span><button type="button" data-showall="1">Tout afficher</button></div>' : '';
+  }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('[data-showall]')) return;
+    prefs.ffav = false; prefs.ftonight = false; prefs.hid = []; curL = 'all'; savePrefs(); renderMatches();
+  });
   function renderMatches() {
     $('mNote').textContent = 'Cotes approximatives, estimées à partir des probabilités de victoire. Données du ' + snapDay() + '.';
     if (curL !== 'all' && !leagueOn(curL)) curL = 'all';
-    $('fBarM').innerHTML = fbar();
+    $('fBarM').innerHTML = fbar() + hideNote();
     $('mExtra').innerHTML = hlHtml() + penRank() + favNews() + stampBtn();
     var chips = LEAGUES.filter(function (l) { return leagueOn(l.id); }).map(function (l) {
       return '<button type="button" class="lchip' + (curL === l.id ? ' on' : '') + '" style="--lc:' + l.color + '" data-l="' + l.id + '" aria-pressed="' + (curL === l.id) + '">' + flag(l.id) + esc(l.name) + '</button>';
@@ -5169,7 +5183,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-26T11:42';
+  var BUILD = '2026-12-26T12:29';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
