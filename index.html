@@ -3133,9 +3133,11 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
   }
   // ----- Logos Euroligue (TheSportsDB, base gratuite : un appel par club, gardés 14 jours) -----
   var ELLG = {}, EL_DBG = { n: 0, err: '', t: 0 }, EL_BUSY = false;
-  var EL_Q = { OLY: 'Olympiacos', FBT: 'Fenerbahce', PAO: 'Panathinaikos', VBC: 'Valencia Basket', DUB: 'Dubai Basketball', CZV: 'Crvena Zvezda', ZAL: 'Zalgiris', PBB: 'Paris Basketball', RMB: 'Real Madrid Baloncesto', VIR: 'Virtus Bologna', PAR: 'Partizan', HTA: 'Hapoel Tel Aviv', BAR: 'FC Barcelona Basquet', MIL: 'Olimpia Milano', EFS: 'Anadolu Efes', KBA: 'Baskonia', BJK: 'Besiktas Basketball', BAY: 'Bayern Munich Basketball', MTA: 'Maccabi Tel Aviv', ASV: 'ASVEL', A_TEN: 'CB Canarias', A_BIL: 'Bilbao Basket', A_GIR: 'Basquet Girona', A_ZAR: 'Basket Zaragoza', A_MUR: 'UCAM Murcia', A_UNI: 'Unicaja Malaga', A_BRE: 'CB Breogan', A_OBR: 'Obradoiro CAB', A_MAN: 'Basquet Manresa', A_JOV: 'Joventut Badalona', A_COR: 'Basquet Coruna', A_BUR: 'CB Miraflores', A_LLE: 'Forca Lleida', A_AND: 'BC Andorra' };
+  var EL_Q = { OLY: 'Olympiacos', FBT: 'Fenerbahce', PAO: 'Panathinaikos', VBC: 'Valencia Basket', DUB: 'Dubai Basketball', CZV: 'Crvena Zvezda', ZAL: 'Zalgiris', PBB: 'Paris Basketball', RMB: 'Real Madrid Baloncesto', VIR: 'Virtus Bologna', PAR: 'Partizan', HTA: 'Hapoel Tel Aviv', BAR: 'FC Barcelona Basquet', MIL: 'Olimpia Milano', EFS: 'Anadolu Efes', KBA: 'Baskonia', BJK: 'Besiktas Basketball', BAY: 'Bayern Munich Basketball', MTA: 'Maccabi Tel Aviv', ASV: 'ASVEL' };
   try { var elc = JSON.parse(localStorage.getItem('montante-ellg3') || 'null'); if (elc && Date.now() - elc.t < 1209600000 && elc.m) { ELLG = elc.m; EL_DBG.n = Object.keys(ELLG).length; } } catch (e) {}
-  function elLogo(code) { var ac = { A_RMB: 'RMB', A_BAR: 'BAR', A_VBC: 'VBC', A_KBA: 'KBA' }[code]; if (ac) code = ac; try { if (!ELLG[code]) elLoad(); } catch (e) {} return ELLG[code] || ''; }
+  // Logos de la Liga ACB (TheSportsDB)
+  var ACBLG = { UNI: 'xp0jou1792766377', ZAR: 'yrames1721554095', KBA: 'p4x3o61767366090', COR: '10iz0v1691223542', GIR: 'lfmc951632570105', MAN: 'vm1il61792765973', AND: '4oyjtu1538210898', BIL: 'v7bo1i1664476071', TEN: 'vpchdl1698244853', BRE: 'qzfhcs1645212147', MUR: 'sc0nn51645212317', BUR: 'mxxdl61792766118', BAR: '0tz26j1729097443', LLE: 'xmypxg1786723117', JOV: 'vuqqry1425410580', OBR: '06qdqv1677768007', RMB: 'g4ev2c1522175902', VBC: '9qyc231536398868' };
+  function elLogo(code) { if (String(code).indexOf('A_') === 0) { var ac = ACBLG[code.slice(2)]; return SITE && ac ? 'https://r2.thesportsdb.com/images/media/team/badge/' + ac + '.png/medium' : ''; } try { if (!ELLG[code]) elLoad(); } catch (e) {} return ELLG[code] || (SITE && ACBLG[code] && /^(RMB|BAR|VBC|KBA)$/.test(code) ? elLogo('A_' + code) : ''); }
   // Source principale : la liste officielle des clubs de l'Euroligue (un seul appel). Wikipédia ne sert qu'à compléter.
   var EL_RX = { OLY: /olympiacos/, FBT: /fenerbahce/, PAO: /panathinaikos/, VBC: /valencia/, DUB: /dubai/, CZV: /crvena|red star/, ZAL: /zalgiris/, PBB: /paris/, RMB: /real madrid/, VIR: /virtus/, PAR: /partizan/, HTA: /hapoel/, BAR: /barcelona/, MIL: /milan/, EFS: /efes/, KBA: /baskonia/, BJK: /besiktas/, BAY: /bayern/, MTA: /maccabi/, ASV: /asvel/ };
   function elOfficial() {
@@ -3171,7 +3173,7 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
       }
       var c = todo[i], q = EL_Q[c];
       var wiki = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=2&prop=pageimages&piprop=thumbnail&pithumbsize=120&pilicense=any&gsrsearch=' + encodeURIComponent(q + ' basketball club');
-      (/^A_/.test(c) ? Promise.resolve({}) : fetch(wiki).then(function (r) { return r.json(); })).then(function (j) {
+      fetch(wiki).then(function (r) { return r.json(); }).then(function (j) {
         var pg = j.query && j.query.pages ? Object.keys(j.query.pages).map(function (k) { return j.query.pages[k]; }) : [];
         pg.sort(function (a, b) { return (a.index || 9) - (b.index || 9); });
         var best = pg.filter(function (x) { return x.thumbnail && x.thumbnail.source; })[0];
@@ -5210,7 +5212,7 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T19:30';
+  var BUILD = '2026-12-27T19:33';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
