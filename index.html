@@ -5419,7 +5419,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T20:57';
+  var BUILD = '2026-12-27T21:03';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6373,7 +6373,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   function betSplit(t) { var q = String(t || '').split(/\s+(?:-|–|—|vs|contre|v)\s+/i); return q.length === 2 && q[0].trim() && q[1].trim() ? [q[0].trim(), q[1].trim()] : null; }
   function betName(u, n) { if (!u || !n) return false; return nrm(u) === nrm(n) || liveSame(u, n) || teamHit(u, n) || teamHit(n, u); }
   function betKick(h, a, sport, at) {
-    var now = at || Date.now(), best = null, put = function (t, c, sp, x, y) { var e = (nrm(h) === nrm(x) ? 1 : 0) + (nrm(a) === nrm(y) ? 1 : 0); if (t > now - 10800000 && (!best || e > best.e || e === best.e && t < best.t)) best = { t: t, c: c, sp: sp, e: e }; };
+    var now = at || Date.now(), best = null, put = function (t, c, sp, x, y) { var e = (nrm(h) === nrm(x) ? 1 : 0) + (nrm(a) === nrm(y) ? 1 : 0); if (t > now - 10800000 && (!best || e > best.e || e === best.e && t < best.t)) best = { t: t, c: c, sp: sp, e: e, h: x, a: y }; };
     if (!sport || sport === 'Foot' || sport === 'Autre') LEAGUES.forEach(function (l) { l.m.forEach(function (m) { if (betName(h, m[1]) && betName(a, m[2])) put(Date.parse(m[0]), LIVE_CODES[l.id] || 'all', 'Foot', m[1], m[2]); }); });
     if (!best && (!sport || sport === 'Hockey' || sport === 'Autre')) NHL_GAMES.forEach(function (g) { if (betName(h, NT[g.h][0]) && betName(a, NT[g.a][0])) put(g.t, 'n', 'Hockey', NT[g.h][0], NT[g.a][0]); });
     if (!best && (!sport || sport === 'Basket' || sport === 'Autre')) NBA_GAMES.forEach(function (g) { if (betName(h, NBT[g[1]][0]) && betName(a, NBT[g[2]][0])) put(Date.parse(g[0]), 'b', 'Basket', NBT[g[1]][0], NBT[g[2]][0]); });
@@ -6388,13 +6388,17 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   }
   // Pari écrit librement : ville à la place de l'équipe NBA, équipes dans l'autre sens, ou une seule équipe
   var NBCITY = { 'san antonio': 'SAS', 'new york': 'NYK', 'boston': 'BOS', 'miami': 'MIA', 'chicago': 'CHI', 'houston': 'HOU', 'dallas': 'DAL', 'denver': 'DEN', 'golden state': 'GSW', 'phoenix': 'PHX', 'philadelphie': 'PHI', 'philadelphia': 'PHI', 'milwaukee': 'MIL', 'minnesota': 'MIN', 'oklahoma city': 'OKC', 'oklahoma': 'OKC', 'orlando': 'ORL', 'toronto': 'TOR', 'atlanta': 'ATL', 'charlotte': 'CHA', 'cleveland': 'CLE', 'detroit': 'DET', 'indiana': 'IND', 'memphis': 'MEM', 'brooklyn': 'BKN', 'portland': 'POR', 'sacramento': 'SAC', 'utah': 'UTA', 'washington': 'WAS', 'new orleans': 'NOP', 'nouvelle orleans': 'NOP' };
-  function betCity(u, sp) { var c = sp === 'Basket' && NBCITY[nrm(u)]; return c ? NBT[c][0] : u; }
+  // Autres façons d'écrire les clubs de Liga ACB et d'Euroligue
+  var ELAL = { 'barca': 'BAR', 'fc barca': 'BAR', 'barcelone': 'BAR', 'barcelona': 'BAR', 'fc barcelona': 'BAR', 'real': 'RMB', 'le real': 'RMB', 'real madrid baloncesto': 'RMB', 'valencia': 'VBC', 'valencia basket': 'VBC', 'vitoria': 'KBA', 'saski baskonia': 'KBA', 'girona': 'GIR', 'murcia': 'MUR', 'ucam murcia': 'MUR', 'zaragoza': 'ZAR', 'casademont zaragoza': 'ZAR', 'unicaja': 'UNI', 'malaga': 'UNI', 'badalona': 'JOV', 'joventut badalona': 'JOV', 'la coruna': 'COR', 'coruna': 'COR', 'la corogne': 'COR', 'andorra': 'AND', 'gran canaria': 'CAN', 'bilbao basket': 'BIL', 'la laguna tenerife': 'TEN', 'san pablo burgos': 'BUR', 'pana': 'PAO', 'olympiacos': 'OLY', 'fener': 'FBT', 'milan': 'MIL', 'efes': 'EFS', 'bayern': 'BAY', 'paris': 'PBB', 'villeurbanne': 'ASV' };
+  function betCity(u, sp) { if (sp !== 'Basket') return u; var n = nrm(u), c = NBCITY[n], e; if (c) return NBT[c][0]; e = ELAL[n]; e = e && (ELT[e] || ACBT[e]); return e ? e[0] : u; }
   function betFix(l, at) {
     if (!l || l.t) return l;
     var q = betSplit(l.m); if (!q) return l;
     var h = betCity(q[0], l.sp), a = betCity(q[1], l.sp), k = betKick(h, a, l.sp, at), sw = false;
     if (!k && !/score exact/i.test(l.s)) { k = betKick(a, h, l.sp, at); sw = !!k; }
+    if (!k && !l.sp) { var hb = betCity(q[0], 'Basket'), ab = betCity(q[1], 'Basket'); if (hb !== q[0] || ab !== q[1]) { k = betKick(hb, ab, 'Basket', at); if (!k && !/score exact/i.test(l.s)) { k = betKick(ab, hb, 'Basket', at); sw = !!k; } } }
     if (!k || k.t > at + 432000000) return l;
+    if (k.c === 'e' || k.c === 'b') { h = sw ? k.a : k.h; a = sw ? k.h : k.a; }
     var s = l.s; [[q[0], h], [q[1], a]].forEach(function (z) { if (z[0] !== z[1] && nrm(s).indexOf(nrm(z[0])) === 0) s = z[1] + s.slice(z[0].length); });
     return { m: sw ? a + ' - ' + h : h + ' - ' + a, s: s, sp: l.sp || k.sp, t: k.t, c: k.c };
   }
@@ -6725,7 +6729,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   }
   function betLogo(n, e) {
     try {
-      var c = e.l.c, u = '', k; if (c === 'b' || c === 'e' || c === 'n' || e.l.sp === 'Basket' || e.l.sp === 'Hockey') return nwLogo(c === 'e' ? 'e' : c === 'n' || e.l.sp === 'Hockey' ? 'n' : 'b', n);
+      var c = e.l.c, u = '', k; if (c === 'b' || c === 'e' || c === 'n' || e.l.sp === 'Basket' || e.l.sp === 'Hockey') return nwLogo(c === 'e' ? 'e' : c === 'n' || e.l.sp === 'Hockey' ? 'n' : c === 'b' || nwCode('b', n) ? 'b' : 'e', n);
       var id = teamLeagueId(n); for (k in LIVE_CODES) if (LIVE_CODES[k] === c && footLogo(n, k)) { id = k; break; }
       u = footLogo(n, id); if (u) return teamLg(u, n, 'rk-lg');
       for (k in LIVE_CODES) if (LIVE_CODES[k] === c) { id = id && LIVE_CODES[id] ? id : k; break; }
@@ -6922,7 +6926,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   function biCl(b) { return b.res === 'lost' ? 'bi-l' : b.res === 'void' ? '' : 'bi-w'; }
   function biComp(l, b) {
     if (!l) return b.comp || b.sport || 'Pari'; if (l.c === 'n') return 'NHL'; if (l.c === 'b') return 'NBA';
-    if (l.c === 'e') { var g = null, q = betSplit(l.m); EL_GAMES.forEach(function (x) { if (q && ELT[x[1]][0] === q[0] && ELT[x[2]][0] === q[1]) g = x; }); return g ? elLg(g[1]) : 'Euroligue'; }
+    if (l.c === 'e') { var g = null, q = betSplit(l.m); var ds = 9e15; EL_GAMES.forEach(function (x) { var dt = Math.abs(Date.parse(x[0]) - (l.t || b.at || 0)); if (q && dt < ds && betName(betCity(q[0], 'Basket'), ELT[x[1]][0]) && betName(betCity(q[1], 'Basket'), ELT[x[2]][0])) { g = x; ds = dt; } }); return g ? elLg(g[1]) : 'Euroligue'; }
     var r = ''; LEAGUES.forEach(function (x) { if (LIVE_CODES[x.id] === l.c) r = x.name; }); return b.comp || r || l.sp || b.sport || 'Pari';
   }
   // Tout ce qu'il faut pour dessiner un billet
@@ -8006,7 +8010,11 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     e: { n: 'Euroligue', i: '🏀', l: 'Euroligue', c: '#8A4FFF', a: NEWS_EL, src: 'BeBasket' }
   };
   var newsS = 'f', NWR = { b: [], n: [] }, nwRT = 0;
-  function nwCode(sp, name) { var T = sp === 'b' ? NBT : sp === 'n' ? NT : ELT; for (var c in T) if (T[c][0] === name) return c; return ''; }
+  function nwCode(sp, name) {
+    var T = sp === 'b' ? NBT : sp === 'n' ? NT : ELT, c, u; for (c in T) if (T[c][0] === name) return c; if (sp !== 'e') return '';
+    for (c in ACBT) if (ACBT[c][0] === name) return 'A_' + c;
+    u = betCity(name, 'Basket'); if (u !== name) return nwCode(sp, u); for (c in T) if (betName(name, T[c][0])) return c; for (c in ACBT) if (betName(name, ACBT[c][0])) return 'A_' + c; return '';
+  }
   function nwLogo(sp, name) { var c = nwCode(sp, name); return teamLg(!c ? '' : sp === 'b' ? nbaLogo(c) : sp === 'n' ? nhlLogo(c) : elLogo(c), name, 'rk-lg'); }
   // Résultats NBA et NHL des 2 derniers jours, ajoutés tout seuls
   function nwResX() {
