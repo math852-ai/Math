@@ -2001,6 +2001,11 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
 .cp .bi-fg { margin-top: 5px; font-size: 13.5px; } .cp .bi-fg > span { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 4px; } .cp .bi-fg { flex-wrap: wrap; gap: 0 10px; display: flex; } .cp .bi-fg b { font-size: 15px; }
 .cp .bi-mn { height: 18px; margin-top: 9px; } .cp .bi-mn i { height: 10px; } .cp .bi-mn i.g { height: 18px; } .cp .bi-mnl { font-size: 13px; line-height: 1.2; margin-top: 4px; } .cp .bi-tg { margin-top: 5px; font-size: 13px; }
 #viewBank .cp .bi-dn .bt-pl { margin-top: 4px; font-size: 14px; }
+
+.bi-vm { display: block; width: max-content; margin: 12px auto 0; padding: 7px 15px; border-radius: 99px; background: rgba(255,255,255,.18); font: 700 14px/1.3 var(--font-body); }
+#viewBank .bi [data-bi-m] { cursor: pointer; } #viewBank .bi [data-bi-m]:focus-visible { outline: 3px solid #2C7BE5; outline-offset: -3px; }
+.bi-lm { display: flex; align-items: center; gap: 8px; min-height: 44px; } .bi-lm > span { flex: 1; min-width: 0; } .bi-lm > b { font-size: 20px; margin-top: 10px; }
+@media (max-width: 350px) { .bi-du .bi-sc { font-size: 38px; } .bi-du .bi-lo { width: 60px; height: 60px; } html:root .bi-du .bi-lo .rk-lg { width: 40px; height: 40px; } #viewBank .bi .bi-act { grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); } #viewBank .bi .bi-act button { font-size: 14px; } }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -5395,7 +5400,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T20:48';
+  var BUILD = '2026-12-27T20:51';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5504,7 +5509,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     if (!detLive || detLive.h !== m.h || detLive.a !== m.a || !document.querySelector('#mDetail #mcTabs') || $('mDetail').hidden) mcTab = 'resume';
     var lid = m.l.id, h = teamInfo(lid, m.h), a = teamInfo(lid, m.a);
     var day = dayLabel(m.t);
-    var html = '<button type="button" class="back" id="mBack">← Tous les matchs</button>';
+    var html = '<button type="button" class="back" id="mBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs') + '</button>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:' + m.l.color + '" aria-label="Match">' +
       '<div class="det-meta">' + esc(m.l.name) + ' · ' + esc(day) + ' · ' + esc(dfHour.format(new Date(m.t))) + '</div>' + venueHtml('f', m.h, m.l.id).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + teamLg(footLogo(m.h, m.l.id), m.h, 'tm-lg') + '<span class="tn">' + esc(m.h) + '</span>' + star(m.h) + '<span class="rk">' + (h ? ord(h.rank) + ' du classement' : '') + '</span></div>' +
@@ -5834,7 +5839,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   var curN = null;
   function renderNDetail(g) {
     var th = NT[g.h], ta = NT[g.a], hn = th[0], an = ta[0], pa = 1 - g.p;
-    var html = '<button type="button" class="back" id="nBack">← Tous les matchs NHL</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
+    var html = '<button type="button" class="back" id="nBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs NHL') + '</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#7AD7FF"><div class="det-meta">NHL · ' + esc(dayLabel(g.t)) + ' · ' + esc(dfHour.format(new Date(g.t))) + '</div>' + venueHtml('n', g.h).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="n" data-h="' + g.h + '" data-a="' + g.a + '"></div><div class="det-teams"><div class="team">' + teamLg(nhlLogo(g.h), g.h, 'tm-lg') + '<span class="tn">' + esc(hn) + '</span>' + star(hn) + '<span class="rk">' + ord(th[2]) + ' ' + (th[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + teamLg(nhlLogo(g.a), g.a, 'tm-lg') + '<span class="tn">' + esc(an) + '</span>' + star(an) + '<span class="rk">' + ord(ta[2]) + ' ' + (ta[1] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
@@ -6911,6 +6916,18 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     o.pick = e ? e.l.s : b.pick; o.t = 9e15; E.ls.forEach(function (z) { if (z.l.t && z.l.t < o.t) o.t = z.l.t; });
     return o;
   }
+  // Fiche du match liée à une sélection (même page que depuis Direct), si le match est au calendrier
+  function biFiche(l, b) {
+    var q = l && betSplit(l.m), at = l && l.t || b && b.at || Date.now(), best = '', bd = l && l.t ? 64800000 : 432000000; if (!q) return '';
+    var put = function (id, t, h, a) { var d = Math.abs(t - at); if (d < bd && betName(q[0], h) && betName(q[1], a)) { bd = d; best = id; } }, sp = l.sp || '';
+    if (!sp || sp === 'Foot' || sp === 'Autre') LEAGUES.forEach(function (L) { L.m.forEach(function (m, i) { put('match-' + L.id + '-' + i, Date.parse(m[0]), m[1], m[2]); }); });
+    if (sp !== 'Foot' && sp !== 'Hockey') { NBA_GAMES.forEach(function (g, i) { put('nba-' + i, Date.parse(g[0]), NBT[g[1]][0], NBT[g[2]][0]); }); EL_GAMES.forEach(function (g, i) { put('nba-' + (1000 + i), Date.parse(g[0]), ELT[g[1]][0], ELT[g[2]][0]); }); }
+    if (sp !== 'Foot' && sp !== 'Basket') NHL_GAMES.forEach(function (g) { put('nhl-' + g.i, g.t, NT[g.h][0], NT[g.a][0]); });
+    return best;
+  }
+  var biRet = '';
+  function biOpenM(id) { biRet = biId; listScroll = biY; if (/^match-/.test(id)) { openMatch(id.slice(6), 'montante'); } else { if (/^nhl-/.test(id)) fromN = 'montante'; else fromB = 'montante'; showView(id); window.scrollTo(0, 0); } listScroll = 0; }
+  $('viewBank').addEventListener('keydown', function (e) { var m = (e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('data-bi-m'); if (m) { e.preventDefault(); biOpenM(m); } });
   function biMin(o) {
     var x = o.e && o.e.M && o.e.M.x; if (!x || o.e.M.sp !== 'f' || x.state === 'pre') return '';
     var end = x.state === 'post' || o.b.res !== 'pending', now = end ? 90 : x.ht ? 45 : parseInt(x.clock, 10); if (!(now >= 0)) return '';
@@ -6924,10 +6941,11 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     if (o.q && !o.mu && !det) top = '<span class="bi-d2"><span>' + esc(o.q[0]) + '</span><span class="bi-lo">' + betLogo(o.q[0], o.e) + '</span><span class="bi-s2">' + (o.s ? esc(o.s[0]) + ' - ' + esc(o.s[1]) : esc(o.hr || 'vs')) + '</span><span class="bi-lo">' + betLogo(o.q[1], o.e) + '</span><span>' + esc(o.q[1]) + '</span></span>';
     else if (o.q && !o.mu) top = '<span class="bi-du"><span><span class="bi-lo">' + betLogo(o.q[0], o.e) + '</span>' + esc(o.q[0]) + '</span><span class="bi-sc ' + (!o.s ? 'ho' : o.s[0].length + o.s[1].length > 3 ? 'sm' : '') + '">' + (o.s ? esc(o.s[0]) + ' - ' + esc(o.s[1]) : esc(o.hr || 'vs')) + '</span><span><span class="bi-lo">' + betLogo(o.q[1], o.e) + '</span>' + esc(o.q[1]) + '</span></span>';
     else top = '<span class="bi-free">' + esc(o.mu ? (o.n > 1 ? 'Combiné de ' + o.n + ' matchs' : b.label || 'Combiné') : b.label || 'Pari') + '</span>';
+    var fm = det && o.e ? biFiche(o.e.l, b) : ''; if (fm) top += '<span class="bi-vm">Voir le match ›</span>';
     var tg = [b.book, b.auto === 1 && b.res !== 'pending' ? 'validé automatiquement' : ''].filter(Boolean).join(', ');
-    return '<' + T + (det ? '' : ' type="button" data-bi-open="' + esc(b.id) + '"') + ' class="bi-tk' + (det ? '' : ' cp') + '"><span class="bi-up" style="background:' + c + '">' + biWave() + '<span class="bi-lg"><span>' + esc(o.mu ? BI_N[biK(b)] : biComp(o.e && o.e.l, b)) + '</span>' + right + '</span>' + top + '</span><span class="bi-dn">' +
+    return '<' + T + (det ? '' : ' type="button" data-bi-open="' + esc(b.id) + '"') + ' class="bi-tk' + (det ? '' : ' cp') + '"><span class="bi-up"' + (fm ? ' role="button" tabindex="0" data-bi-m="' + fm + '"' : '') + ' style="background:' + c + '">' + biWave() + '<span class="bi-lg"><span>' + esc(o.mu ? BI_N[biK(b)] : biComp(o.e && o.e.l, b)) + '</span>' + right + '</span>' + top + '</span><span class="bi-dn">' +
       '<span class="bi-pk"><span>' + esc(o.mu && o.n > 1 ? 'Tes ' + o.n + ' sélections' : o.pick || b.label || 'Pari') + '</span>' + (b.res !== 'pending' ? '<span class="bi-stp ' + biCl(b) + '">' + biRes(b) + '</span>' : '') + '</span>' +
-      (o.mu && o.n > 1 ? betLines(o.E, true) : o.e ? sumLine(o.e) : '') + (isP ? '<span class="bk-live" data-id="' + esc(b.id) + '"></span>' : '') +
+      (o.mu && o.n > 1 ? !det ? betLines(o.E, true) : o.E.ls.map(function (z) { var f = biFiche(z.l, b), h = betLines({ ls: [z] }, true); return f ? '<span class="bi-lm" role="button" tabindex="0" data-bi-m="' + f + '"><span>' + h + '</span><b aria-hidden="true">›</b></span>' : h; }).join('') : o.e ? sumLine(o.e) : '') + (isP ? '<span class="bk-live" data-id="' + esc(b.id) + '"></span>' : '') +
       '<span class="bi-fg"><span><b>' + esc(fmtOdd(b.odds)) + '</b>Cote</span><span><b>' + esc(money(b.stake)) + '</b>Mise</span><span><b class="' + biCl(b) + '">' + esc(b.res === 'void' ? money(0) : signed(g)) + '</b>' + (b.res === 'pending' ? (det ? 'Si c’est gagné' : 'Gain') : 'Résultat') + '</span></span>' + (o.mu ? '' : biMin(o)) + (tg ? '<span class="bi-tg">' + esc(tg) + '</span>' : '') + '</span></' + T + '>';
   }
   function biSml(o, pv) {
@@ -6981,6 +6999,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   function biGo(p, id) { biP = p; biId = id || ''; biDraw(); window.scrollTo(0, p === 'p' ? biY : 0); }
   var biY = 0;
   $('viewBank').addEventListener('click', function (e) {
+    var mm = e.target.closest ? e.target.closest('[data-bi-m]') : null; if (mm) { biOpenM(mm.getAttribute('data-bi-m')); return; }
     var t = e.target.closest ? e.target.closest('[data-bi],[data-bi-open],[data-bi-f]') : null; if (!t) return;
     if (biP === 'p') biY = window.pageYOffset || 0;
     var o = t.getAttribute('data-bi-open'), f = t.getAttribute('data-bi-f'), a = t.getAttribute('data-bi');
@@ -7585,7 +7604,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   }
   function renderELDetail(i) {
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, ac = isAcb(g[1]), th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
-    var html = '<button type="button" class="back" id="bBack">← Tous les matchs ' + (ac ? 'de Liga ACB' : 'd’Euroligue') + '</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button>' + (ac ? '' : '<button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button>') + '</div>';
+    var html = '<button type="button" class="back" id="bBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs ' + (ac ? 'de Liga ACB' : 'd’Euroligue')) + '</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button>' + (ac ? '' : '<button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button>') + '</div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">' + elLg(g[1]) + ' · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div><div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + teamLg(elLogo(g[1]), ac ? hn : g[1], 'tm-lg') + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + (th[3] === 1 ? '1er' : th[3] + 'e') + ' du classement</span></div><span class="vs">vs</span><div class="team">' + teamLg(elLogo(g[2]), ac ? an : g[2], 'tm-lg') + '<span class="tn">' + esc(an) + '</span><span class="rk">' + (ta[3] === 1 ? '1er' : ta[3] + 'e') + ' du classement</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
@@ -7715,7 +7734,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   }
   function renderBDetail(i) {
     var g = NBA_GAMES[i], q = nbaP(g), p = q.p, pa = 1 - p, th = NBT[g[1]], ta = NBT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
-    var html = '<button type="button" class="back" id="bBack">← Tous les matchs NBA</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
+    var html = '<button type="button" class="back" id="bBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs NBA') + '</button>' + '<div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button><button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button></div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">NBA · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div>' + venueHtml('b', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="lvx" data-sp="b" data-h="' + g[1] + '" data-a="' + g[2] + '"></div><div class="det-teams"><div class="team">' + teamLg(nbaLogo(g[1]), g[1], 'tm-lg') + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + th[4] + 'e ' + (th[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div><span class="vs">vs</span>' +
       '<div class="team">' + teamLg(nbaLogo(g[2]), g[2], 'tm-lg') + '<span class="tn">' + esc(an) + '</span><span class="rk">' + ta[4] + 'e ' + (ta[3] === 'O' ? 'de l’Ouest' : 'de l’Est') + '</span></div></div>' +
@@ -8192,7 +8211,8 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     $('viewMontante').hidden = !(v === 'montante' && bkMode === 'montante');
     $('viewBank').hidden = !(v === 'montante' && bkMode === 'bank');
     $('mpSwitch').hidden = $('mpHead').hidden = v !== 'montante' && v !== 'sim'; document.body.classList.toggle('pg-bk', v === 'montante' || v === 'sim'); $('biBal').hidden = !(v === 'montante' && bkMode === 'bank');
-    if (v !== 'montante' || bkMode !== 'bank') { biP = 'p'; document.body.classList.remove('bi-in'); }
+    if (v !== 'montante' || bkMode !== 'bank') { biP = 'p'; document.body.classList.remove('bi-in'); if (!det && !ndet && bi < 0) biRet = ''; }
+    else if (biRet) { biP = 'one'; biId = biRet; biRet = ''; }
     $('mpBank').setAttribute('aria-pressed', v === 'montante' && bkMode === 'bank' ? 'true' : 'false');
     $('mpMont').setAttribute('aria-pressed', v === 'montante' && bkMode === 'montante' ? 'true' : 'false');
     $('mpSim').setAttribute('aria-pressed', v === 'sim' ? 'true' : 'false');
@@ -8258,7 +8278,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     if (!b) return;
     var v = b.getAttribute('data-view');
     if (v === 'more') { $('moreSheet').hidden = false; return; }
-    if (v === 'montante') { biP = 'p'; biOpen(false); }
+    if (v === 'montante') { biP = 'p'; biRet = ''; biOpen(false); }
     showView(v === 'matchs' ? lastSub : v);
     window.scrollTo(0, 0);
   });
