@@ -5490,7 +5490,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T21:38';
+  var BUILD = '2026-12-27T21:59';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7929,6 +7929,12 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   var NEWS_URL = 'https://www.topmercato.com/';
   var NEWS_DATE = '27 déc. 2026';
   var NEWS = [
+    { d: '27 déc.', tag: 'Transfert', teams: ['Aston Villa', 'Roma', 'Chelsea'], t: 'Selon le Corriere dello Sport, relayé par Foot Mercato, l’AS Roma se positionnerait sur Alejandro Garnacho et espérerait que Chelsea, qui détient ses droits, le lui propose bientôt. Rumeur.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a3663226606679070165-aston-villa-las-roma-se-jette-sur-alejandro-garnacho' },
+    { d: '27 déc.', tag: 'Transfert', teams: ['Villarreal'], t: 'Foot Mercato annonce un accord entre Cambuur et Villarreal pour le transfert de l’ailier Ilyes Hamache (23 ans). Rien d’officiel pour l’instant.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a3724060809754564194-accord-trouve-entre-cambuur-et-villarreal-pour-ilyes-hamache' },
+    { d: '27 déc.', tag: 'Transfert', teams: ['Man City', 'Inter'], t: 'Selon la presse italienne citée par Foot Mercato, l’Inter verrait Gianluigi Donnarumma (Manchester City) comme une cible pour la saison 2027-28. Rumeur.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a5886896638595062001-man-city-une-ancienne-photo-de-donnarumma-avec-le-maillot-de-linter-enflamme-le-mercato' },
+    { d: '27 déc.', tag: 'Transfert', teams: ['Real Madrid', 'Racing Santander'], t: 'D’après la Cadena Ser, le Real Madrid serait en passe de boucler le prêt de Thiago Pitarch à Racing Santander, sous réserve de l’accord de José Mourinho. Rumeur.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a6361991741070915443-le-real-madrid-boucle-le-pret-de-thiago-pitarch' },
+    { d: '26 déc.', tag: 'Info', teams: ['Lyon'], t: 'Olympique et Lyonnais note une affluence en baisse à mi-saison au Parc OL.', s: 'Olympique et Lyonnais', u: 'https://www.olympique-et-lyonnais.com/une-affluence-en-baisse-a-mi-saison-au-parc-ol,417749.html' },
+    { d: '26 déc.', tag: 'Info', teams: ['Lyon'], t: 'Olympique et Lyonnais fait le bilan, à mi-saison, des joueurs prêtés par l’OL.', s: 'Olympique et Lyonnais', u: 'https://www.olympique-et-lyonnais.com/mercato-le-bilan-des-joueurs-pretes-par-lol-a-mi-saison,417742.html' },
     { d: '27 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Selon TransferFeed, relayé par Mediasportif, l’OL étudierait la piste Elmin Rastoder (Panathinaïkos, avant-centre de 1,91 m) pour compenser la blessure de Loïs Openda. Rien n’est annoncé.', s: 'Mediasportif', u: 'https://www.mediasportif.fr/2026/12/27/ol-mercato-un-attaquant-de-191-metre-deja-cible-cet-ete-refait-surface-pour-pallier-une-absence-majeure/' },
     { d: '27 déc.', tag: 'Info', teams: ['Lyon'], t: 'L’OL reprendra l’entraînement mardi, devant ses supporters, au GOLTC, selon Lyon Foot.', s: 'Lyon Foot', u: 'https://www.lyonfoot.com/article/15351/ol-reprise-entrainement-fera-devant-supporters-mardi-goltc' },
     { d: '26 déc.', tag: 'Info', teams: ['Lyon'], t: 'Selon Olympique et Lyonnais, l’OL gérerait plutôt bien la reprise hivernale de Ligue 1.', s: 'Olympique et Lyonnais', u: 'https://www.olympique-et-lyonnais.com/ligue-1-la-reprise-hivernale-lol-la-gere-plutot-bien,417842.html' },
@@ -8044,7 +8050,8 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   // NBA et NHL : garder 3 jours ; Euroligue : garder 7 jours. Tags : Résultat, Blessure, Transfert, Info.
   // Les résultats NBA et NHL s’ajoutent tout seuls : ne pas les écrire. Ceux d’Euroligue sont à écrire.
   var NEWS_NBA = [
-    { d: "27 déc.", tag: "Blessure", teams: ["Spurs", "Hawks"], t: "Victor Wembanyama est douteux contre Atlanta dimanche (entorse à la cheville gauche). De’Aaron Fox et Keldon Johnson sont aussi absents (ischio-jambiers).", s: "TalkBasket", u: "https://www.talkbasket.net/236580-nba-injury-report-wembanyama-sga-listed-on-sunday-december-27" },
+    { d: "27 déc.", tag: "Blessure", teams: ["Spurs", "Hawks"], t: "Victor Wembanyama est forfait contre Atlanta dimanche, à cause d’une entorse à la cheville contractée contre les Knicks.", s: "Yardbarker", u: "https://www.yardbarker.com/nba/articles/spurs_victor_wembanyama_out_vs_hawks_with_sprained_ankle/s1_17668_44766239" },
+    { d: "27 déc.", tag: "Blessure", teams: ["Spurs", "Hawks"], t: "De’Aaron Fox et Keldon Johnson sont aussi absents côté Spurs contre Atlanta (ischio-jambiers).", s: "TalkBasket", u: "https://www.talkbasket.net/236580-nba-injury-report-wembanyama-sga-listed-on-sunday-december-27" },
     { d: "27 déc.", tag: "Blessure", teams: ["Lakers"], t: "Luka Doncic est douteux pour le prochain match des Lakers, à cause d’une contusion au quadriceps droit.", s: "TalkBasket", u: "https://www.talkbasket.net/236580-nba-injury-report-wembanyama-sga-listed-on-sunday-december-27" },
     { d: "27 déc.", tag: "Blessure", teams: ["76ers"], t: "Joel Embiid est douteux : entorse à la cheville gauche avec contusion osseuse.", s: "TalkBasket", u: "https://www.talkbasket.net/236580-nba-injury-report-wembanyama-sga-listed-on-sunday-december-27" },
     { d: "27 déc.", tag: "Blessure", teams: ["Thunder"], t: "Oklahoma City sans Shai Gilgeous-Alexander (entorse à la cheville droite), Alex Caruso ni Isaiah Hartenstein.", s: "TalkBasket", u: "https://www.talkbasket.net/236580-nba-injury-report-wembanyama-sga-listed-on-sunday-december-27" },
@@ -8064,6 +8071,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     { d: "26 déc.", tag: "Info", teams: ["Warriors"], t: "Six défaites en sept matchs : Steve Kerr trouve ses Warriors épuisés.", s: "Basket USA", u: "https://www.basketusa.com/news/982185/steve-kerr-nous-avons-atteint-nos-limites/" }
   ];
   var NEWS_NHL = [
+    { d: "26 déc.", tag: "Blessure", teams: ["Chicago", "Philadelphie"], t: "Patrick Kane devrait revenir dimanche avec Chicago, face à Philadelphie, après une blessure au bas du corps.", s: "NHL.com", u: "https://www.nhl.com/news/patrick-kane-returning-for-chicago-blackhawks-against-philadelphia-flyers" },
     { d: "27 déc.", tag: "Blessure", teams: ["Montréal"], t: "Dylan Larkin et Juraj Slafkovsky sont incertains dimanche contre Dallas, après leurs blessures de la veille. Martin St. Louis ne serait pas surpris de leur absence.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-27-2026" },
     { d: "27 déc.", tag: "Blessure", teams: ["Boston"], t: "Jeremy Swayman, malade, n’a pas fait le déplacement à New Jersey dimanche.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-27-2026" },
     { d: "27 déc.", tag: "Blessure", teams: ["Washington"], t: "Jordan Kyrou est au jour le jour et Jakob Chychrun a raté un 11e match de suite.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-27-2026" },
@@ -8078,13 +8086,20 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     { d: "26 déc.", tag: "Info", teams: ["Calgary", "Vancouver"], t: "Calgary gagne 2-1 contre Vancouver et arrête une série de cinq défaites.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
     { d: "26 déc.", tag: "Info", teams: ["Boston", "NY Islanders"], t: "Doublé de Pavel Zacha : Boston bat les Islanders 5-2 après quatre défaites de suite.", s: "NHL.com", u: "https://www.nhl.com/news/new-york-islanders-boston-bruins-game-recap-december-26-2026" },
     { d: "26 déc.", tag: "Info", teams: ["Winnipeg", "Minnesota"], t: "Morgan Barron donne la victoire à Winnipeg (3-2) alors que son équipe jouait avec un joueur de moins. Minnesota perd un troisième match de suite.", s: "NHL.com", u: "https://www.nhl.com/news/winnipeg-jets-minnesota-wild-game-recap-december-26-2026" },
-    { d: "26 déc.", tag: "Blessure", teams: ["Dallas"], t: "Coup dur pour Dallas : Mikko Rantanen a été opéré de la main et Jason Robertson manquera au moins deux semaines.", s: "Pro Hockey Rumors", u: "https://www.prohockeyrumors.com/2026/12/stars-provide-multiple-injury-updates.html" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Dallas"], t: "Mikko Rantanen et Jason Robertson seront chacun absents « quelques semaines » avec Dallas.", s: "NHL.com", u: "https://www.nhl.com/news/dallas-stars-jason-robertson-mikko-rantanen-injury-status-update-december-26-2026" },
     { d: "26 déc.", tag: "Blessure", teams: ["NY Islanders"], t: "Le gardien Ilya Sorokin, touché au bas du corps, pourrait rejouer dimanche contre Ottawa.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
     { d: "26 déc.", tag: "Blessure", teams: ["Winnipeg"], t: "Winnipeg place Gabriel Vilardi et le gardien Nico Daws sur la liste des blessés.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
-    { d: "26 déc.", tag: "Blessure", teams: ["Philadelphie"], t: "Matvei Michkov devrait jouer dimanche à Chicago. Owen Tippett, lui, devrait manquer toute la série de matchs à l’extérieur.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
+    { d: "27 déc.", tag: "Blessure", teams: ["Philadelphie"], t: "Avant d’ouvrir un voyage de cinq matchs à Chicago, Matvei Michkov devrait être de retour et Dan Vladar est une option. Owen Tippett, lui, n’est pas attendu sur ce déplacement.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-27-2026" },
     { d: "26 déc.", tag: "Transfert", teams: [], t: "Aucun échange n’est possible en NHL jusqu’au 28 décembre : c’est la pause des transferts de Noël.", s: "Yahoo Sports", u: "https://sports.yahoo.com/nhl/articles/nhl-holiday-roster-freeze-takes-164846233.html" }
   ];
   var NEWS_EL = [
+    { d: "27 déc.", tag: "Info", teams: ["ASVEL", "Olympiakos"], t: "L’Olympiakos arrive à Villeurbanne sans sa nouvelle recrue Jordan Loyd, dont les débuts en Euroligue sont repoussés (match mercredi 30 déc., 20h).", s: "BeBasket", u: "https://www.bebasket.fr/l-olympiakos-a-villeurbanne-sans-sa-nouvelle-recrue-star-rentree-differee-pour-jordan-loyd-en-euroleague" },
+    { d: "23 déc.", tag: "Résultat", teams: ["Žalgiris", "Valence"], t: "Žalgiris 89 - 96 Valence (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-2249-7a39-a12d-6bf1e8bba672" },
+    { d: "23 déc.", tag: "Résultat", teams: ["Étoile Rouge", "Baskonia"], t: "Étoile Rouge 82 - 73 Baskonia (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-2358-7211-9362-54bd1c7fe87e" },
+    { d: "23 déc.", tag: "Résultat", teams: ["Maccabi Tel-Aviv", "Anadolu Efes"], t: "Maccabi Tel-Aviv 103 - 94 Anadolu Efes (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-249e-722f-962c-a04663cbc49b" },
+    { d: "22 déc.", tag: "Résultat", teams: ["Beşiktaş", "Fenerbahçe"], t: "Beşiktaş 71 - 90 Fenerbahçe (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-1ab9-7dd0-a610-eaa9699175c9" },
+    { d: "22 déc.", tag: "Résultat", teams: ["Hapoel Tel-Aviv", "Partizan"], t: "Hapoel Tel-Aviv 101 - 90 Partizan (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-1bd4-73d1-a826-d2936f133089" },
+    { d: "22 déc.", tag: "Résultat", teams: ["Virtus Bologne", "Real Madrid"], t: "Virtus Bologne 113 - 105 Real Madrid (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/match/01a07804-2015-77d7-b93b-ded67443b6ea" },
     { d: "27 déc.", tag: "Info", teams: [], t: "Aucun joueur ne dépasse 30 minutes de moyenne en Euroligue cette saison. Ce n’était pas arrivé depuis 2000.", s: "BeBasket", u: "https://www.bebasket.fr/euroleague-aucun-joueur-a-30-minutes-de-moyenne-une-premiere-depuis-2000" },
     { d: "26 déc.", tag: "Info", teams: ["FC Barcelone", "ASVEL"], t: "Dain Dainja (FC Barcelone) élu MVP de la journée après le match contre l’ASVEL. C’était seulement son deuxième en Euroligue.", s: "BeBasket", u: "https://www.bebasket.fr/bourreau-de-l-asvel-dain-dainja-elu-mvp-de-la-journee-d-euroleague-des-son-deuxieme-match-dans-la-competition" },
     { d: "26 déc.", tag: "Transfert", teams: ["Olympiakos"], t: "BeBasket raconte les coulisses du gros transfert de Jordan Loyd vers l’Olympiakos.", s: "BeBasket", u: "https://www.bebasket.fr/les-dessous-du-gros-transfert-de-jordan-loyd-vers-l-olympiakos" },
@@ -8102,7 +8117,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   ];
   var NWS = {
     f: { n: 'Football', i: '⚽', l: 'Foot', c: '#12A150' },
-    b: { n: 'NBA', i: '🏀', l: 'NBA', c: '#F08A24', a: NEWS_NBA, src: 'Basket USA, BeBasket et TalkBasket' },
+    b: { n: 'NBA', i: '🏀', l: 'NBA', c: '#F08A24', a: NEWS_NBA, src: 'Basket USA, BeBasket, TalkBasket et Yardbarker' },
     n: { n: 'NHL', i: '🏒', l: 'NHL', c: '#1D6FE0', a: NEWS_NHL, src: 'NHL.com, Hockey.com et Pro Hockey Rumors' },
     e: { n: 'Euroligue', i: '🏀', l: 'Euroligue', c: '#8A4FFF', a: NEWS_EL, src: 'BeBasket' }
   };
