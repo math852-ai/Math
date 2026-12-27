@@ -1704,6 +1704,15 @@ html[data-mode="dark"] .lv-row { border-bottom-color: rgba(244,241,234,.14); col
 #viewActus .nx-meta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 #viewActus .nx-tag, #viewActus .nx-new, #viewActus .nx-rum { font: 800 10px Inter, sans-serif; letter-spacing: .07em; text-transform: uppercase; border-radius: 6px; padding: 2px 6px; }
 #viewActus .nx-tag.tr { background: #A9D2FF; color: #0B3A75; }
+#viewActus .nx-tag.bl { background: #FFD0D6; color: #8E1024; }
+#viewActus .nx-emo { font-size: 22px; line-height: 1; width: 32px; text-align: center; }
+#viewActus .nw-sp { display: grid; grid-template-columns: 1fr 1fr 1fr 1.45fr; gap: 6px; margin: 12px 0 0; }
+#viewActus .nw-sp button { min-height: 46px; padding: 6px 4px; border-radius: 999px; border: 2px solid var(--sc); background: color-mix(in srgb, var(--sc) 14%, transparent); color: #101828; font: 700 14px Inter, sans-serif; white-space: nowrap; }
+#viewActus .nw-sp button.on { background: var(--sc); color: #fff; }
+#viewActus .nw-sp button.on[data-ns="b"] { color: #101010; }
+html[data-mode="dark"] #viewActus .nw-sp button { color: #F4F1EA; }
+html[data-mode="dark"] #viewActus .nw-sp button.on[data-ns="b"] { color: #101010; }
+@media (max-width: 420px) { #viewActus .nw-sp button { font-size: 13px; } }
 #viewActus .nx-tag.res { background: #FFD23F; color: #5A4300; }
 #viewActus .nx-tag.inf { background: #E4E7EE; color: #2B3345; }
 #viewActus .nx-new { background: #E8344E; color: #fff; }
@@ -4371,7 +4380,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       if (sg !== doneSig) { doneSig = sg; if (/^(matchs|today|nhl|nba|ol)$/.test(curKey)) refresh(); }
     } catch (e) {}
     try { renderLive(false); } catch (e) {}
-    try { if (!$('viewActus').hidden && nwAuto().map(function (n) { return n.t; }).join('|') !== nwAutoSig) renderActus(); } catch (e) {}
+    try { if (!$('viewActus').hidden && newsS === 'f' && nwAuto().map(function (n) { return n.t; }).join('|') !== nwAutoSig) renderActus(); } catch (e) {}
     try {
       if (prefs.simple && !$('viewToday').hidden) {
         var tsg = ''; for (var kq in LIVE) if (LIVE[kq].state !== 'pre') tsg += kq + LIVE[kq].state + LIVE[kq].sh + LIVE[kq].sa + LIVE[kq].clock + ';';
@@ -5188,7 +5197,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T09:05';
+  var BUILD = '2026-12-27T11:58';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7327,6 +7336,87 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     } catch (e) { return false; }
   }
   // Résultats de foot ajoutés tout seuls dès qu’un match suivi se termine (gardés 3 jours sur le téléphone)
+  // Actus des autres sports, une rubrique chacun. Même format que NEWS ; teams = noms affichés dans NBT (NBA), NT (NHL), ELT (Euroligue).
+  // NBA et NHL : garder 3 jours ; Euroligue : garder 7 jours. Tags : Résultat, Blessure, Transfert, Info.
+  // Les résultats NBA et NHL s’ajoutent tout seuls : ne pas les écrire. Ceux d’Euroligue sont à écrire.
+  var NEWS_NBA = [
+    { d: "27 déc.", tag: "Info", teams: ["Mavericks", "Suns"], t: "41 points et 15 passes pour Cooper Flagg contre Phoenix (117-109). Il est impliqué dans les 15 derniers points de Dallas.", s: "Basket USA", u: "https://www.basketusa.com/news/982337/le-mvp-de-la-nuit-cooper-flagg-avait-encore-reponse-a-tout/" },
+    { d: "27 déc.", tag: "Info", teams: ["Pistons", "Bulls"], t: "Isaiah Joe rentre sept tirs à 3 points et finit à 28 points : Detroit s’en sort face à Chicago, 115-106.", s: "Basket USA", u: "https://www.basketusa.com/news/982322/isaiah-joe-sort-les-pistons-du-piege-des-bulls/" },
+    { d: "27 déc.", tag: "Info", teams: ["Hornets", "Hawks"], t: "Naz Reid marque 31 points et Charlotte gagne à Atlanta (111-107), sa troisième victoire de suite.", s: "Basket USA", u: "https://www.basketusa.com/news/982304/naz-reid-delivre-les-hornets-a-atlanta/" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Spurs", "Hawks"], t: "Victor Wembanyama s’est fait mal à la cheville. Sa présence contre Atlanta est très incertaine.", s: "BeBasket", u: "https://www.bebasket.fr/victor-wembanyama-touche-a-la-cheville-tres-incertain-face-a-atlanta" },
+    { d: "26 déc.", tag: "Info", teams: ["Spurs", "Knicks"], t: "Pour Noël, Wembanyama s’offre 41 points et 13 rebonds dans une victoire des Spurs au Madison Square Garden.", s: "Basket USA", u: "https://www.basketusa.com/news/982087/une-revanche-qui-nefface-rien-pour-wemby/" },
+    { d: "26 déc.", tag: "Info", teams: ["Spurs", "Knicks"], t: "Charles Barkley critique un geste de Karl-Anthony Towns sur Wembanyama, qu’il juge « sale ».", s: "BeBasket", u: "https://www.bebasket.fr/victor-wembanyama-charles-barkley-denonce-le-sale-geste-de-karl-anthony-towns" },
+    { d: "26 déc.", tag: "Info", teams: ["Celtics", "Heat"], t: "Jayson Tatum marque 30 points contre Miami et devient le meilleur marqueur de l’histoire de Boston les jours de Noël.", s: "Basket USA", u: "https://www.basketusa.com/news/982112/jayson-tatum-avait-tellement-hate-de-rejouer-a-noel/" },
+    { d: "26 déc.", tag: "Info", teams: ["Heat"], t: "Battu de 33 points par Chicago puis de 46 par Boston, le Heat inquiète. Giannis Antetokounmpo demande plus de fierté.", s: "Basket USA", u: "https://www.basketusa.com/news/982150/le-heat-encore-humilie-giannis-antetokounmpo-reclame-davantage-de-fierte/" },
+    { d: "26 déc.", tag: "Info", teams: ["Lakers", "76ers"], t: "Deuxième lourde défaite de suite pour les Lakers. JJ Redick vise la défense et pourrait changer sa rotation.", s: "Basket USA", u: "https://www.basketusa.com/news/982131/apres-deux-fessees-du-changement-a-venir-aux-lakers/" },
+    { d: "26 déc.", tag: "Info", teams: ["76ers", "Lakers"], t: "Première en NBA : LeBron James et son fils Bronny se sont affrontés le jour de Noël.", s: "Basket USA", u: "https://www.basketusa.com/news/982101/lebron-et-bronny-james-de-coequipiers-a-adversaires-pour-noel/" },
+    { d: "26 déc.", tag: "Info", teams: ["Thunder", "Timberwolves"], t: "Avec 38 points contre Minnesota, Shai Gilgeous-Alexander dépasse Kevin Durant dans les classements historiques du Thunder.", s: "Basket USA", u: "https://www.basketusa.com/news/982126/le-mvp-de-la-nuit-shai-gilgeous-alexander-vise-toujours-le-titre/" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Timberwolves"], t: "Donte DiVincenzo rejoue huit mois après sa rupture du tendon d’Achille : 13 points pour son retour, très ému.", s: "Basket USA", u: "https://www.basketusa.com/news/982167/donte-divincenzo-au-bord-des-larmes-pour-son-retour/" },
+    { d: "26 déc.", tag: "Transfert", teams: ["Nuggets"], t: "DeMar DeRozan est sur le départ à Denver. Son coach David Adelman refuse de l’accabler.", s: "Basket USA", u: "https://www.basketusa.com/news/982154/malgre-le-divorce-david-adelman-ne-veut-pas-accabler-demar-derozan/" },
+    { d: "26 déc.", tag: "Info", teams: ["Warriors"], t: "Six défaites en sept matchs : Steve Kerr trouve ses Warriors épuisés.", s: "Basket USA", u: "https://www.basketusa.com/news/982185/steve-kerr-nous-avons-atteint-nos-limites/" }
+  ];
+  var NEWS_NHL = [
+    { d: "26 déc.", tag: "Blessure", teams: ["Montréal", "Toronto"], t: "Montréal gagne 3-2 en prolongation contre Toronto grâce à Zachary Bolduc, mais perd Juraj Slafkovsky et Dylan Larkin sur blessure.", s: "LNH.com", u: "https://www.nhl.com/fr/news/maple-leafs-canadiens-resume-du-match-26-dec-2026" },
+    { d: "26 déc.", tag: "Info", teams: ["San Jose", "Vegas"], t: "Macklin Celebrini marque un point pour le 14e match de suite, puis réussit son tir au but : San Jose bat Vegas 4-3.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Floride", "Tampa Bay"], t: "Brady Tkachuk atteint les 500 points en NHL. Son frère Matthew ajoute trois passes et la Floride bat Tampa Bay 4-1.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Washington", "Columbus"], t: "Triplé d’Alex Tuch : Washington, mené 3-1, finit par battre Columbus 6-4.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Caroline", "Pittsburgh"], t: "La Caroline écrase Pittsburgh 8-2, avec cinq buts dans la dernière période.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Buffalo", "New Jersey"], t: "Deux buts et deux passes pour Tage Thompson : Buffalo domine New Jersey 5-1.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Calgary", "Vancouver"], t: "Calgary gagne 2-1 contre Vancouver et arrête une série de cinq défaites.", s: "Hockey.com", u: "https://www.hockey.com/news/nhl-daily-recap-2026-12-26" },
+    { d: "26 déc.", tag: "Info", teams: ["Boston", "NY Islanders"], t: "Doublé de Pavel Zacha : Boston bat les Islanders 5-2 après quatre défaites de suite.", s: "NHL.com", u: "https://www.nhl.com/news/new-york-islanders-boston-bruins-game-recap-december-26-2026" },
+    { d: "26 déc.", tag: "Info", teams: ["Winnipeg", "Minnesota"], t: "Morgan Barron donne la victoire à Winnipeg (3-2) alors que son équipe jouait avec un joueur de moins. Minnesota perd un troisième match de suite.", s: "NHL.com", u: "https://www.nhl.com/news/winnipeg-jets-minnesota-wild-game-recap-december-26-2026" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Dallas"], t: "Coup dur pour Dallas : Mikko Rantanen a été opéré de la main et Jason Robertson manquera au moins deux semaines.", s: "Pro Hockey Rumors", u: "https://www.prohockeyrumors.com/2026/12/stars-provide-multiple-injury-updates.html" },
+    { d: "26 déc.", tag: "Blessure", teams: ["NY Islanders"], t: "Le gardien Ilya Sorokin, touché au bas du corps, pourrait rejouer dimanche contre Ottawa.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Winnipeg"], t: "Winnipeg place Gabriel Vilardi et le gardien Nico Daws sur la liste des blessés.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
+    { d: "26 déc.", tag: "Blessure", teams: ["Philadelphie"], t: "Matvei Michkov devrait jouer dimanche à Chicago. Owen Tippett, lui, devrait manquer toute la série de matchs à l’extérieur.", s: "NHL.com", u: "https://www.nhl.com/news/nhl-status-report-news-and-notes-december-26-2026" },
+    { d: "26 déc.", tag: "Transfert", teams: [], t: "Aucun échange n’est possible en NHL jusqu’au 28 décembre : c’est la pause des transferts de Noël.", s: "Yahoo Sports", u: "https://sports.yahoo.com/nhl/articles/nhl-holiday-roster-freeze-takes-164846233.html" }
+  ];
+  var NEWS_EL = [
+    { d: "27 déc.", tag: "Info", teams: [], t: "Aucun joueur ne dépasse 30 minutes de moyenne en Euroligue cette saison. Ce n’était pas arrivé depuis 2000.", s: "BeBasket", u: "https://www.bebasket.fr/euroleague-aucun-joueur-a-30-minutes-de-moyenne-une-premiere-depuis-2000" },
+    { d: "26 déc.", tag: "Info", teams: ["FC Barcelone", "ASVEL"], t: "Dain Dainja (FC Barcelone) élu MVP de la journée après le match contre l’ASVEL. C’était seulement son deuxième en Euroligue.", s: "BeBasket", u: "https://www.bebasket.fr/bourreau-de-l-asvel-dain-dainja-elu-mvp-de-la-journee-d-euroleague-des-son-deuxieme-match-dans-la-competition" },
+    { d: "26 déc.", tag: "Transfert", teams: ["Olympiakos"], t: "BeBasket raconte les coulisses du gros transfert de Jordan Loyd vers l’Olympiakos.", s: "BeBasket", u: "https://www.bebasket.fr/les-dessous-du-gros-transfert-de-jordan-loyd-vers-l-olympiakos" },
+    { d: "26 déc.", tag: "Transfert", teams: [], t: "Un club d’Euroligue voudrait faire revenir Alpha Diallo, selon BeBasket.", s: "BeBasket", u: "https://www.bebasket.fr/un-club-d-euroleague-veut-rapatrier-alpha-diallo" },
+    { d: "26 déc.", tag: "Transfert", teams: [], t: "Qui peut encore changer de club avant la date limite ? BeBasket fait le point sur le marché.", s: "BeBasket", u: "https://www.bebasket.fr/mercato-quels-joueurs-pourraient-encore-changer-de-club-en-euroleague-avant-la-date-limite" },
+    { d: "26 déc.", tag: "Info", teams: ["ASVEL"], t: "En championnat de France, l’ASVEL s’incline contre Dijon. Tony Parker n’a pas aimé la prestation de ses remplaçants.", s: "BeBasket", u: "https://www.bebasket.fr/dijon-renverse-l-asvel-tony-parker-mecontent-de-son-banc" },
+    { d: "26 déc.", tag: "Info", teams: ["Paris Basketball"], t: "Sans Nadir Hifi, Paris finit l’année en championnat avec un gros score en attaque.", s: "BeBasket", u: "https://www.bebasket.fr/meme-sans-nadir-hifi-paris-termine-l-annee-sur-un-carton-offensif" },
+    { d: "26 déc.", tag: "Info", teams: ["Real Madrid"], t: "Théo Maledon, devenu essentiel au Real Madrid, parle d’un possible retour en équipe de France.", s: "BeBasket", u: "https://www.bebasket.fr/itw-theo-maledon-incontournable-a-madrid-et-bientot-de-retour-en-bleus-des-qu-il-y-a-l-opportunite-de-rejoindre-l-equipe-de-france" },
+    { d: "26 déc.", tag: "Info", teams: ["Panathinaikos", "Olympiakos"], t: "Contrat télé record pour l’Euroligue en Grèce : 230 millions d’euros.", s: "BeBasket", u: "https://www.bebasket.fr/230-millions-d-euros-l-euroleague-decroche-un-contrat-tv-historique-en-grece" },
+    { d: "25 déc.", tag: "Info", teams: ["Paris Basketball"], t: "À la moitié de la saison, trois Français sont dans les dix meilleurs marqueurs d’Euroligue. Nadir Hifi est premier.", s: "BeBasket", u: "https://www.bebasket.fr/a-mi-saison-trois-francais-dans-le-top-10-des-meilleurs-marqueurs-d-euroleague-un-classement-domine-par-nadir-hifi" },
+    { d: "23 déc.", tag: "Résultat", teams: ["Olimpia Milan", "Paris Basketball"], t: "Olimpia Milan 103 - 94 Paris Basketball (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/ligue/euroleague" },
+    { d: "23 déc.", tag: "Résultat", teams: ["Dubai", "Panathinaikos"], t: "Dubai 73 - 70 Panathinaikos (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/ligue/euroleague" },
+    { d: "22 déc.", tag: "Résultat", teams: ["ASVEL", "FC Barcelone"], t: "ASVEL 85 - 93 FC Barcelone (19e journée). L’ASVEL termine dernière à la moitié de la saison.", s: "BeBasket", u: "https://www.bebasket.fr/l-asvel-s-effondre-contre-barcelone-et-termine-la-phase-aller-d-euroleague-a-la-derniere-place" },
+    { d: "22 déc.", tag: "Résultat", teams: ["Bayern Munich", "Olympiakos"], t: "Bayern Munich 71 - 94 Olympiakos (19e journée)", s: "BeBasket", u: "https://www.bebasket.fr/ligue/euroleague" }
+  ];
+  var NWS = {
+    f: { n: 'Football', i: '⚽', l: 'Foot', c: '#12A150' },
+    b: { n: 'NBA', i: '🏀', l: 'NBA', c: '#F08A24', a: NEWS_NBA, src: 'Basket USA et BeBasket' },
+    n: { n: 'NHL', i: '🏒', l: 'NHL', c: '#1D6FE0', a: NEWS_NHL, src: 'NHL.com, Hockey.com et Pro Hockey Rumors' },
+    e: { n: 'Euroligue', i: '🏀', l: 'Euroligue', c: '#8A4FFF', a: NEWS_EL, src: 'BeBasket' }
+  };
+  var newsS = 'f', NWR = { b: [], n: [] }, nwRT = 0;
+  function nwCode(sp, name) { var T = sp === 'b' ? NBT : sp === 'n' ? NT : ELT; for (var c in T) if (T[c][0] === name) return c; return ''; }
+  function nwLogo(sp, name) { var c = nwCode(sp, name); return teamLg(!c ? '' : sp === 'b' ? nbaLogo(c) : sp === 'n' ? nhlLogo(c) : elLogo(c), name, 'rk-lg'); }
+  // Résultats NBA et NHL des 2 derniers jours, ajoutés tout seuls
+  function nwResX() {
+    if (!SITE || typeof fetch !== 'function' || Date.now() - nwRT < 600000) return;
+    nwRT = Date.now(); var now = nwRT, ymd = function (t) { return new Date(t).toISOString().slice(0, 10).replace(/-/g, ''); }, MO = Object.keys(NW_MOIS);
+    ['b', 'n'].forEach(function (sp) {
+      fetch(XURL[sp] + '?limit=200&dates=' + ymd(now - 172800000) + '-' + ymd(now)).then(function (r) { return r.json(); }).then(function (j) {
+        var T = sp === 'b' ? NBT : NT, out = [];
+        (j.events || []).forEach(function (ev) {
+          try {
+            if (!ev.status.type.completed) return;
+            var h = null, a = null; ev.competitions[0].competitors.forEach(function (t) { if (t.homeAway === 'home') h = t; else a = t; });
+            var H = T[xab(sp, h.team.abbreviation)], A = T[xab(sp, a.team.abbreviation)], t = Date.parse(ev.date), p = {}; if (!H || !A || !t || now - t > 172800000) return;
+            new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', day: 'numeric', month: 'numeric' }).formatToParts(new Date(t)).forEach(function (q) { p[q.type] = parseInt(q.value, 10); });
+            out.push({ d: p.day + ' ' + MO[p.month - 1], tag: 'Résultat', teams: [H[0], A[0]], t: H[0] + ' ' + h.score + ' - ' + a.score + ' ' + A[0], auto: true, k: t });
+          } catch (e) {}
+        });
+        NWR[sp] = out.sort(function (x, y) { return y.k - x.k; });
+        if (!$('viewActus').hidden && newsS === sp) renderActus();
+      }).catch(function () { nwRT = 0; });
+    });
+  }
   var nwList = NEWS, nwAutoSig = '';
   function nwKey(d) { var m = /^(\d{1,2}) (\S+)$/.exec(d || ''); if (!m || NW_MOIS[m[2]] == null) return 0; var mo = NW_MOIS[m[2]], ref = NW_MOIS[(/^\d+ (\S+)/.exec(NEWS_DATE) || [])[1]] || 0; return (mo < 3 && ref > 8 ? 12 : mo > 8 && ref < 3 ? -12 : 0) * 40 + mo * 40 + (+m[1]); }
   // Rattrapage : matchs finis pendant que l’appli était fermée (3 derniers jours)
@@ -7377,24 +7467,27 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
     return out.sort(function (a, b) { return (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || b.k - a.k; });
   }
   function renderActus() {
-    try { nwBack(); } catch (e) {}
-    var auto = []; try { auto = nwAuto(); } catch (e) {}
-    nwAutoSig = auto.map(function (n) { return n.t; }).join('|');
-    var NEWS0 = NEWS.map(function (n, i) { return [n, i]; }).concat(auto.map(function (n, i) { return [n, i - 1000]; })).sort(function (a, b) { return nwKey(b[0].d) - nwKey(a[0].d) || a[1] - b[1]; }).map(function (x) { return x[0]; });
+    var SP = NWS[newsS], BASE = SP.a || NEWS;
+    if (SP.a) { try { nwResX(); } catch (e) {} } else { try { nwBack(); } catch (e) {} }
+    var auto = []; try { auto = SP.a ? (NWR[newsS] || []) : nwAuto(); } catch (e) {}
+    if (!SP.a) nwAutoSig = auto.map(function (n) { return n.t; }).join('|');
+    var NEWS0 = BASE.map(function (n, i) { return [n, i]; }).concat(auto.map(function (n, i) { return [n, i - 1000]; })).sort(function (a, b) { return nwKey(b[0].d) - nwKey(a[0].d) || a[1] - b[1]; }).map(function (x) { return x[0]; });
     nwList = NEWS0;
     var fv = prefs.favs || [], today = nwToday();
-    var nRes = NEWS0.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS0.filter(function (n) { return n.tag === 'Transfert'; }).length;
+    var nRes = NEWS0.filter(function (n) { return n.tag === 'Résultat'; }).length, nTr = NEWS0.filter(function (n) { return n.tag === 'Transfert'; }).length, nBl = NEWS0.filter(function (n) { return n.tag === 'Blessure'; }).length;
     var list = NEWS0.filter(function (n) {
       if (newsF === 'res') return n.tag === 'Résultat';
       if (newsF === 'tr') return n.tag === 'Transfert';
-      if (newsF === 'inf') return n.tag !== 'Résultat' && n.tag !== 'Transfert';
+      if (newsF === 'bl') return n.tag === 'Blessure';
+      if (newsF === 'inf') return n.tag !== 'Résultat' && n.tag !== 'Transfert' && n.tag !== 'Blessure';
       if (newsF === 'fav') return n.teams.some(function (t) { return fv.indexOf(t) >= 0; });
       return true;
     });
     var chip = function (k, l) { return '<button type="button" class="' + (newsF === k ? 'on' : '') + '" data-nf="' + k + '" aria-pressed="' + (newsF === k) + '">' + l + '</button>'; };
-    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">Football</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + ' Les résultats s’ajoutent tout seuls à la fin des matchs.</div></div></section>' +
-      '<div class="nw-sum"><div style="background:#101010;color:#fff"><b>' + NEWS0.length + '</b><span>actus récentes</span></div><div style="background:#FFD23F"><b>' + nRes + '</b><span>résultats</span></div><div style="background:#A9D2FF"><b>' + nTr + '</b><span>transferts</span></div></div>' +
-      '<div class="nw-chips" role="group" aria-label="Filtre">' + chip('all', 'Toutes') + chip('res', 'Résultats') + chip('tr', 'Transferts') + chip('inf', 'Infos') + chip('fav', '★ Mes équipes') + '</div>';
+    var h = '<section class="tracker" aria-label="Actualités"><div class="mh-top"><div><div class="trk-eyebrow">' + SP.n + '</div><h2 class="mh-title">Actus</h2></div><div class="mh-note">Actualisé le ' + esc(nowFr()) + '. Dernières actus du ' + esc(NEWS_DATE.replace(/ \d{4}$/, '')) + (newsS === 'e' || !SITE && SP.a ? '' : ' Les résultats s’ajoutent tout seuls à la fin des matchs.') + '</div></div></section>' +
+      '<div class="nw-sp" role="group" aria-label="Sport">' + Object.keys(NWS).map(function (k) { return '<button type="button" class="' + (newsS === k ? 'on' : '') + '" style="--sc:' + NWS[k].c + '" data-ns="' + k + '" aria-pressed="' + (newsS === k) + '">' + NWS[k].i + ' ' + NWS[k].l + '</button>'; }).join('') + '</div>' +
+      '<div class="nw-sum"><div style="background:#101010;color:#fff"><b>' + NEWS0.length + '</b><span>actus récentes</span></div><div style="background:#FFD23F"><b>' + nRes + '</b><span>résultats</span></div><div style="background:#A9D2FF"><b>' + (SP.a && nBl ? nBl : nTr) + '</b><span>' + (SP.a && nBl ? 'blessures' : 'transferts') + '</span></div></div>' +
+      '<div class="nw-chips" role="group" aria-label="Filtre">' + chip('all', 'Toutes') + (SP.a && !nRes ? '' : chip('res', 'Résultats')) + (nBl ? chip('bl', 'Blessures') : '') + (SP.a && !nTr ? '' : chip('tr', 'Transferts')) + chip('inf', 'Infos') + chip('fav', '★ Mes équipes') + '</div>';
     if (newsF === 'fav' && !fv.length) h += '<p class="m-empty">Aucune équipe favorite pour l’instant. Touche l’étoile à côté d’une équipe dans une actu pour la suivre.</p>';
     else if (!list.length) h += '<p class="m-empty">Rien sur tes équipes aujourd’hui.</p>';
     var days = [], by = {};
@@ -7405,20 +7498,22 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       h += '<div class="nx-box">' + by[d].map(function (n) {
         var rum = n.tag === 'Transfert' && /[a-zé]rai(en)?t\b|selon/i.test(n.t);
         var isNew = n.d === today || nwIsNew(n);
-        var lg = function (t) { var l = ''; try { l = rkLg(t, teamLeagueId(t)); } catch (e) {} return l || badge(String(t)); };
-        var stk = '<span class="nx-stk' + (n.teams.length > 1 ? ' two' : '') + '">' + n.teams.slice(0, 2).map(lg).join('') + '</span>';
-        var tg = n.tag === 'Transfert' ? 'tr' : n.tag === 'Résultat' ? 'res' : 'inf';
+        var lg = function (t) { var l = ''; try { l = SP.a ? nwLogo(newsS, t) : rkLg(t, teamLeagueId(t)); } catch (e) {} return l || badge(String(t)); };
+        var stk = '<span class="nx-stk' + (n.teams.length > 1 ? ' two' : '') + '">' + (n.teams.length ? n.teams.slice(0, 2).map(lg).join('') : '<b class="nx-emo" aria-hidden="true">' + SP.i + '</b>') + '</span>';
+        var tg = n.tag === 'Transfert' ? 'tr' : n.tag === 'Résultat' ? 'res' : n.tag === 'Blessure' ? 'bl' : 'inf';
         var op = !!nxOpen[n.t];
         return '<div class="nx-row' + (op ? ' open' : '') + '" data-nx="' + NEWS0.indexOf(n) + '"><button type="button" class="nx-main" aria-expanded="' + op + '">' + stk + '<span class="nx-body"><span class="nx-meta"><span class="nx-tag ' + tg + '">' + esc(n.tag) + '</span>' + (isNew ? '<span class="nx-new">Nouveau</span>' : '') + (rum ? '<span class="nx-rum">Rumeur</span>' : '') + (n.teams.length > 2 ? '<span class="nx-plus">+' + (n.teams.length - 2) + (n.teams.length > 3 ? ' équipes' : ' équipe') + '</span>' : '') + '</span><span class="nx-t">' + esc(n.t.replace(/^Selon Top Mercato, /, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</span></span><i class="nx-ch" aria-hidden="true">›</i></button>' +
           '<div class="nx-more"' + (op ? '' : ' hidden') + '><div class="nw-teams">' + n.teams.map(function (t) { var on = fv.indexOf(t) >= 0; return '<button type="button" class="nw-team' + (on ? ' on' : '') + '" data-fav="' + esc(t) + '" aria-pressed="' + on + '" aria-label="' + (on ? 'Retirer ' : 'Suivre ') + esc(t) + '">' + (on ? '★ ' : '☆ ') + lg(t) + esc(t) + '</button>'; }).join('') + '</div>' + (n.auto ? '' : '<a class="nw-src" href="' + esc(n.u || NEWS_URL) + '" target="_blank" rel="noopener">Lire' + (n.s ? ' sur ' + esc(n.s) : '') + ' ↗</a>') + '</div></div>';
       }).join('') + '</div>';
     });
-    h += '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(NEWS_SRC) + '. Les rumeurs de transfert ne sont pas confirmées.</p>';
+    h += '</div><p class="tf-na">Résumés écrits par nos soins à partir de ' + esc(SP.src || NEWS_SRC) + '. Les rumeurs de transfert ne sont pas confirmées.</p>';
     $('viewActus').innerHTML = h;
   }
   $('viewActus').addEventListener('click', function (e) {
     var xm = e.target.closest ? e.target.closest('.nx-main') : null;
     if (xm) { var mo = xm.parentNode.querySelector('.nx-more'), op = xm.getAttribute('aria-expanded') !== 'true'; xm.setAttribute('aria-expanded', op ? 'true' : 'false'); mo.hidden = !op; xm.parentNode.classList.toggle('open', op); var nn = nwList[parseInt(xm.parentNode.getAttribute('data-nx'), 10)]; if (nn) nxOpen[nn.t] = op; return; }
+    var sb = e.target.closest ? e.target.closest('button[data-ns]') : null;
+    if (sb) { newsS = sb.getAttribute('data-ns'); newsF = 'all'; renderActus(); return; }
     var b = e.target.closest ? e.target.closest('button[data-nf]') : null;
     if (!b) return;
     newsF = b.getAttribute('data-nf');
@@ -7455,7 +7550,7 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
       li('ticket', G, '<b>Créer un pari</b> : ajoute des matchs à ton coupon et regarde ce que ça donnerait, sans mise réelle.') +
       li('book', G, '<b>Suivre tes paris</b> : si tu joues, « Mes paris » a trois onglets : Bankroll, Montante et Simulateur. Il garde ton historique et ton bilan. Tu peux aussi choisir de ne rien enregistrer.' + (SITE ? '<br><span class="info-new">Nouveau</span> Tu peux sauvegarder tes paris : en haut de « Mes paris », un bouton te donne un code à garder dans tes notes, et à recoller pour tout retrouver. Tes paris en cours s’affichent sur Aujourd’hui et sur Direct avec le score. À la fin du match, en foot, NBA et NHL, le vainqueur et le buteur au foot sont validés tout seuls. Pour les combinés, le nombre de buts et la plupart des autres, l’appli te demande de confirmer.' : '')) +
       li('rank', G, '<b>Consulter les classements</b> : mis à jour deux fois par jour, le soir après les matchs et en début d’après-midi.') +
-      li('news', G, '<b>Suivre l’actu foot</b> : transferts, blessures et résultats, avec des filtres et le lien vers la source quand il y en a un.') +
+      li('news', G, '<b>Suivre l’actu</b> : foot, NBA, NHL et Euroligue, chacun sa rubrique. Transferts, blessures et résultats, avec des filtres et le lien vers la source quand il y en a un.') +
       (SITE ? li('info', G, '<span class="info-new">Nouveau</span> <b>L’installer comme une appli</b> : ajoute le site à ton écran d’accueil pour l’ouvrir en un geste. Il se met à jour quand tu changes de page.') : '') +
       '</ul></section>' +
       '<section class="info-c" style="--ic:' + B + '"><h3>Bon à savoir</h3><ul class="info-l">' +
