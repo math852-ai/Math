@@ -1983,6 +1983,24 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
 .bt-tg svg { margin-left: auto; flex: none; transition: transform .2s; } .bt-card.op .bt-tg svg { transform: rotate(180deg); }
 .bt-all { display: block; min-height: 44px; border: 0; background: none; color: var(--ink); font: 700 14px var(--font-body); padding: 0; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .bt-tg svg { transition: none; } }
+
+/* Billets deux fois plus petits dans la liste */
+#viewBank .bi .bi-li { grid-template-columns: 74px minmax(0, 1fr); margin-bottom: 8px; }
+.bi-lf { font-size: 17px; line-height: 19px; border-radius: 10px 0 0 10px; padding: 0 3px; } .bi-lf .lg { font-size: 14px; } .bi-lf.t { font-size: 14.5px; line-height: 17px; }
+.bi-lf small { font-size: 12.5px; line-height: 15px; }
+.bi-rt { min-height: 52px; padding: 7px 12px 7px 13px; border-radius: 0 10px 10px 0; } .bi-rt::before { top: 9px; bottom: 9px; }
+.bi-rt b { font-size: 15px; line-height: 19px; } .bi-p { margin-top: 0; font-size: 13.5px; line-height: 17px; }
+.bi-am { font-size: 15.5px; line-height: 19px; } .bi-am small { font-size: 12.5px; line-height: 16px; }
+.bi-tk.cp .bi-up { padding: 8px 14px 13px; border-radius: 11px 11px 0 0; } .cp .bi-lg { font-size: 13.5px; min-height: 24px; } .cp .bi-lv { padding: 2px 9px; }
+.bi-d2 { display: grid; grid-template-columns: minmax(0,1fr) auto auto auto minmax(0,1fr); align-items: center; gap: 8px; margin-top: 5px; font-weight: 700; font-size: 14.5px; line-height: 1.15; }
+.bi-d2 > span:first-child { text-align: right; } .bi-d2 .bi-lo { width: 34px; height: 34px; border-radius: 50%; background: #fff; display: grid; place-items: center; }
+html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .bi-lo .badge { width: 34px; height: 34px; font-size: 10.5px; }
+.bi-s2 { font: 400 25px/1 'Archivo Black', Inter, sans-serif; letter-spacing: -.03em; white-space: nowrap; }
+.cp .bi-free { font-size: 18px; margin-top: 4px; }
+.bi-tk.cp .bi-dn { padding: 12px 14px 11px; border-radius: 0 0 11px 11px; } .cp .bi-pk { font-size: 16.5px; }
+.cp .bi-fg { margin-top: 5px; font-size: 13.5px; } .cp .bi-fg > span { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 4px; } .cp .bi-fg { flex-wrap: wrap; gap: 0 10px; display: flex; } .cp .bi-fg b { font-size: 15px; }
+.cp .bi-mn { height: 18px; margin-top: 9px; } .cp .bi-mn i { height: 10px; } .cp .bi-mn i.g { height: 18px; } .cp .bi-mnl { font-size: 13px; line-height: 1.2; margin-top: 4px; } .cp .bi-tg { margin-top: 5px; font-size: 13px; }
+#viewBank .cp .bi-dn .bt-pl { margin-top: 4px; font-size: 14px; }
 </style>
 
 <div id="gate" class="gate" role="dialog" aria-modal="true" aria-label="Message d’accueil" hidden></div>
@@ -4217,7 +4235,7 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
     var st = y.state === 'post' ? 'Terminé' : sp === 'f' ? (y.ht ? 'Mi-temps' : String(y.clock || 'En cours')) : xClock(y.clock, m.el ? 'e' : sp) || 'En cours';
     st = st.replace(/\s*quart-temps/, ' QT').replace(/\s*période/, ' pér.');
     var lg = function (u, n) { return /^https?:\/\//.test(u || '') ? '<img class="lv-lg" src="' + esc(String(u).replace(/^http:/, 'https:')) + '" alt="" width="26" height="26" loading="lazy" onerror="this.style.visibility=\'hidden\'">' : badge(n); };
-    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h"' + (/\S{9,}/.test(h) ? ' style="font-size:13px"' : '') + '>' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.el ? elLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + (y.ns ? 'vs' : esc(y.sh) + ' – ' + esc(y.sa)) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.el ? elLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a"' + (/\S{9,}/.test(a) ? ' style="font-size:13px"' : '') + '>' + esc(a) + '</span></button>';
+    return '<button type="button" class="lv-row' + (y.state === 'in' ? ' on' : '') + '" ' + at + '><span class="lv-st">' + esc(st) + '</span><span class="lv-h"' + (/\S{9,}/.test(h) ? ' style="font-size:12px;letter-spacing:-.02em"' : '') + '>' + esc(h) + '</span>' + lg(y.lh || (m.x === 'b' && !m.el ? nbaLogo(m.g[1]) : m.el ? elLogo(m.g[1]) : m.x === 'n' ? nhlLogo(m.g.h) : !m.x ? footLogo(m.h, m.l.id) : ''), h) + '<b class="lvr-sc">' + (y.ns ? 'vs' : esc(y.sh) + ' – ' + esc(y.sa)) + '</b>' + lg(y.la || (m.x === 'b' && !m.el ? nbaLogo(m.g[2]) : m.el ? elLogo(m.g[2]) : m.x === 'n' ? nhlLogo(m.g.a) : !m.x ? footLogo(m.a, m.l.id) : ''), a) + '<span class="lv-a"' + (/\S{9,}/.test(a) ? ' style="font-size:12px;letter-spacing:-.02em"' : '') + '>' + esc(a) + '</span></button>';
   }
   function ldbgTxt() {
     var o = [];
@@ -4241,19 +4259,20 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
       SPS.forEach(function (sp) { var sub = list.filter(function (m) { return (m.x || 'f') === sp[0]; }); tot[sp[0]] = sub.length; cnt[sp[0]] = sub.filter(function (m) { return m.live.state === 'in'; }).length; });
       var fkey = function (m) { return m.x === 'n' ? 'n|' + m.g.h + '|' + m.g.a : m.x === 'b' ? 'b|' + m.g[1] + '|' + m.g[2] : 'f|' + m.l.id + '|' + m.h + '|' + m.a; };
       var favL = list.filter(function (m) { return isFavM(fkey(m)); }), favN = favL.filter(function (m) { return m.live.state === 'in'; }).length;
-      var cur = liveSport === 'fav' && favL.length ? 'fav' : liveSport && tot[liveSport] ? liveSport : null;
+      var cur = liveSport === 'fav' && favL.length ? 'fav' : liveSport && tot[liveSport] ? liveSport : null, nSp = SPS.filter(function (sp) { return tot[sp[0]]; }).length;
+      if (!cur && nSp > 1) cur = 'all';
       if (!cur) { var bestK = null; SPS.forEach(function (sp) { var k = sp[0]; if (tot[k] && (bestK === null || cnt[k] > cnt[bestK] || (cnt[k] === cnt[bestK] && tot[k] > tot[bestK]))) bestK = k; }); cur = bestK; }
-      html += '<div class="lchips" role="group" aria-label="Sport">' + SPS.filter(function (sp) { return tot[sp[0]]; }).map(function (sp) {
+      html += '<div class="lchips" role="group" aria-label="Sport">' + (nSp > 1 ? '<button type="button" class="lchip' + (cur === 'all' ? ' on' : '') + '" data-ls="all" aria-pressed="' + (cur === 'all') + '">Tout <small>' + (nIn ? nIn + ' en direct' : list.length + ' finis') + '</small></button>' : '') + SPS.filter(function (sp) { return tot[sp[0]]; }).map(function (sp) {
         return '<button type="button" class="lchip' + (cur === sp[0] ? ' on' : '') + '" data-ls="' + sp[0] + '" aria-pressed="' + (cur === sp[0]) + '">' + sp[1] + ' <small>' + (cnt[sp[0]] ? cnt[sp[0]] + ' en direct' : tot[sp[0]] + ' fini' + (tot[sp[0]] > 1 ? 's' : '')) + '</small></button>';
       }).join('') + (favL.length ? '<button type="button" class="lchip' + (cur === 'fav' ? ' on' : '') + '" data-ls="fav" aria-pressed="' + (cur === 'fav') + '">⭐ Favoris <small>' + (favN ? favN + ' en direct' : favL.length + ' fini' + (favL.length > 1 ? 's' : '')) + '</small></button>' : '') + '</div>';
-      var sub = cur === 'fav' ? favL : list.filter(function (m) { return (m.x || 'f') === cur; });
+      var sub = cur === 'fav' ? favL : cur === 'all' ? list.slice().sort(function (a, b) { return (a.live.state === 'post' ? 1 : 0) - (b.live.state === 'post' ? 1 : 0) || 'fbn'.indexOf(a.x || 'f') - 'fbn'.indexOf(b.x || 'f'); }) : list.filter(function (m) { return (m.x || 'f') === cur; });
       var groups = [], gix = {};
       sub.forEach(function (m) {
         var gn = m.x === 'n' ? 'NHL' : m.x === 'b' ? (m.el ? elLg(m.g[1]) : 'NBA') : m.l.name;
-        if (gix[gn] === undefined) { gix[gn] = groups.length; groups.push({ n: gn, r: [] }); }
+        if (gix[gn] === undefined) { gix[gn] = groups.length; groups.push({ n: gn, r: [], i: cur === 'all' ? { n: '🏒 ', b: '🏀 ' }[m.x] || '⚽ ' : '' }); }
         try { groups[gix[gn]].r.push(lvRow(m)); } catch (e) {}
       });
-      html += groups.map(function (g) { return '<h3 class="lv-gh">' + esc(g.n) + '</h3><div class="lv-box">' + g.r.join('') + '</div>'; }).join('');
+      html += groups.map(function (g) { return '<h3 class="lv-gh">' + g.i + esc(g.n) + '</h3><div class="lv-box">' + g.r.join('') + '</div>'; }).join('');
     }
     if (SITE) html += '<p class="hint m-foot">' + ldbgTxt() + '<br>Touche une ligne pour ouvrir le match, avec les cotes et les stats. Score et minute viennent d’une source non officielle et peuvent avoir un peu de retard.</p>';
     $('viewLive').innerHTML = html;
@@ -5376,7 +5395,7 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T20:42';
+  var BUILD = '2026-12-27T20:48';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6902,21 +6921,22 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
   function biBig(o, det) {
     var b = o.b, c = BI_C[biK(b)], T = det ? 'div' : 'button', g = biGain(b), top, isP = PTS_RE.test(nrm(b.pick || b.label)) && (!b.sport || b.sport === 'Basket');
     var right = b.res === 'pending' ? (o.live && !o.mu ? '<span class="bi-lv">' + esc(o.st) + '</span>' : '<span>' + esc(o.mu ? (o.live ? 'En direct' : '') : o.s ? o.st : o.day) + '</span>') : '<span>' + esc(fmtDay(b.at)) + '</span>';
-    if (o.q && !o.mu) top = '<span class="bi-du"><span><span class="bi-lo">' + betLogo(o.q[0], o.e) + '</span>' + esc(o.q[0]) + '</span><span class="bi-sc ' + (!o.s ? 'ho' : o.s[0].length + o.s[1].length > 3 ? 'sm' : '') + '">' + (o.s ? esc(o.s[0]) + ' - ' + esc(o.s[1]) : esc(o.hr || 'vs')) + '</span><span><span class="bi-lo">' + betLogo(o.q[1], o.e) + '</span>' + esc(o.q[1]) + '</span></span>';
+    if (o.q && !o.mu && !det) top = '<span class="bi-d2"><span>' + esc(o.q[0]) + '</span><span class="bi-lo">' + betLogo(o.q[0], o.e) + '</span><span class="bi-s2">' + (o.s ? esc(o.s[0]) + ' - ' + esc(o.s[1]) : esc(o.hr || 'vs')) + '</span><span class="bi-lo">' + betLogo(o.q[1], o.e) + '</span><span>' + esc(o.q[1]) + '</span></span>';
+    else if (o.q && !o.mu) top = '<span class="bi-du"><span><span class="bi-lo">' + betLogo(o.q[0], o.e) + '</span>' + esc(o.q[0]) + '</span><span class="bi-sc ' + (!o.s ? 'ho' : o.s[0].length + o.s[1].length > 3 ? 'sm' : '') + '">' + (o.s ? esc(o.s[0]) + ' - ' + esc(o.s[1]) : esc(o.hr || 'vs')) + '</span><span><span class="bi-lo">' + betLogo(o.q[1], o.e) + '</span>' + esc(o.q[1]) + '</span></span>';
     else top = '<span class="bi-free">' + esc(o.mu ? (o.n > 1 ? 'Combiné de ' + o.n + ' matchs' : b.label || 'Combiné') : b.label || 'Pari') + '</span>';
     var tg = [b.book, b.auto === 1 && b.res !== 'pending' ? 'validé automatiquement' : ''].filter(Boolean).join(', ');
-    return '<' + T + (det ? '' : ' type="button" data-bi-open="' + esc(b.id) + '"') + ' class="bi-tk"><span class="bi-up" style="background:' + c + '">' + biWave() + '<span class="bi-lg"><span>' + esc(o.mu ? BI_N[biK(b)] : biComp(o.e && o.e.l, b)) + '</span>' + right + '</span>' + top + '</span><span class="bi-dn">' +
+    return '<' + T + (det ? '' : ' type="button" data-bi-open="' + esc(b.id) + '"') + ' class="bi-tk' + (det ? '' : ' cp') + '"><span class="bi-up" style="background:' + c + '">' + biWave() + '<span class="bi-lg"><span>' + esc(o.mu ? BI_N[biK(b)] : biComp(o.e && o.e.l, b)) + '</span>' + right + '</span>' + top + '</span><span class="bi-dn">' +
       '<span class="bi-pk"><span>' + esc(o.mu && o.n > 1 ? 'Tes ' + o.n + ' sélections' : o.pick || b.label || 'Pari') + '</span>' + (b.res !== 'pending' ? '<span class="bi-stp ' + biCl(b) + '">' + biRes(b) + '</span>' : '') + '</span>' +
       (o.mu && o.n > 1 ? betLines(o.E, true) : o.e ? sumLine(o.e) : '') + (isP ? '<span class="bk-live" data-id="' + esc(b.id) + '"></span>' : '') +
-      '<span class="bi-fg"><span><b>' + esc(fmtOdd(b.odds)) + '</b>Cote</span><span><b>' + esc(money(b.stake)) + '</b>Mise</span><span><b class="' + biCl(b) + '">' + esc(b.res === 'void' ? money(0) : signed(g)) + '</b>' + (b.res === 'pending' ? 'Si c’est gagné' : 'Résultat') + '</span></span>' + (o.mu ? '' : biMin(o)) + (tg ? '<span class="bi-tg">' + esc(tg) + '</span>' : '') + '</span></' + T + '>';
+      '<span class="bi-fg"><span><b>' + esc(fmtOdd(b.odds)) + '</b>Cote</span><span><b>' + esc(money(b.stake)) + '</b>Mise</span><span><b class="' + biCl(b) + '">' + esc(b.res === 'void' ? money(0) : signed(g)) + '</b>' + (b.res === 'pending' ? (det ? 'Si c’est gagné' : 'Gain') : 'Résultat') + '</span></span>' + (o.mu ? '' : biMin(o)) + (tg ? '<span class="bi-tg">' + esc(tg) + '</span>' : '') + '</span></' + T + '>';
   }
   function biSml(o, pv) {
     var b = o.b, k = biK(b), lf, tt, T = pv ? 'div' : 'button', done = b.res !== 'pending';
     if (o.mu) lf = '<span>×' + (o.n || '?') + '</span><small>' + (done ? esc(fmtDay(b.at)) : 'Combiné') + '</small>';
-    else if (o.s) lf = '<span>' + esc(o.s[0]) + '</span><span>' + esc(o.s[1]) + '</span>';
+    else if (o.s) lf = '<span' + (o.s[0].length + o.s[1].length > 3 ? ' class="lg"' : '') + '>' + esc(o.s[0]) + '-' + esc(o.s[1]) + '</span>' + (done && b.at ? '<small>' + esc(fmtDay(b.at)) + '</small>' : '');
     else if (o.hr && !done) lf = '<span>' + esc(o.hr) + '</span><small>' + esc(o.day) + '</small>';
     else lf = '<span>' + (k === 'o' || k === 'x' ? 'Pari' : BI_N[k]) + '</span>' + (b.at ? '<small>' + esc(fmtDay(b.at)) + '</small>' : '');
-    tt = o.mu ? (o.n > 1 ? o.E.ls.slice(0, 3).map(function (z) { return esc(z.l.m); }).join('<br>') + (o.n > 3 ? '<br>et ' + (o.n - 3) + ' autre' + (o.n > 4 ? 's' : '') : '') : esc(b.label || 'Combiné')) : o.q ? esc(o.q[0]) + '<br>' + esc(o.q[1]) : esc(b.label || 'Pari');
+    tt = o.mu ? (o.n > 1 ? o.E.ls.slice(0, 3).map(function (z) { return esc(z.l.m); }).join('<br>') + (o.n > 3 ? '<br>et ' + (o.n - 3) + ' autre' + (o.n > 4 ? 's' : '') : '') : esc(b.label || 'Combiné')) : o.q ? esc(o.q[0]) + ' - ' + esc(o.q[1]) : esc(b.label || 'Pari');
     return '<' + T + (pv ? '' : ' type="button" data-bi-open="' + esc(b.id) + '"') + ' class="bi-li"><span class="bi-lf' + (o.s || (o.hr && !done) || o.mu ? '' : ' t') + '" style="background:' + BI_C[k] + '">' + biWave() + lf + '</span><span class="bi-rt"><span><b>' + tt + '</b>' + (o.pick && !(o.mu && o.n > 1) ? '<span class="bi-p">' + esc(o.pick) + '</span>' : '') + '</span>' +
       (done ? '<span class="bi-am ' + biCl(b) + '">' + esc(b.res === 'void' ? money(0) : signed(biGain(b))) + '<small>' + biRes(b) + '</small></span>' : '<span class="bi-am">' + (b.stake > 0 ? esc(money(b.stake)) : '') + '<small>' + (b.odds > 0 ? 'cote ' + esc(fmtOdd(b.odds)) : '') + '</small></span>') + '</span></' + T + '>';
   }
@@ -6945,7 +6965,7 @@ html:root .bi-form .hint { margin: 12px 0 0; font: 600 15px/1.4 var(--font-body)
     if (!dn.length) return '<div class="bi-none">Ton bilan apparaît dès qu’un pari est terminé.</div>';
     var la = dn.slice(-8), v = la.map(biGain), mx = Math.max.apply(null, v.concat(0)), mi = Math.min.apply(null, v.concat(0)), k = 172 / ((mx - mi) || 1), z = 26 + mx * k, G = {}, M = [], mo = {};
     dn.forEach(function (b) { var s = biK(b); (G[s] = G[s] || []).push(b); var d = new Date(b.at), m = d.toLocaleDateString('fr-FR', { month: 'short', timeZone: 'Europe/Paris' }), y = d.getFullYear() + '-' + d.getMonth(); if (!mo[y]) { mo[y] = { m: m, y: d.getFullYear(), l: [] }; M.push(mo[y]); } mo[y].l.push(b); });
-    var row = function (n, col, l) { var t = l.reduce(function (s, b) { return s + biGain(b); }, 0), w = l.filter(function (b) { return b.res === 'won'; }).length; return '<div class="bi-li"><span class="bi-lf t" style="background:' + col + '">' + biWave() + '<span>' + esc(n) + '</span></span><span class="bi-rt" style="min-height:68px"><span class="bi-p" style="font-size:15px;margin:0">' + w + ' gagné' + (w > 1 ? 's' : '') + ' sur ' + l.length + '</span><span class="bi-am ' + (t < 0 ? 'bi-l' : 'bi-w') + '">' + esc(signed(t)) + '</span></span></div>'; };
+    var row = function (n, col, l) { var t = l.reduce(function (s, b) { return s + biGain(b); }, 0), w = l.filter(function (b) { return b.res === 'won'; }).length; return '<div class="bi-li"><span class="bi-lf t" style="background:' + col + '">' + biWave() + '<span>' + esc(n) + '</span></span><span class="bi-rt"><span class="bi-p" style="font-size:15px;margin:0">' + w + ' gagné' + (w > 1 ? 's' : '') + ' sur ' + l.length + '</span><span class="bi-am ' + (t < 0 ? 'bi-l' : 'bi-w') + '">' + esc(signed(t)) + '</span></span></div>'; };
     var sn = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString('fr-FR', { minimumFractionDigits: Math.abs(n) < 100 ? 2 : 0, maximumFractionDigits: Math.abs(n) < 100 ? 2 : 0 }); };
     return '<div class="bi-net ' + (c.net < 0 ? 'bi-l' : 'bi-w') + '">' + esc(signed(c.net)) + '</div><div class="bi-p" style="font-size:16px">' + c.w + ' pari' + (c.w > 1 ? 's' : '') + ' gagné' + (c.w > 1 ? 's' : '') + ', ' + c.l + ' perdu' + (c.l > 1 ? 's' : '') + '</div>' +
       '<div class="bi-sec">' + (dn.length > 8 ? 'Tes 8 derniers paris' : 'Pari par pari') + '</div><div class="bi-gr" style="--z:' + z.toFixed(1) + 'px">' + la.map(function (b, i) { var hh = Math.max(3, Math.abs(v[i]) * k); return '<button type="button" data-bi-open="' + esc(b.id) + '" aria-label="' + esc((b.label || 'Pari') + ' ' + signed(v[i])) + '"><i style="background:' + BI_C[biK(b)] + ';height:' + hh.toFixed(1) + 'px;top:' + (v[i] >= 0 ? z - hh : z + 2).toFixed(1) + 'px">' + biWave() + '</i><em style="top:' + (v[i] >= 0 ? z - hh - 21 : z + hh + 5).toFixed(1) + 'px">' + sn(v[i]) + '</em></button>'; }).join('') + '</div>' +
