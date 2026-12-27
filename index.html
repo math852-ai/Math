@@ -4792,7 +4792,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('teamSheet').hidden) closeSheet(); });
   var liveStatKey = '';
   function posFr(ab) {
-    ab = String(ab || '').toUpperCase();
+    ab = String(ab || '').toUpperCase().replace(/-[LRC]$/, '');
     if (!ab) return '';
     if (/^(GK|G|GARDIEN)/.test(ab)) return 'Gardien';
     if (/^(DEF|DÉF)/.test(ab) || /^(CD|SW|D)$/.test(ab) || /B$/.test(ab) || /^CD/.test(ab)) return 'Défenseur';
@@ -4807,6 +4807,25 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   // Terrain : équipes = [{ n: nom, f: '4-3-3', p: [{ name, num }] }] (gardien en premier), domicile en bas, extérieur en haut.
   // Pas de numéro (compo probable) : initiales du joueur dans la pastille
   function ptIni(n) { var w = String(n || '').split(/[\s-]+/).filter(Boolean); return (w.length > 1 ? w[0].charAt(0) + w[w.length - 1].charAt(0) : (w[0] || '').slice(0, 2)).toUpperCase(); }
+  // Titulaires ESPN rangés ligne par ligne, de la droite vers la gauche de l'équipe. formationPlace est un numéro de poste fixe
+  // (en 4-2-3-1, le 4 est un milieu, pas un défenseur) : on se sert d'abord du poste, puis de ce modèle si le poste est trop vague.
+  var XIT = { '4-2-3-1': [[2,5,6,3],[4,8],[7,10,11],[9]], '4-3-3': [[2,5,6,3],[7,4,8],[10,9,11]], '4-4-2': [[2,5,6,3],[7,4,8,11],[10,9]], '4-1-4-1': [[2,5,6,3],[4],[7,8,10,11],[9]], '4-4-1-1': [[2,5,6,3],[7,4,8,11],[10],[9]], '3-4-2-1': [[6,5,4],[2,7,8,3],[10,11],[9]], '3-4-3': [[6,5,4],[2,7,8,3],[10,9,11]], '3-5-2': [[6,5,4],[2,7,11,8,3],[10,9]], '5-3-2': [[2,6,5,4,3],[7,8,11],[10,9]], '5-4-1': [[2,6,5,4,3],[7,8,10,11],[9]], '4-3-1-2': [[2,5,6,3],[7,4,11],[8],[10,9]], '4-2-2-2': [[2,5,6,3],[4,8],[7,11],[10,9]] };
+  function xiPos(p) { // [profondeur, côté] : côté 2 = tout à droite, -2 = tout à gauche
+    var a = String((p.position && p.position.abbreviation) || '').toUpperCase(), sd = /-R$/.test(a) ? 1 : /-L$/.test(a) ? -1 : 0, k = a.replace(/-[LRC]$/, ''), w = /^R/.test(k) ? 2 : /^L/.test(k) ? -2 : 0, d;
+    d = k === 'G' || k === 'GK' ? 0 : /^(CD|CB|SW)$/.test(k) ? 1 : /^[LR]W?B$/.test(k) ? 1.5 : k === 'DM' ? 2 : /^(CM|MC)$/.test(k) ? 3 : /^[LR]M$/.test(k) ? 3.4 : k === 'AM' ? 4 : /^[LR]W$/.test(k) ? 4.6 : k === 'CF' ? 5 : /^(ST|FW|S)$/.test(k) ? 6 : /^[LR]F$/.test(k) ? 5 : k === 'F' ? 6 : k === 'D' ? 1.2 : k === 'M' ? 3.1 : -1;
+    return { d: d, s: w || sd, v: d < 0 || k === 'D' || k === 'M' };
+  }
+  function xiOrder(st, f) {
+    var fp = function (p) { return parseInt(p.formationPlace, 10) || 99; }, old = st.slice().sort(function (p, q) { return fp(p) - fp(q); });
+    var c = String(f || '').split('-').map(Number), T = XIT[f], flat = T ? [].concat.apply([], T) : []; if (st.length !== 11 || c.reduce(function (a, b) { return a + b; }, 0) !== 10) return old;
+    var P = old.map(function (p) { var x = xiPos(p); x.p = p; x.n = fp(p); x.o = flat.indexOf(x.n); return x; }), gk = P.filter(function (x) { return x.d === 0; })[0] || P.filter(function (x) { return x.n === 1; })[0]; if (!gk) return old;
+    var R = P.filter(function (x) { return x !== gk; }), vague = R.some(function (x) { return x.v; });
+    if (vague && T && R.every(function (x) { return x.o >= 0; })) return [gk.p].concat(R.sort(function (a, b) { return a.o - b.o; }).map(function (x) { return x.p; }));
+    if (R.some(function (x) { return x.d < 0; })) return old;
+    var out = [gk.p], i = 0; R.sort(function (a, b) { return a.d - b.d || a.o - b.o || a.n - b.n; });
+    c.forEach(function (n) { R.slice(i, i + n).sort(function (a, b) { return b.s - a.s || a.o - b.o || a.n - b.n; }).forEach(function (x) { out.push(x.p); }); i += n; });
+    return out;
+  }
   function pitchHtml(teams, prob) {
     var out = '', ok = 0;
     teams.forEach(function (t, ti) {
@@ -4820,7 +4839,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       lines.forEach(function (ln, li) {
         var f = li / (n - 1), y = ti === 0 ? 91 - f * 36 : 9 + f * 36;
         ln.forEach(function (p, pj) {
-          var x = (pj + 1) / (ln.length + 1) * 100, nm = String(p.name || '').split(' ').slice(-1)[0];
+          var x = (pj + 1) / (ln.length + 1) * 100, nm; if (ti === 0) x = 100 - x; nm = String(p.name || '').split(' ').slice(-1)[0];
           out += '<div class="pt-p ' + (ti === 0 ? 'ph' : 'pa') + '" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%"><span class="pt-f' + (p.num ? '' : ' pt-ini') + '"><u>' + esc(p.num || ptIni(p.name)) + '</u>' + (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span><span class="pt-n">' + (p.num ? '<i>' + esc(p.num) + '</i> ' : '') + esc(nm) + '</span>' + ballHtml(p.g) + astHtml(p.as) + (p.so ? '<b class="pt-so" title="Remplacé">↓' + esc(p.so) + '</b>' : '') + '</div>';
         });
       });
@@ -4907,7 +4926,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     var cols = ro.map(function (r) {
       var all = r.roster || [], st = all.filter(function (p) { return p.starter; }), sub = all.filter(function (p) { return !p.starter; });
       if (!st.length) return '';
-      st.sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
+      st = xiOrder(st, r.formation);
       var li = function (p) { var n = (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || '?'; var ps = p.position ? posFr(p.position.abbreviation) : ''; return '<li><b>' + esc(p.jersey || '') + '</b> ' + esc(n) + ballHtml(SM[n]) + astHtml(SA[n]) + (ps ? ' <small>' + ps + '</small>' : '') + subHtml(SB[n]) + '</li>'; };
       return '<div class="cp-c"><div class="cp-t">' + esc((r.team && r.team.displayName) || (r.homeAway === 'home' ? 'Domicile' : 'Extérieur')) + (r.formation ? '<small>' + esc(r.formation) + '</small>' : '') + '</div><ul class="cp-l">' + st.map(li).join('') + '</ul>' +
         (sub.length ? '<details class="cp-s"><summary>Remplaçants (' + sub.length + ')</summary><ul class="cp-l">' + sub.map(li).join('') + '</ul></details>' : '') + '</div>';
@@ -4916,7 +4935,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     var pt = '';
     try {
       var tm = ro.slice().sort(function (a, b) { return (a.homeAway === 'home' ? 0 : 1) - (b.homeAway === 'home' ? 0 : 1); }).map(function (r) {
-        var st = (r.roster || []).filter(function (p) { return p.starter; }).sort(function (p, q) { return (p.formationPlace || 99) - (q.formationPlace || 99); });
+        var st = xiOrder((r.roster || []).filter(function (p) { return p.starter; }), r.formation);
         return { n: (r.team && r.team.displayName) || '', f: r.formation, p: st.map(function (p) { return { name: p.athlete && (p.athlete.displayName || p.athlete.shortName), num: p.jersey, img: (p.athlete && p.athlete.headshot && p.athlete.headshot.href) || (p.athlete && p.athlete.id ? 'https://a.espncdn.com/i/headshots/soccer/players/full/' + p.athlete.id + '.png' : ''), g: SM[p.athlete && (p.athlete.displayName || p.athlete.shortName)], as: SA[p.athlete && (p.athlete.displayName || p.athlete.shortName)], so: (SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)] || {}).m && SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].out ? SB[p.athlete && (p.athlete.displayName || p.athlete.shortName)].m : '' }; }) };
       });
       if (tm.length === 2) pt = pitchHtml(tm);
@@ -5400,7 +5419,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T20:51';
+  var BUILD = '2026-12-27T20:57';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
