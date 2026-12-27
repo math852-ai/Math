@@ -1406,6 +1406,10 @@ td.pal { white-space: nowrap; font-weight: 800; }
 #bkTop .tiles { display: none; }
 .bk-live { margin: 8px 0 2px; padding: 8px 10px; border: 2px solid #101010; border-radius: 10px; background: #A9D2FF; color: #101010; font-size: 13px; line-height: 1.45; }
 .bk-live:empty { display: none; }
+.bt-tot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 10px; margin: 10px 0 12px; font-size: 13.5px; line-height: 1.3; }
+.bt-tot b { font-size: 20px; font-variant-numeric: tabular-nums; } .bt-tot em { font-style: normal; font-weight: 600; }
+.bt-tot > i { flex: 0 0 100%; height: 8px; border-radius: 4px; background: rgba(128,128,128,.28); overflow: hidden; } .bt-tot u { display: block; height: 100%; border-radius: 4px; background: #F07A2B; }
+.bt-tot.ok u { background: #1E9E5A; } .bt-tot.ko u { background: #D5203B; }
 .bk-live .ok { color: #0B6B38; font-weight: 800; }
 .bk-live .ko { color: #B3261E; font-weight: 800; }
 /* Direct : liste simple */
@@ -4494,7 +4498,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       var t = Date.parse(g[0]), hit = l.filter(function (m) { var d = Date.parse(m.time || m.start_time || m.date || ''); return m && acbIs(g[1], m.home) && acbIs(g[2], m.away) && (!d || Math.abs(d - t) < 21600000); })[0]; if (!hit) return;
       var sh = parseInt(hit.home_score, 10), sa = parseInt(hit.away_score, 10), st = String(hit.status || '').toLowerCase(), s = st === 'finished' ? 'post' : st === 'live' || st === 'interrupted' ? 'in' : ''; n++;
       if (!s || isNaN(sh) || isNaN(sa)) return; var k = 'e:' + g[1] + '-' + g[2], o = LIVEX[k]; if (o && o.state === 'post' && s === 'in') return;
-      LIVEX[k] = { sp: 'e', h: g[1], a: g[2], sh: sh, sa: sa, d: t, state: s, clock: s === 'in' ? acbClock(hit.status_text) : '' };
+      LIVEX[k] = { sp: 'e', h: g[1], a: g[2], sh: sh, sa: sa, d: t, state: s, clock: s === 'in' ? acbClock(hit.status_text) : '', ref: hit.id || hit.match_id || hit.pk ? 'id=' + encodeURIComponent(hit.id || hit.match_id || hit.pk) : hit.slug ? 'slug=' + encodeURIComponent(hit.slug) : '' };
     });
     return n;
   }
@@ -5161,8 +5165,8 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       it.push({ p: (q.period && q.period.number) || 0, c: (q.clock && q.clock.displayValue) || '', side: side, n: n, hs: hs, as: as, w: w });
     });
     if (!it.length) return '';
-    var hn = (NBT[y.h] && NBT[y.h][0]) || y.h, an = (NBT[y.a] && NBT[y.a][0]) || y.a;
-    var hl = teamLg(y.lh || nbaLogo(y.h), hn, 'sc-lg'), al = teamLg(y.la || nbaLogo(y.a), an, 'sc-lg');
+    var T9 = y.ee ? ELT : NBT, lg9 = y.ee ? elLogo : nbaLogo, hn = (T9[y.h] && T9[y.h][0]) || y.h, an = (T9[y.a] && T9[y.a][0]) || y.a;
+    var hl = teamLg(y.lh || lg9(y.h), hn, 'sc-lg'), al = teamLg(y.la || lg9(y.a), an, 'sc-lg');
     var html = '<div class="sct"><div class="sc-hd"><span></span><div class="sc-hl"><span>' + esc(hn) + '</span>' + hl + '</div><span class="sc-mid">SCORE</span><div class="sc-al">' + al + '<span>' + esc(an) + '</span></div></div>', last = null;
     it.slice(-40).reverse().forEach(function (r) {
       if (r.p !== last) { last = r.p; html += '<div class="sc-q">' + (r.p > 4 ? 'Prolongation' : 'QT ' + (r.p || '')) + '</div>'; }
@@ -5244,9 +5248,21 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   // Boîte de score Euroligue (source officielle) convertie au même format que celui d'ESPN, pour réutiliser l'affichage de la NBA
   var ELBOX = {};
   function elTitle(n) { return String(n || '').toLowerCase().replace(/(^|[\s\-'])([a-zà-ÿ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function elPlays(o, y) { // paniers marqués, avec le marqueur
+    if (!o) return []; var out = [], sw = new RegExp(ELKEYS[y.a]).test(elNorm(o.TeamA || '')) && !new RegExp(ELKEYS[y.h]).test(elNorm(o.TeamA || ''));
+    ['FirstQuarter', 'SecondQuarter', 'ThirdQuarter', 'ForthQuarter', 'ExtraTime'].forEach(function (k, i) {
+      (o[k] || o[k.replace('Forth', 'Fourth')] || []).forEach(function (q) {
+        if (!/^(2FGM|3FGM|FTM|DUNK)/.test(String(q.PLAYTYPE || '').trim())) return; var a = parseInt(q.POINTS_A, 10), b = parseInt(q.POINTS_B, 10); if (isNaN(a) || isNaN(b)) return;
+        var pr = String(q.PLAYER || '').split(','), nm = (elTitle((pr[1] || '').trim()) + ' ' + elTitle((pr[0] || '').trim())).trim();
+        out.push({ scoringPlay: true, period: { number: i + 1 }, clock: { displayValue: String(q.MARKERTIME || '').trim() }, homeScore: sw ? b : a, awayScore: sw ? a : b, text: nm + ' makes' });
+      });
+    });
+    return out;
+  }
   function elBox(y) {
     var code = ELMAP && ELMAP[y.h + '-' + y.a];
     if (!code) return Promise.reject(0);
+    var pbp = fetch('https://live.euroleague.net/api/PlaybyPlay?gamecode=' + code + '&seasoncode=E2026', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (o) { return elPlays(o, y); }).catch(function () { return []; });
     return fetch('https://live.euroleague.net/api/Boxscore?gamecode=' + code + '&seasoncode=E2026', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) {
       var st = (o && o.Stats) || [];
       if (st.length < 2) throw 0;
@@ -5266,10 +5282,52 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
         });
         return { team: { id: String(ix), abbreviation: keys[ix], displayName: ELT[keys[ix]][0] }, statistics: [{ name: 'players', labels: LB, athletes: ath }] };
       });
-      return { boxscore: { players: players, teams: [{ homeAway: 'home', team: { id: '0' } }, { homeAway: 'away', team: { id: '1' } }] } };
+      return pbp.then(function (pl) { return { plays: pl, boxscore: { players: players, teams: [{ homeAway: 'home', team: { id: '0' } }, { homeAway: 'away', team: { id: '1' } }] } }; });
     });
   }
+  // Liga ACB : détail du match chez SportScore, lu de façon souple (joueurs, stats d'équipe, paniers), selon ce que la source envoie
+  var ACBD = {};
+  function acbBox(y) {
+    var c = ACBD[y.ref]; if (!y.ref) return Promise.reject(0); if (c && Date.now() - c.t < 45000) return c.p;
+    var p = fetch('https://sportscore.com/api/widget/match/?sport=basketball&' + y.ref + '&src=coup-denvoi').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { return acbParse(j, y); });
+    ACBD[y.ref] = { t: Date.now(), p: p }; p.catch(function () { delete ACBD[y.ref]; }); return p;
+  }
+  function acbParse(j, y) {
+    var L = { h: {}, a: {} }, plays = [], team = [], keys = [];
+    var g1 = function (o, ks) { for (var i = 0; i < ks.length; i++) { var v = o[ks[i]]; if (v !== undefined && v !== null && v !== '' && typeof v !== 'object') return v; } return ''; };
+    var nmOf = function (o) { var n = g1(o, ['player_name', 'name', 'short_name', 'full_name', 'player']); if (!n && o.player && typeof o.player === 'object') n = g1(o.player, ['name', 'short_name', 'full_name']); return String(n || ''); };
+    var isP = function (o) { return o && typeof o === 'object' && nmOf(o) && /points|pts|rebound|assist|minutes|shirt|jersey|number|position|starter/i.test(Object.keys(o).concat(Object.keys(o.stats && typeof o.stats === 'object' ? o.stats : {})).join()); };
+    var sideOf = function (path, o) { var s0 = o ? String(o.side || o.team_side || o.homeAway || '') + ' ' + (o.is_home === true ? 'home' : o.is_home === false ? 'away' : '') : '', t = (s0 + ' ' + path).toLowerCase(), m = /home|away/.exec(t); if (m) return m[0] === 'home' ? 'h' : 'a'; var tn = o && (o.team_name || o.team && (o.team.name || o.team)); return tn && y.nm ? acbIs(y.h, tn) ? 'h' : acbIs(y.a, tn) ? 'a' : '' : ''; };
+    var walk = function (o, path, d) {
+      if (!o || typeof o !== 'object' || d > 7) return;
+      if (Array.isArray(o)) {
+        var f = o[0]; if (!f || typeof f !== 'object') return;
+        if (o.length > 1 && o.every(function (q) { return q && typeof q === 'object' && ('home' in q || 'home_value' in q) && ('away' in q || 'away_value' in q) && g1(q, ['name', 'type', 'label', 'stat', 'title', 'key']); })) { if (!team.length) team = o.map(function (q) { return { n: String(g1(q, ['label', 'title', 'name', 'type', 'stat', 'key'])), h: g1(q, ['home_value', 'home']), a: g1(q, ['away_value', 'away']) }; }); return; }
+        if (o.some(function (q) { return q && g1(q, ['home_score', 'score_home']) !== '' && g1(q, ['away_score', 'score_away']) !== ''; }) && !/matches|h2h|recent|last/i.test(path)) o.forEach(function (q) { var hs = parseInt(g1(q, ['home_score', 'score_home']), 10), as = parseInt(g1(q, ['away_score', 'score_away']), 10), w = nmOf(q); if (!isNaN(hs) && !isNaN(as)) plays.push({ scoringPlay: true, period: { number: parseInt(g1(q, ['period', 'quarter', 'set']), 10) || 0 }, clock: { displayValue: String(g1(q, ['clock', 'time', 'minute'])).replace(/^(\d+)$/, '$1’') }, homeScore: hs, awayScore: as, text: w ? w + ' makes' : '' }); });
+        else if (isP(f)) o.forEach(function (q) { if (!isP(q)) return; var sd = sideOf(path, q); if (!sd) return; var n = nmOf(q), z = L[sd][n] = L[sd][n] || { o: {}, st: false }, k; for (k in q) z.o[k] = q[k]; [q.stats, q.statistics, q.player].forEach(function (x) { if (x && typeof x === 'object' && !Array.isArray(x)) for (var k2 in x) if (z.o[k2] === undefined || typeof z.o[k2] === 'object') z.o[k2] = x[k2]; }); if (/start(ing|er)|first/i.test(path) || [q.starter, q.is_starter, q.starting, q.first, q.is_first].some(function (v) { return v === true || v === 1 || v === '1'; })) z.st = true; });
+        else o.forEach(function (q, i) { walk(q, path + '.' + i, d + 1); });
+        return;
+      }
+      for (var k in o) { if (d < 2) keys.push((path ? path + '.' : '') + k); walk(o[k], path + '.' + k, d + 1); }
+    };
+    walk(j, '', 0);
+    var LB = ['MIN', 'PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'FG', '3PT', 'FT', '+/-'], F = [['minutes', 'minutes_played', 'min', 'time_on_court'], ['points', 'pts', 'score'], ['rebounds', 'total_rebounds', 'reb', 'rebounds_total'], ['assists', 'ast'], ['steals', 'stl'], ['blocks', 'blk'], ['turnovers', 'to', 'tov'], ['field_goals', 'fg', 'field_goals_text'], ['three_pointers', '3pt', 'three_points', 'three_point_field_goals'], ['free_throws', 'ft'], ['plus_minus', '+/-']], AT = [['field_goals_made', 'field_goals_attempted'], ['three_pointers_made', 'three_pointers_attempted'], ['free_throws_made', 'free_throws_attempted']];
+    var mk = function (sd, code) {
+      var all = Object.keys(L[sd]).map(function (n) { var o = L[sd][n].o, st = F.map(function (f, i) { var v = g1(o, f); if ((v === '' || /^\d+$/.test(v)) && i >= 7 && i <= 9) { var q = AT[i - 7], m = g1(o, [q[0]]); v = m !== '' ? m + '-' + g1(o, [q[1]]) : v; } return v === '' && i !== 0 && i < 7 ? '0' : String(v); }); return { athlete: { displayName: n, shortName: n, jersey: String(g1(o, ['shirt_number', 'jersey_number', 'jersey', 'number', 'shirt'])), id: '' , position: { abbreviation: String(g1(o, ['position', 'pos'])) } }, starter: L[sd][n].st, didNotPlay: false, stats: st, any: F.some(function (f) { return g1(o, f) !== ''; }) }; });
+      var some = all.some(function (p) { return p.any; }); if (!some) all.forEach(function (p) { p.stats = []; });
+      return { team: { id: sd === 'h' ? '0' : '1', abbreviation: elLab(code), displayName: ELT[code][0] }, statistics: all.length ? [{ name: 'players', labels: LB, athletes: all }] : [] };
+    };
+    var ph = mk('h', y.h), pa = mk('a', y.a), ok = ph.statistics.length && pa.statistics.length;
+    return { plays: plays, acbTeam: team, acbKeys: keys.slice(0, 30).join(' '), boxscore: { players: ok ? [ph, pa] : [], teams: [{ homeAway: 'home', team: { id: '0' } }, { homeAway: 'away', team: { id: '1' } }] } };
+  }
+  function elLab(c) { return String(c).replace(/^A_/, ''); }
+  var ACBS = { field_goals: 'Tirs réussis', 'field goals': 'Tirs réussis', '2 points': 'Tirs à 2 points', '2_points': 'Tirs à 2 points', two_pointers: 'Tirs à 2 points', '3 points': 'Tirs à 3 points', '3_points': 'Tirs à 3 points', three_pointers: 'Tirs à 3 points', 'free throws': 'Lancers francs', free_throws: 'Lancers francs', rebounds: 'Rebonds', 'total rebounds': 'Rebonds', total_rebounds: 'Rebonds', assists: 'Passes', steals: 'Interceptions', blocks: 'Contres', turnovers: 'Balles perdues', fouls: 'Fautes', timeouts: 'Temps morts', 'offensive rebounds': 'Rebonds offensifs', 'defensive rebounds': 'Rebonds défensifs' };
+  function acbStats(j) { var r = (j.acbTeam || []).filter(function (q) { return q.h !== '' && q.a !== ''; }).slice(0, 14); return r.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">Statistiques du match</h3><div class="sbs">' + r.map(function (q) { return statBar(ACBS[q.n.toLowerCase()] || q.n.replace(/_/g, ' '), q.h, q.a, ''); }).join('') + '</div><p class="hint">Source : SportScore, une à deux minutes de retard possibles.</p></section>' : ''; }
   function elPanel(lx, yx) {
+    if (isAcb(detX.h)) {
+      if (yx && yx.ref) { liveX({ sp: 'b', ee: true, acb: true, nm: 1, ref: yx.ref, id: 'a' + detX.h + detX.a, h: detX.h, a: detX.a, sh: yx.sh, sa: yx.sa, clock: yx.clock, state: yx.state }, lx); return; }
+      var h1 = '<p class="hint" data-mcg="joueurs compos stats">Les joueurs et les stats s’affichent ici pendant le match, si la source les envoie.</p>'; if (lx.innerHTML !== h1) { lx.innerHTML = h1; mcApply(); } return;
+    }
     if (!ELMAP || !ELMAP[detX.h + '-' + detX.a]) { var h0 = '<p class="hint" data-mcg="joueurs compos">Les compos et les stats des joueurs apparaissent ici peu avant le coup d’envoi, puis en direct pendant le match.</p>'; if (lx.innerHTML !== h0) lx.innerHTML = h0; return; }
     var g = detX, y = { sp: 'b', ee: true, id: 'e' + g.h + g.a, h: g.h, a: g.a, sh: yx ? yx.sh : '', sa: yx ? yx.sa : '', clock: yx ? yx.clock : '', state: yx ? yx.state : 'pre' };
     liveX(y, lx);
@@ -5279,7 +5337,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     if (liveXKey === key && el.innerHTML) return;
     liveXKey = key;
     var url = (y.sp === 'b' ? 'basketball/nba' : 'hockey/nhl');
-    (y.ee ? elBox(y) : fetch('https://site.api.espn.com/apis/site/v2/sports/' + url + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); })).then(function (j) {
+    (y.acb ? acbBox(y) : y.ee ? elBox(y) : fetch('https://site.api.espn.com/apis/site/v2/sports/' + url + '/summary?event=' + encodeURIComponent(y.id)).then(function (r) { return r.json(); })).then(function (j) {
       var cols = ((j && j.boxscore && j.boxscore.players) || []).map(function (t) {
         var all = [];
         (t.statistics || []).forEach(function (g) {
@@ -5296,10 +5354,11 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
         if (!top.length) return '';
         return '<div class="cp-c"><div class="cp-t">' + esc((t.team && t.team.displayName) || '') + '</div><ul class="cp-l">' + top.map(function (p) { return '<li>' + esc(p.n) + '<br><small>' + esc(p.t) + '</small></li>'; }).join('') + '</ul></div>';
       }).filter(Boolean);
-      el.innerHTML = xExtra(j, y) + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint" data-mcg="stats">Joueurs du match pas encore disponibles.</p>'); mcApply();
+      el.innerHTML = xExtra(j, y) + (y.acb ? acbStats(j) : '') + (cols.length ? '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Joueurs majeurs du match</h3><div class="cp-cols">' + cols.join('') + '</div><p class="hint">Classés par ' + (y.sp === 'b' ? 'points' : 'buts et passes') + ' dans ce match. Source non officielle.</p></section>' : '<p class="hint" data-mcg="stats">Joueurs du match pas encore disponibles.</p>'); mcApply();
+      if (y.ee && !((j && j.plays) || []).length) el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="resume">Les paniers un par un ne sont pas disponibles pour ce match pour le moment.</p>');
       if (el.innerHTML.indexOf('data-mcg="joueurs"') < 0) {
         var pls = (j && j.boxscore && j.boxscore.players) || [], dbg = pls.length ? ' (reçu : ' + pls.length + ' équipes, colonnes ' + (((pls[0].statistics || [])[0] || {}).labels || []).slice(0, 8).join(' ') + ')' : '';
-        el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="joueurs compos">' + (y.ee ? 'La source n’a pas encore envoyé les compos ni les stats des joueurs de ce match. Elles arrivent peu avant ou juste après le coup d’envoi.' : 'ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.' + esc(dbg)) + '</p>');
+        el.insertAdjacentHTML('beforeend', '<p class="hint" data-mcg="joueurs compos">' + (y.acb ? 'Pour la Liga ACB, la source n’envoie pas les joueurs de ce match. (reçu : ' + esc(j.acbKeys || 'rien') + ')' : y.ee ? 'La source n’a pas encore envoyé les compos ni les stats des joueurs de ce match. Elles arrivent peu avant ou juste après le coup d’envoi.' : 'ESPN n’a pas encore envoyé les stats des joueurs de ce match. Elles arrivent en général quelques minutes après le coup d’envoi.' + esc(dbg)) + '</p>');
       }
       mcApply();
     }).catch(function () { el.innerHTML = '<p class="hint" data-mcg="joueurs compos">Impossible de charger les stats des joueurs pour le moment.</p>'; liveXKey = ''; mcApply(); });
@@ -5419,7 +5478,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T21:03';
+  var BUILD = '2026-12-27T21:09';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6493,6 +6552,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       if (sp === 'b' && ln < 40) return null;
       return out(tot === ln ? null : m[1] === 'plus' ? tot > ln : tot < ln);
     }
+    if (sp === 'b' || sp === 'e') { var tp = totP(sel, q); if (tp && !tp.d) return null; if (tp) { var tv = tp.side === 'h' ? sh : tp.side === 'a' ? sa : sh + sa; return out(tp.eq ? (tp.d < 0 ? tv <= tp.n : tv >= tp.n) : tv === tp.n ? null : tp.d > 0 ? tv > tp.n : tv < tp.n); } }
     if (foot && /passe (decisive|d\b)/.test(t) && !/marque|but/.test(t)) return betPlayer(t, x, 'as') ? out(true) : null;
     if (foot && /(buteur|marque|marquer)/.test(t) && !/passe|double|triple|\d/.test(t) && !side) {
       if (betPlayer(t, x, 'p')) return out(true, true);
@@ -6628,7 +6688,31 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     var g = o ? ov(val) : out(val >= need); if (g) g.p = P; return g;
   }
   // « Tzolis : 0 but · 1 passe décisive », affiché sous le pari pendant et après le match
+  // Total de points d’un match de basket : « 186 points », « plus de 186,5 points », « moins de 90 points Real »… dir : 1 = plus, -1 = moins, 0 = pas précisé
+  function totP(sel, q) {
+    var t = low(sel), m, d = 0, eq = false, n; if (/(\bou (?!plus|moins)|mi-?temps|quart|periode|\bqt\b|ecart|handicap|minute|\d\s*a\s*\d)/.test(t)) return null;
+    if ((m = /(plus|moins|over|under)\s*(?:de|d')?\s*(\d+(?:\.\d+)?)/.exec(t))) d = /plus|over/.test(m[1]) ? 1 : -1;
+    else if ((m = /(\d+(?:\.\d+)?)\s*(?:points?|pts?)?\s*(?:et|ou)\s*(plus|moins)\b/.exec(t))) { d = m[2] === 'plus' ? 1 : -1; eq = true; m = [m[0], '', m[1]]; }
+    else if ((m = /(au moins|minimum)\s*(\d+(?:\.\d+)?)/.exec(t))) { d = 1; eq = true; }
+    else if ((m = /(\+|-)\s*(?:de )?(\d+(?:\.\d+)?)/.exec(t))) d = m[1] === '+' ? 1 : -1;
+    else if ((m = /()(\d+(?:\.\d+)?)\s*\+?\s*(?:points?|pts?)\b/.exec(t))) { if (/\+/.test(m[0])) { d = 1; eq = true; } }
+    else return null;
+    n = parseFloat(m[2]); if (!(n >= 40 && n < 400)) return null;
+    var rest = nrm(t.replace(m[0], ' ')).split(' ').filter(function (w) { return w.length > 2 && !/^(points?|pts|dans|match|total|les|des|pour|sur|marque|marques|marquent|equipes?|deux|entre|contre|basket|over|under)$/.test(w); }), kn = tTok(q[0]).concat(tTok(q[1]), nrm(q[0]).split(' '), nrm(q[1]).split(' '));
+    if (rest.some(function (w) { return !kn.some(function (z) { return z.length > 2 && (z.indexOf(w) >= 0 || w.indexOf(z) >= 0); }); })) return null;
+    var side = rest.length ? pickSide(rest.join(' '), q[0], q[1]) : null; if (rest.length && !side && n < 120) return null;
+    if (side && n >= 120) side = null; return { n: n, d: d, eq: eq, side: side };
+  }
+  function totLine(e) {
+    var x = e.M && e.M.x, q = betSplit(e.l.m), p; if (!q || !x || e.M.sp !== 'b' && e.M.sp !== 'e' || x.state === 'pre' || !(p = totP(e.l.s, q))) return '';
+    var h = parseInt(x.sh, 10), a = parseInt(x.sa, 10); if (isNaN(h) || isNaN(a)) return '';
+    var v = p.side === 'h' ? h : p.side === 'a' ? a : h + a, end = x.state === 'post', ok = p.eq || !p.d ? v >= p.n : v > p.n, need = p.d === 1 && !p.eq ? Math.floor(p.n) + 1 - v : Math.ceil(p.n) - v, pt = function (n) { return n + ' point' + (n > 1 ? 's' : ''); }, c = '', tx;
+    if (p.d < 0) { ok = p.eq ? v <= p.n : v < p.n; var left = (p.eq ? Math.floor(p.n) : Math.ceil(p.n) - 1) - v; c = ok ? end ? ' ok' : '' : ' ko'; tx = !ok ? v === p.n ? 'Pile ' + pt(v) : 'Total dépassé' : end ? 'Resté en dessous' : left > 0 ? 'Encore ' + pt(left) + ' de marge' : 'Plus aucune marge'; }
+    else { c = ok ? ' ok' : end ? ' ko' : ''; tx = ok ? 'Total atteint' : end ? v === p.n ? 'Pile ' + pt(v) : 'Il a manqué ' + pt(need) : 'Encore ' + pt(need); }
+    return '<div class="bt-tot' + c + '"><span><b>' + v + '</b> / ' + String(p.n).replace('.', ',') + ' points' + (p.side ? ' ' + esc(q[p.side === 'h' ? 0 : 1]) : '') + '</span><em>' + tx + '</em><i><u style="width:' + Math.min(100, v / p.n * 100).toFixed(1) + '%"></u></i></div>';
+  }
   function sumLine(e) {
+    var tl = totLine(e); if (tl) return tl;
     var D = e.M && SUMD[e.M.x.id]; if (!D || !D.d.n) return ''; var t = low(e.l.s), sp = e.M.sp; if (!PLK_RE.test(t) || /mi-?temps|corner|penalty|60 min|prolongation/.test(t)) return '';
     var q = betSplit(e.l.m) || ['', ''], P = null; String(e.l.s).split(/\s+(?:et|&)\s+/i).forEach(function (s0) { if (!P && !pickSide(s0, q[0], q[1])) P = sumWho(s0, D.d); }); if (!P || !P.st) return '';
     var nm = P.n.split(' ').slice(-1)[0], pl = function (n, u) { return '<b>' + n + '</b> ' + u + (n > 1 ? 's' : ''); };
@@ -7627,7 +7711,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   }
   function renderELDetail(i) {
     var g = EL_GAMES[i], q = elP(g), p = q.p, pa = 1 - p, ac = isAcb(g[1]), th = ELT[g[1]], ta = ELT[g[2]], hn = th[0], an = ta[0], t0 = Date.parse(g[0]);
-    var html = '<button type="button" class="back" id="bBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs ' + (ac ? 'de Liga ACB' : 'd’Euroligue')) + '</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button>' + (ac ? '' : '<button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button>') + '</div>';
+    var html = '<button type="button" class="back" id="bBack">' + (biRet ? '← Retour à ton pari' : '← Tous les matchs ' + (ac ? 'de Liga ACB' : 'd’Euroligue')) + '</button><div class="mc-tabs nx-tabs" role="group" aria-label="Sections du match"><button type="button" data-mct="resume">Résumé</button><button type="button" data-mct="cotes">Cotes</button><button type="button" data-mct="stats">Stats</button>' + '<button type="button" data-mct="joueurs">Joueurs</button><button type="button" data-mct="compos">Compos</button>' + '</div>';
     html += '<section class="tracker det-hero" data-mcg="resume" style="--lc:#FF9B54"><div class="det-meta">' + elLg(g[1]) + ' · ' + esc(dayLabel(t0)) + ' · ' + esc(dfHour.format(new Date(t0))) + '</div><div class="lvx" data-sp="e" data-h="' + g[1] + '" data-a="' + g[2] + '"></div>' + venueHtml('e', g[1]).replace('mc-venue', 'mc-venue det-venue') +
       '<div class="det-teams"><div class="team">' + teamLg(elLogo(g[1]), ac ? hn : g[1], 'tm-lg') + '<span class="tn">' + esc(hn) + '</span><span class="rk">' + (th[3] === 1 ? '1er' : th[3] + 'e') + ' du classement</span></div><span class="vs">vs</span><div class="team">' + teamLg(elLogo(g[2]), ac ? an : g[2], 'tm-lg') + '<span class="tn">' + esc(an) + '</span><span class="rk">' + (ta[3] === 1 ? '1er' : ta[3] + 'e') + ' du classement</span></div></div>' +
       '<div class="pbar det-pbar"><i class="pb-h" style="width:' + (p * 100).toFixed(1) + '%"></i><i class="pb-a" style="width:' + (pa * 100).toFixed(1) + '%"></i></div>' +
@@ -7661,7 +7745,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     };
     if (!ac) html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
     html += '<div id="liveX"></div>';
-    html += '<p class="hint m-foot">Bilans après la ' + (ac ? 13 : 19) + 'e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. ' + (ac ? 'Score en direct : pas disponible pour la Liga ACB.' : 'Forme récente : pas encore disponible pour l’Euroligue.') + '</p>';
+    html += '<p class="hint m-foot">Bilans après la ' + (ac ? 13 : 19) + 'e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. ' + (ac ? 'Score en direct : SportScore, avec une à deux minutes de retard possibles.' : 'Forme récente : pas encore disponible pour l’Euroligue.') + '</p>';
     detX = { sp: 'e', h: g[1], a: g[2] }; detLive = null; liveXKey = '';
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
