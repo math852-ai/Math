@@ -5490,7 +5490,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T21:13';
+  var BUILD = '2026-12-27T21:38';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7082,8 +7082,9 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     if (!bs.length) return '<div class="bi-none">Aucun pari pour l’instant.<br>Touche « + Pari » pour ajouter le premier.</div>';
     var ask = function (o) { return betAsk(o.b, o.E); }, lv = pe.filter(function (o) { return o.live; }), so = pe.filter(function (o) { return !o.live; }).sort(function (a, b) { return (a.E.v && a.b.auto !== 2 ? 0 : 1) - (b.E.v && b.b.auto !== 2 ? 0 : 1) || a.t - b.t || (b.b.at || 0) - (a.b.at || 0); });
     if (!lv.length && so.length && so[0].t < Date.now() + 43200000 && so[0].q && !so[0].mu && !so[0].E.v) lv = [so.shift()];
+    if (pe.length) h += '<div class="bi-sec">En cours</div>';
     h += lv.map(function (o) { return biBig(o) + ask(o) + '<div style="height:14px"></div>'; }).join('');
-    if (so.length) h += '<div class="bi-sec">En cours</div>' + so.map(function (o) { return biSml(o) + ask(o); }).join('');
+    if (so.length) h += so.map(function (o) { return biSml(o) + ask(o); }).join('');
     if (fi.length) {
       var sh = biF === 'all' ? fi : fi.filter(function (b) { return b.res === biF; });
       h += '<div class="bi-sec">Terminés<button type="button" data-bi="b">Voir mon bilan</button></div>';
