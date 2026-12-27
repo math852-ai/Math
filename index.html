@@ -1825,6 +1825,16 @@ html[data-mode="dark"] .stand-t th { color: #A3AEBF !important; }
 .bt-card .bt-ask .bk-b.w { background: #FF7A45; border-color: #FF7A45; color: #101010; }
 .bt-more { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 .bt-row:empty { display: none; }
+html:root .bt-b { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; margin: 6px 0 2px; padding: 10px 8px; border-radius: 12px; background: #EEF2F8; color: #101828; text-align: center; }
+html:root .bt-b > span { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+html:root .bt-b small { font: 600 12.5px/1.25 var(--font-body); color: inherit; overflow-wrap: anywhere; }
+html:root .bt-b > div b { display: block; font: 800 24px/1.1 'Space Grotesk', Inter, sans-serif; white-space: nowrap; }
+html:root .bt-b > div i { display: block; font: 600 14px var(--font-body); opacity: .7; }
+html:root .bt-b em { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font: 600 12.5px var(--font-body); white-space: nowrap; }
+html:root .bt-b.on em { background: #C81E3A; color: #fff; border-radius: 999px; padding: 3px 10px; }
+html:root .bt-b em u { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
+html:root .bt-b .rk-lg { width: 44px; height: 44px; object-fit: contain; margin: 0; }
+html:root[data-mode="dark"] .bt-b { background: #232B3A; color: #F2F5FA; }
 html:root #bkList .bk-row { overflow: hidden; }
 html:root #bkList .bk-sp { margin: -12px -14px 10px; padding: 10px 14px; background: var(--sc, #475467); color: var(--st, #fff); align-items: center; }
 html:root:not([data-theme="none"]) #viewBank #bkList .bk-sp :is(b, small) { color: inherit; opacity: 1; }
@@ -5212,7 +5222,7 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-27T19:33';
+  var BUILD = '2026-12-27T19:39';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -6197,10 +6207,31 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
     if (!best) return null;
     return { m: best.h + ' - ' + best.a, s: !pk && !w.test(lb) ? '' : !pk || /^(gagne|victoire|vainqueur|gagnant)$/i.test(pk) ? best.n + ' gagne' : pk, sp: best.sp, t: best.t, c: best.c, g: 1 };
   }
+  // Match écrit librement, sans tiret : « Crystal Palace Arsenal », « Arsenal palace », « Match Arsenal »
+  var BF_GEN = {}; 'real city united paris saint madrid manchester milan inter club sporting athletic atletico union racing stade olympique new york angeles san est ouest'.split(' ').forEach(function (w) { BF_GEN[w] = 1; });
+  function betFind(label, pick, sport, at) {
+    var tx = nrm(label), best = null; if (tx.length < 4 || /^combin/.test(tx)) return null;
+    var has = function (n) {
+      var u = nrm(n), al = { psg: 'paris', om: 'marseille', ol: 'lyon' }; if ((' ' + tx + ' ').indexOf(' ' + u + ' ') >= 0) return 3;
+      var ws = tx.split(' '); if (ws.some(function (w) { return al[w] === u || w === 'psg' && u === 'psg'; })) return 3;
+      return u.split(' ').some(function (w) { return w.length >= 5 && !BF_GEN[w] && ws.some(function (z) { return z === w || w.length >= 6 && near1(z, w); }); }) ? 2 : 0;
+    };
+    var put = function (t, c, sp, h, a) {
+      if (!(t > at - 10800000 && t < at + 259200000)) return;
+      var x = has(h), y = has(a), k = x && y ? 10 + x + y : Math.max(x, y); if (!k) return;
+      if (!best || k > best.k || k === best.k && t < best.t) best = { k: k, t: t, c: c, sp: sp, h: h, a: a };
+    };
+    if (!sport || sport === 'Foot') LEAGUES.forEach(function (l) { l.m.forEach(function (m) { put(Date.parse(m[0]), LIVE_CODES[l.id] || 'all', 'Foot', m[1], m[2]); }); });
+    if (!sport || sport === 'Basket') { NBA_GAMES.forEach(function (g) { put(Date.parse(g[0]), 'b', 'Basket', NBT[g[1]][0], NBT[g[2]][0]); }); EL_GAMES.forEach(function (g) { put(Date.parse(g[0]), 'e', 'Basket', ELT[g[1]][0], ELT[g[2]][0]); }); }
+    if (!sport || sport === 'Hockey') NHL_GAMES.forEach(function (g) { put(g.t, 'n', 'Hockey', NT[g.h][0], NT[g.a][0]); });
+    if (!best || best.k < 3) return null;
+    var pk = String(pick || '').trim(); if (!pk) pk = tx.replace(nrm(best.h), ' ').replace(nrm(best.a), ' ').replace(/\s+/g, ' ').trim();
+    var o = { m: best.h + ' - ' + best.a, s: pk, sp: best.sp, t: best.t, c: best.c }; if (best.k < 10) o.g = 1; return o;
+  }
   function betLegs(label, pick, sport) {
     var c = betCoupon; betCoupon = null;
     if (c && c.sig === nrm(label) + '|' + nrm(pick)) return c.legs;
-    var l = betParse(label, pick, sport); if (!l) { l = betOne(label, pick, sport, Date.now()); return l ? JSON.stringify([l]) : ''; }
+    var l = betParse(label, pick, sport); if (!l) { l = betOne(label, pick, sport, Date.now()) || betFind(label, pick, sport, Date.now()); return l ? JSON.stringify([l]) : ''; }
     l = betFix(l, Date.now()); if (l.t) return JSON.stringify([l]);
     var q = betSplit(l.m), k = betKick(q[0], q[1], sport) || {};
     l.t = k.t || 0; l.c = k.c || ''; if (!l.sp && k.sp) l.sp = k.sp;
@@ -6209,7 +6240,7 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
   function betLegsOf(b) {
     if (b.legs) { try { var a = JSON.parse(b.legs); if (Array.isArray(a) && a.length) return a.map(function (l) { return betFix(l, b.at || Date.now()); }); } catch (e) {} }
     if (b.btype === 'Combiné') return [];
-    var l = betParse(b.label, b.pick, b.sport); l = l ? betFix(l, b.at || Date.now()) : betOne(b.label, b.pick, b.sport, b.at || Date.now()); return l ? [l] : [];
+    var at = b.at || Date.now(), l = betParse(b.label, b.pick, b.sport); l = l ? betFix(l, at) : null; if (!l || !l.t) l = betOne(b.label, b.pick, b.sport, at) || betFind(b.label, b.pick, b.sport, at) || l; return l ? [l] : [];
   }
   function betEt(ev) { try { var y = ev.status.type; return /AET|PEN|EXTRA|SHOOTOUT|OVERTIME/i.test((y.name || '') + ' ' + (y.detail || '')) || (ev.status.period || 0) > 2; } catch (e) { return false; } }
   // Match lié à une sélection : direct, puis résultats récupérés après coup
@@ -6491,7 +6522,23 @@ html:root #bkList .bk-sp[data-s="x"] { --sc: #6B4EFF; }
     if (x && x.state !== 'pre' && x.sh != null) return { live: x.state === 'in', txt: q[0] + ' <b>' + esc(String(x.sh)) + ' - ' + esc(String(x.sa)) + '</b> ' + q[1], st: x.state === 'in' ? (x.ht ? 'Mi-temps' : e.M.sp === 'f' ? String(x.clock || 'En direct') : xClock(x.clock, e.M.sp).replace(/\s*quart-temps/, ' QT').replace(/\s*période/, e.M.sp === 'b' ? ' QT' : ' pér.') || 'En direct') : 'Terminé' + (e.M.sp === 'f' && x.et ? ' après prolongation' : '') };
     return { txt: '', st: t ? (/^(Aujourd.hui|Demain)/.exec(dayLabel(t)) || [new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/Paris' })])[0] + ' à ' + dfHour.format(new Date(t)) : '' };
   }
+  function betLogo(n, e) {
+    try {
+      var c = e.l.c, u = '', k; if (c === 'b' || c === 'e' || c === 'n' || e.l.sp === 'Basket' || e.l.sp === 'Hockey') return nwLogo(c === 'e' ? 'e' : c === 'n' || e.l.sp === 'Hockey' ? 'n' : 'b', n);
+      var id = teamLeagueId(n); for (k in LIVE_CODES) if (LIVE_CODES[k] === c && footLogo(n, k)) { id = k; break; }
+      u = footLogo(n, id); if (u) return teamLg(u, n, 'rk-lg');
+      for (k in LIVE_CODES) if (LIVE_CODES[k] === c) { id = id && LIVE_CODES[id] ? id : k; break; }
+      return id ? '<span class="rk-pend" data-fl="' + esc(n) + '|' + esc(id) + '">' + badge(n) + '</span>' : badge(n);
+    } catch (x) { return badge(n); }
+  }
+  // Petit tableau de score sous un pari simple : équipes, score, minute
+  function betBoard(e) {
+    var q = betSplit(e.l.m); if (!q) return ''; var c = betScore({ l: { m: e.l.m, t: e.l.t }, M: e.M }), x = e.M && e.M.x; if (!c.txt && !c.st) return '';
+    var mid = c.txt ? '<b>' + esc(String(x.sh)) + ' - ' + esc(String(x.sa)) + '</b>' : '<i>vs</i>';
+    return '<div class="bt-b' + (c.live ? ' on' : '') + '"><span>' + betLogo(q[0], e) + '<small>' + esc(q[0]) + '</small></span><div>' + mid + '<em>' + (c.live ? '<u></u>' : '') + esc(c.st) + '</em></div><span>' + betLogo(q[1], e) + '<small>' + esc(q[1]) + '</small></span></div>' + sumLine(e);
+  }
   function betLines(E, multi) {
+    if (!multi && E.ls.length === 1) return betBoard(E.ls[0]);
     return E.ls.map(function (e) {
       var q = betSplit(e.l.m) || ['', ''], c = betScore({ l: { m: esc(q[0]) + ' - ' + esc(q[1]), t: e.l.t }, M: e.M }), ic = e.g ? (e.g.v === 'won' ? '<i class="bt-i ok">✓</i>' : e.g.v === 'lost' ? '<i class="bt-i ko">✗</i>' : '<i class="bt-i">=</i>') : '';
       if (!multi && !c.txt && !c.st) return '';
