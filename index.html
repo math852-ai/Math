@@ -3885,7 +3885,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       h += chipRow('data-rb', [['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['acb', 'Liga ACB (Espagne)', 'acb'], ['elite', 'Betclic Élite (France)', 'elite']], rankB);
       if (rankB === 'nba') h += tblHtml('NBA : Conférence Ouest', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('O'), Z_BB) + tblHtml('NBA : Conférence Est', flag('nba'), ['V', 'D', 'PP', 'PC', '%'], nbaRows('E'), Z_BB, 'PP = points marqués par match, PC = points encaissés par match (relevé du 21 déc. 2026). Les 6 premiers de chaque conférence vont en playoffs, du 7e au 10e en play-in.');
       else if (rankB === 'el') h += elDbg() + tblHtml('Euroligue', flag('el'), ['MJ', 'V', 'D', 'PP', 'PC', 'Diff'], elRows(), Z_BB, 'PP = points marqués, PC = points encaissés depuis le début de la saison. Classement après la 19e journée (24 déc. 2026). Du 1er au 6e : qualifiés directs pour les playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
-      else if (rankB === 'acb') h += tblHtml('Liga ACB (Espagne)', flag('acb'), ['MJ', 'V', 'D', '%'], acbRows(), [[1,8,'blue','Playoffs'],[17,18,'red','Relégation']], 'Classement après la 13e journée (24 déc. 2026). Les 8 premiers vont en playoffs, les 2 derniers descendent.');
+      else if (rankB === 'acb') h += tblHtml('Liga ACB (Espagne)', flag('acb'), ['MJ', 'V', 'D', '%'], acbRows(), [[1,8,'blue','Playoffs'],[17,18,'red','Relégation']], 'Classement après la 14e journée (28 déc. 2026). Les 8 premiers vont en playoffs, les 2 derniers descendent.');
       else h += tblHtml('Betclic Élite', flag('elite'), ['MJ', 'V', 'D'], ELITE, Z_BB, 'Du 1er au 6e : playoffs. Du 7e au 10e : play-in. Les équipes n’ont pas toutes joué le même nombre de matchs.');
     } else {
       h += chipRow('data-rh', [['nhl', 'NHL', 'nhl'], ['magnus', 'Ligue Magnus (France)', 'magnus']], rankH);
@@ -5490,7 +5490,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-28T08:59';
+  var BUILD = '2026-12-28T10:16';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7680,21 +7680,21 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     ['2026-12-29T16:45:00Z','FBT','PAO',null],['2026-12-29T18:00:00Z','HTA','MTA',null],['2026-12-29T18:30:00Z','KBA','VBC',null],['2026-12-29T18:45:00Z','PAR','ZAL',null],['2026-12-29T19:00:00Z','RMB','DUB',null],
     ['2026-12-30T16:30:00Z','EFS','BAR',null],['2026-12-30T18:00:00Z','ASV','OLY',null],['2026-12-30T18:00:00Z','BAY','BJK',null],['2026-12-30T18:30:00Z','VIR','MIL',null],['2026-12-30T18:45:00Z','PBB','CZV',null]
   ];
-  // Liga ACB (Espagne) 2026-27 : bilans après la 13e journée (relevé du 24 déc. 2026, gigantes.com). CODE: [nom, V, D, rang, matchs joués]
+  // Liga ACB (Espagne) 2026-27 : bilans après la 14e journée (relevé du 28 déc. 2026, acb.com). CODE: [nom, V, D, rang, matchs joués]
   var ACBT = {
-    RMB:['Real Madrid',13,0,1,13],VBC:['Valence',9,4,2,13],KBA:['Baskonia',9,4,3,13],TEN:['Tenerife',9,4,4,13],BIL:['Bilbao',9,4,5,13],
-    BAR:['FC Barcelone',8,5,6,13],GIR:['Gérone',8,5,7,13],ZAR:['Saragosse',7,6,8,13],MUR:['Murcie',7,6,9,13],UNI:['Unicaja Malaga',6,7,10,13],
-    BRE:['Breogán',6,7,11,13],OBR:['Obradoiro',6,7,12,13],MAN:['Manresa',5,8,13,13],JOV:['Joventut',4,9,14,13],COR:['La Corogne',4,9,15,13],
-    BUR:['Burgos',3,10,16,13],LLE:['Lleida',3,10,17,13],AND:['Andorre',1,12,18,13]
+    RMB:['Real Madrid',14,0,1,14],VBC:['Valence',10,4,2,14],KBA:['Baskonia',10,4,3,14],TEN:['Tenerife',10,4,4,14],BIL:['Bilbao',9,5,5,14],BAR:['FC Barcelone',8,6,6,14],
+    ZAR:['Saragosse',8,6,7,14],GIR:['Gérone',8,6,8,14],UNI:['Unicaja Malaga',7,7,9,14],MUR:['Murcie',7,7,10,14],OBR:['Obradoiro',7,7,11,14],BRE:['Breogán',6,8,12,14],
+    JOV:['Joventut',5,9,13,14],MAN:['Manresa',5,9,14,14],COR:['La Corogne',4,10,15,14],BUR:['Burgos',3,11,16,14],LLE:['Lleida',3,11,17,14],AND:['Andorre',2,12,18,14]
   };
   // [coup d'envoi UTC, domicile, extérieur, null], codes d'ACBT précédés de « A_ »
   var ACB_GAMES = [
-    ['2026-12-27T18:00:00Z','A_GIR','A_VBC',null], ['2026-12-27T18:00:00Z','A_OBR','A_MUR',null], ['2026-12-27T20:00:00Z','A_BAR','A_RMB',null], ['2026-12-30T17:00:00Z','A_BIL','A_LLE',null],
-    ['2026-12-30T17:00:00Z','A_BRE','A_COR',null], ['2026-12-30T18:30:00Z','A_GIR','A_AND',null], ['2026-12-30T20:00:00Z','A_MUR','A_JOV',null], ['2026-12-30T20:00:00Z','A_UNI','A_OBR',null],
-    ['2027-01-02T17:00:00Z','A_OBR','A_VBC',null], ['2027-01-02T18:30:00Z','A_UNI','A_BIL',null], ['2027-01-02T20:00:00Z','A_RMB','A_TEN',null], ['2027-01-03T11:00:00Z','A_BRE','A_MUR',null],
-    ['2027-01-03T11:00:00Z','A_LLE','A_GIR',null], ['2027-01-03T11:30:00Z','A_AND','A_BUR',null], ['2027-01-03T16:00:00Z','A_JOV','A_COR',null], ['2027-01-03T17:00:00Z','A_ZAR','A_MAN',null],
-    ['2027-01-03T18:00:00Z','A_BAR','A_KBA',null], ['2027-01-04T19:00:00Z','A_VBC','A_RMB',null], ['2027-01-06T18:00:00Z','A_ZAR','A_KBA',null], ['2027-01-08T19:00:00Z','A_BUR','A_TEN',null],
-    ['2027-01-08T20:00:00Z','A_MAN','A_BAR',null]
+    ['2026-12-30T17:00:00Z','A_BIL','A_LLE',null], ['2026-12-30T17:00:00Z','A_BRE','A_COR',null], ['2026-12-30T18:30:00Z','A_GIR','A_AND',null], ['2026-12-30T20:00:00Z','A_MUR','A_JOV',null],
+    ['2026-12-30T20:00:00Z','A_UNI','A_OBR',null], ['2027-01-02T17:00:00Z','A_OBR','A_VBC',null], ['2027-01-02T18:30:00Z','A_UNI','A_BIL',null], ['2027-01-02T20:00:00Z','A_RMB','A_TEN',null],
+    ['2027-01-03T11:00:00Z','A_BRE','A_MUR',null], ['2027-01-03T11:00:00Z','A_LLE','A_GIR',null], ['2027-01-03T11:30:00Z','A_AND','A_BUR',null], ['2027-01-03T16:00:00Z','A_JOV','A_COR',null],
+    ['2027-01-03T17:00:00Z','A_ZAR','A_MAN',null], ['2027-01-03T18:00:00Z','A_BAR','A_KBA',null], ['2027-01-04T19:00:00Z','A_VBC','A_RMB',null], ['2027-01-06T18:00:00Z','A_ZAR','A_KBA',null],
+    ['2027-01-08T19:00:00Z','A_BUR','A_TEN',null], ['2027-01-08T20:00:00Z','A_MAN','A_BAR',null], ['2027-01-09T18:30:00Z','A_JOV','A_LLE',null], ['2027-01-10T11:00:00Z','A_RMB','A_GIR',null],
+    ['2027-01-10T11:00:00Z','A_OBR','A_ZAR',null], ['2027-01-10T11:30:00Z','A_AND','A_BAR',null], ['2027-01-10T15:30:00Z','A_MUR','A_MAN',null], ['2027-01-10T15:30:00Z','A_VBC','A_BIL',null],
+    ['2027-01-10T17:00:00Z','A_BUR','A_COR',null], ['2027-01-10T18:00:00Z','A_TEN','A_BRE',null], ['2027-01-10T18:00:00Z','A_KBA','A_UNI',null]
   ];
   // rangées avec l'Euroligue sans entrer dans ses listes (propriétés non énumérables)
   Object.keys(ACBT).forEach(function (k) { Object.defineProperty(ELT, 'A_' + k, { value: ACBT[k], enumerable: false }); });
@@ -7747,7 +7747,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     var avg = function (v, t) { return (v / (t[1] + t[2])).toFixed(1).replace('.', ','); };
     var df = function (t) { var d = (t[5] - t[6]) / (t[1] + t[2]); return (d > 0 ? '+' : '') + d.toFixed(1).replace('.', ','); };
     var bar = function (t) { return '<div class="rec" role="img" aria-label="' + t[1] + ' victoires, ' + t[2] + ' défaites"><i class="w" style="flex:' + t[1] + '"></i><i class="l" style="flex:' + t[2] + '"></i></div>'; };
-    html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Forme et classement</h3><p class="dsec-s">Bilan de la saison, après la ' + (ac ? 13 : 19) + 'e journée.</p>' +
+    html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-pend)"><h3 class="dsec-t">Forme et classement</h3><p class="dsec-s">Bilan de la saison, après la ' + (ac ? 14 : 19) + 'e journée.</p>' +
       '<div class="cmp-r cmp-h"><div class="ch">' + esc(hn) + '</div><span></span><div class="ca">' + esc(an) + '</div></div>' +
       cmpRow('Classement', th[3] === 1 ? '1er' : th[3] + 'e', ta[3] === 1 ? '1er' : ta[3] + 'e') +
       cmpRow('Bilan', bar(th) + '<small>' + th[1] + 'V · ' + th[2] + 'D</small>', bar(ta) + '<small>' + ta[1] + 'V · ' + ta[2] + 'D</small>') +
@@ -7758,7 +7758,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     };
     if (!ac) html += '<section class="dsec" data-mcg="stats" style="--bar:var(--c-loss)"><h3 class="dsec-t">🏀 Meilleurs marqueurs</h3><p class="dsec-s">Moyenne de points par match (saison 2026-27, au 22 déc.). Vérifie qu’ils jouent ce soir.</p><div class="sc-cols">' + scol(g[1]) + scol(g[2]) + '</div></section>';
     html += '<div id="liveX"></div>';
-    html += '<p class="hint m-foot">Bilans après la ' + (ac ? 13 : 19) + 'e journée (24 déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. ' + (ac ? 'Score en direct : SportScore, avec une à deux minutes de retard possibles.' : 'Forme récente : pas encore disponible pour l’Euroligue.') + '</p>';
+    html += '<p class="hint m-foot">Bilans après la ' + (ac ? 14 : 19) + 'e journée (' + (ac ? '28' : '24') + ' déc.). Cotes estimées : vérifie toujours la cote réelle avant de parier. ' + (ac ? 'Score en direct : SportScore, avec une à deux minutes de retard possibles.' : 'Forme récente : pas encore disponible pour l’Euroligue.') + '</p>';
     detX = { sp: 'e', h: g[1], a: g[2] }; detLive = null; liveXKey = '';
     $('bDetail').innerHTML = html; $('bDetail').classList.add('mc-tabbed'); mcTab = 'resume'; mcApply();
     try { livePaint(); } catch (e) {}
@@ -7783,7 +7783,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   var bLg = 'all';
   function renderEL() {
     var ac = bLg === 'acb', now = Date.now(), last = null, open = false;
-    var html = chipRow('data-bl', [['all', 'Tout', null], ['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['acb', 'Liga ACB (Espagne)', 'acb']], bLg) + '<section class="tracker" aria-label="' + (ac ? 'Liga ACB' : 'Euroligue') + '"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">' + (ac ? 'Liga ACB' : 'Euroligue') + '</h2></div><div class="mh-note">' + (ac ? 'Championnat d’Espagne. Bilans du 24 déc.' : 'Bilans du 24 déc.') + ' Cotes estimées.</div></div></section>';
+    var html = chipRow('data-bl', [['all', 'Tout', null], ['nba', 'NBA', 'nba'], ['el', 'Euroligue', 'el'], ['acb', 'Liga ACB (Espagne)', 'acb']], bLg) + '<section class="tracker" aria-label="' + (ac ? 'Liga ACB' : 'Euroligue') + '"><div class="mh-top"><div><div class="trk-eyebrow">Basket</div><h2 class="mh-title">' + (ac ? 'Liga ACB' : 'Euroligue') + '</h2></div><div class="mh-note">' + (ac ? 'Championnat d’Espagne. Bilans du 28 déc.' : 'Bilans du 24 déc.') + ' Cotes estimées.</div></div></section>';
     var list = EL_GAMES.map(function (g, i) { return { g: g, i: i, t: Date.parse(g[0]) }; }).filter(function (x) { return x.t > now && isAcb(x.g[1]) === ac; });
     if (!list.length) html += '<p class="m-empty">Aucun match ' + (ac ? 'de Liga ACB' : 'd’Euroligue') + ' à venir dans mes données. Elles sont mises à jour par les tâches planifiées.</p>';
     list.forEach(function (x) {
