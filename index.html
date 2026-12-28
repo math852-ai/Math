@@ -5490,7 +5490,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-28T10:16';
+  var BUILD = '2026-12-28T11:22';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -5838,13 +5838,6 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   // Meilleurs buteurs de la ligue au 20 déc. 2026, par équipe : [joueur, buts, passes, matchs joués].
   // Compos probables (football), clé « domicile|extérieur ». Source : presse, non officielle. Mise à jour par la tâche quotidienne.
   var COMPO_PROB = {
-    'Aston Villa|Leeds': { src: '365Scores', d: '23 déc. 2026', h: ['Suzuki', 'Cash', 'Harwood-Bellis', 'Pau Torres', 'Maatsen', 'Kamara', 'Barkley', 'Alysson', 'McGinn', 'Manzambi', 'Jackson'], hf: '4-2-3-1', a: ['Trafford', 'Justin', 'Elvedi', 'Muharemovic', 'Bogle', 'Stach', 'Tanaka', 'Gudmundsson', 'Longstaff', 'Wilson', 'Calvert-Lewin'], af: '3-4-2-1' },
-    'Everton|Sunderland': { src: '365Scores', d: '23 déc. 2026', h: ['Pickford', 'Röhl', 'Tarkowski', 'Branthwaite', 'Mykolenko', 'Hackney', 'Armstrong', 'Dibling', 'Dewsbury-Hall', 'George', 'Barry'], hf: '4-2-3-1', a: ['Roefs', 'Mukiele', 'Danso', 'O’Nien', 'Meunier', 'Diarra', 'Ahoka', 'Mandava', 'Hume', 'Angulo', 'Tuterov'], af: '3-4-2-1' },
-    'Fulham|Brighton': { src: '365Scores', d: '23 déc. 2026', h: ['Leno', 'Tete', 'Affengruber', 'Bassey', 'Cuenca', 'Berge', 'Reed', 'Castagne', 'Cairney', 'Iwobi', 'Muniz'], hf: '4-2-3-1', a: ['Verbruggen', 'Kadioglu', 'Vušković', 'Struijk', 'Boscagli', 'Gross', 'Andrés', 'de Cuyper', 'Hinshelwood', 'Gomez', 'Kostoulas'], af: '4-2-3-1' },
-    'Ipswich|Brentford': { src: '365Scores', d: '23 déc. 2026', h: ['Walton', 'O’Shea', 'Diop', 'Greaves', 'Ouattara', 'Matusiwa', 'Luis', 'Fatawu', 'Enciso', 'Maeda', 'Flemming'], hf: '3-4-2-1', a: ['Valdimarsson', 'Kayode', 'Ajer', 'Van den Berg', 'Potter', 'Sangaré', 'Janelt', 'Ouattara', 'Damsgaard', 'Anthony', 'Thiago'], af: '4-2-3-1' },
-    'Tottenham|Bournemouth': { src: '365Scores', d: '23 déc. 2026', h: ['Kinský', 'Porro', 'van Hecke', 'van de Ven', 'Robertson', 'Tonali', 'Maddison', 'Fernandes', 'Kudus', 'Solanke', 'Tel'], hf: '4-3-3', a: ['Petrovic', 'Smith', 'Hill', 'Silva', 'Truffert', 'Adams', 'Scott', 'Tavernier', 'Kluivert', 'Adli', 'Evanilson'], af: '4-2-3-1' },
-    'Hull|Liverpool': { src: '365Scores', d: '23 déc. 2026', h: ['Tzolakis', 'Coyle', 'Ajayi', 'Egan', 'Mendy', 'Norton-Cuffy', 'Crooks', 'Gourna-Douath', 'Slater', 'Belloumi', 'Thomas'], hf: '5-3-2', a: ['Alisson', 'Szoboszlai', 'Jacquet', 'Gomez', 'Kerkez', 'Mac Allister', 'Nyoni', 'Barcola', 'Wirtz', 'Gakpo', 'Isak'], af: '4-2-3-1' },
-    'Newcastle|Man City': { src: '365Scores', d: '23 déc. 2026', h: ['Hornicek', 'Miley', 'Thiaw', 'Botman', 'Hall', 'González', 'Ramsey', 'Murphy', 'Joelinton', 'Barnes', 'Fernandez-Pardo'], hf: '4-2-3-1', a: ['Donnarumma', 'Khusanov', 'Dias', 'Guéhi', 'Gvardiol', 'Fernandez', 'Anderson', 'Doku', 'Cherki', 'Ndiaye', 'Haaland'], af: '4-2-3-1' }
   };
   var detX = null;
   var NSC = {
