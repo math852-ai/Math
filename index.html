@@ -2958,7 +2958,17 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       ['2027-01-02T15:00:00Z', 'Sunderland', 'Hull', null],
       ['2027-01-02T17:30:00Z', 'Bournemouth', 'Aston Villa', null],
       ['2027-01-03T14:00:00Z', 'Chelsea', 'Newcastle', null],
-      ['2027-01-03T16:30:00Z', 'Man City', 'Tottenham', null]
+      ['2027-01-03T16:30:00Z', 'Man City', 'Tottenham', null],
+      ['2027-01-05T19:30:00Z', 'Arsenal', 'Brentford', null],
+      ['2027-01-05T19:30:00Z', 'Brighton', 'Bournemouth', null],
+      ['2027-01-05T19:30:00Z', 'Everton', 'Aston Villa', null],
+      ['2027-01-05T19:30:00Z', 'Nottingham Forest', 'Hull', null],
+      ['2027-01-05T20:15:00Z', 'Sunderland', 'Liverpool', null],
+      ['2027-01-06T19:30:00Z', 'Crystal Palace', 'Chelsea', null],
+      ['2027-01-06T19:30:00Z', 'Fulham', 'Tottenham', null],
+      ['2027-01-06T19:30:00Z', 'Ipswich', 'Coventry', null],
+      ['2027-01-06T20:15:00Z', 'Leeds', 'Man City', null],
+      ['2027-01-07T20:00:00Z', 'Man United', 'Newcastle', null]
     ] },
     { id: 'll', name: 'Liga', color: '#FF8A4C', m: [
       ['2026-12-20T20:00:00Z', 'Deportivo', 'Real Madrid', [7.8, 12, 80.2]],
@@ -2971,7 +2981,8 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       ['2027-01-03T15:15:00Z', 'Real Madrid', 'Getafe', [88.6, 8, 3.4]],
       ['2027-01-03T17:30:00Z', 'Málaga', 'Elche', [36.9, 26.8, 36.3]],
       ['2027-01-03T17:30:00Z', 'Racing Santander', 'Athletic Bilbao', [22.2, 23, 54.8]],
-      ['2027-01-03T20:00:00Z', 'Celta Vigo', 'Deportivo', null]
+      ['2027-01-03T20:00:00Z', 'Celta Vigo', 'Deportivo', null],
+      ['2027-01-04T20:00:00Z', 'Betis', 'Alavés', null]
     ] },
     { id: 'sa', name: 'Serie A', color: '#38E1A0', m: [
       ['2026-12-20T19:45:00Z', 'Atalanta', 'Naples', [37.9, 25, 37.1]],
@@ -5540,7 +5551,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-30T21:59';
+  var BUILD = '2026-12-30T23:48';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7991,6 +8002,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     { d: "29 déc.", tag: "Transfert", teams: ["Lyon"], t: "D’après Lyon Foot, l’OL serait en concurrence avec Paulo Fonseca pour recruter l’attaquant Roman Yaremchuk. Rumeur.", s: "Lyon Foot", u: "https://www.lyonfoot.com/article/15371/mercato-ol-paulo-fonseca-lutte-roman-yaremchuk" },
     { d: "29 déc.", tag: "Transfert", teams: ["Lyon"], t: "Selon DailyMercato, Lyon suivrait Ludovic Ajorque et étudierait une arrivée dès janvier. Rumeur.", s: "DailyMercato", u: "https://www.dailymercato.com/news/mercato-ol-ajorque-arrivee-des-janvier-brest" },
     { d: "29 déc.", tag: "Info", teams: ["PSG", "Lens"], t: "Après la polémique, Clément Turpin, arbitre lyonnais, ne dirigera finalement pas Lens - PSG, d’après Lyon Foot.", s: "Lyon Foot", u: "https://www.lyonfoot.com/article/15373/ligue-1-apres-polemique-lyonnais-clement-turpin-sera-finalement-arbitre-lens-psg" },
+    
     { d: "29 déc.", tag: "Transfert", teams: ["PSG"], t: "DailyMercato écrit qu’Arsenal, Chelsea et Liverpool surveilleraient Warren Zaïre-Emery, que le PSG ne semblerait pas craindre de perdre. Rumeur.", s: "DailyMercato", u: "https://www.dailymercato.com/news/mercato-psg-zaire-emery-arsenal-chelsea-liverpool" },
     { d: "29 déc.", tag: "Transfert", teams: ["PSG", "Barcelone"], t: "Selon Foot Mercato, le Barça chercherait à devancer le PSG pour Tornike Kvaratskhelia. Rumeur.", s: "Foot Mercato", u: "https://www.footmercato.net/a7522901310411499869-le-fc-barcelone-veut-jouer-un-sale-tour-au-psg-pour-tornike-kvaratskhelia" },
     { d: "29 déc.", tag: "Info", teams: ["Chelsea"], t: "Wesley Fofana a présenté ses excuses au club et aux supporters, mais un prêt en janvier resterait évoqué, selon DailyMercato.", s: "DailyMercato", u: "https://www.dailymercato.com/news/mercato-chelsea-fofana-excuses-pret-janvier" },
@@ -8009,6 +8021,8 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     { d: '29 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Selon Mediasportif, l’OL chercherait un avant-centre en prêt de six mois, sans option d’achat, avec une enveloppe d’environ 2 M€, et trois pistes seraient à l’étude. Rumeur.', s: 'Mediasportif', u: 'https://www.mediasportif.fr/2026/12/29/ol-mercato-trois-dossiers-a-letude-pour-recruter-un-numero-9-cet-hiver/' },
     { d: '29 déc.', tag: 'Transfert', teams: ['Lyon'], t: 'Lyon Foot se demande si l’OL et Paulo Fonseca, désormais au Sporting, pourraient se disputer Roman Yaremchuk. Simple piste évoquée. Rumeur.', s: 'Lyon Foot', u: 'https://www.lyonfoot.com/article/15371/mercato-ol-paulo-fonseca-lutte-roman-yaremchuk' },
     { d: '28 déc.', tag: 'Info', teams: ['Lyon'], t: 'Mediasportif annonce que Mads Bidstrup serait proche d’un retour à la compétition, tandis que Loïs Openda resterait éloigné des terrains.', s: 'Mediasportif', u: 'https://www.mediasportif.fr/2026/12/29/ol-mads-bidstrup-proche-dun-retour-tandis-que-lois-openda-reste-eloigne-des-terrains/' },
+    
+    
     { d: '28 déc.', tag: 'Transfert', teams: ['PSG', 'Man United'], t: 'D’après DailyMercato, Manchester United n’accepterait de laisser partir Amad Diallo en janvier que via un prêt avec obligation d’achat. Rumeur.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-psg-amad-diallo-pret-achat-obligatoire' },
     { d: '29 déc.', tag: 'Transfert', teams: ['PSG', 'Barcelone'], t: 'Selon Foot Mercato, le PSG s’intéresserait à Tornike Kvaratskhelia, frère de Khvicha, mais le Barça voudrait le devancer. Rumeur.', s: 'Foot Mercato', u: 'https://www.footmercato.net/a7522901310411499869-le-fc-barcelone-veut-jouer-un-sale-tour-au-psg-pour-tornike-kvaratskhelia' },
     { d: '29 déc.', tag: 'Transfert', teams: ['Man City'], t: 'Selon L’Équipe, relayée par DailyMercato, Rayan Cherki n’écarterait plus un départ de Manchester City dès le mercato d’hiver. Rumeur.', s: 'DailyMercato', u: 'https://www.dailymercato.com/news/mercato-manchester-city-cherki-depart-janvier-maresca' },
@@ -8540,8 +8554,4 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   startDb();
 })();
 </script>
-</body></html>
-
-</body></html>
-</body></html>
 </body></html>
