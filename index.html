@@ -5490,7 +5490,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-30T09:00';
+  var BUILD = '2026-12-30T10:16';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7685,9 +7685,9 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     ['2026-12-30T20:00:00Z','A_UNI','A_OBR',null], ['2027-01-02T17:00:00Z','A_OBR','A_VBC',null], ['2027-01-02T18:30:00Z','A_UNI','A_BIL',null], ['2027-01-02T20:00:00Z','A_RMB','A_TEN',null],
     ['2027-01-03T11:00:00Z','A_BRE','A_MUR',null], ['2027-01-03T11:00:00Z','A_LLE','A_GIR',null], ['2027-01-03T11:30:00Z','A_AND','A_BUR',null], ['2027-01-03T16:00:00Z','A_JOV','A_COR',null],
     ['2027-01-03T17:00:00Z','A_ZAR','A_MAN',null], ['2027-01-03T18:00:00Z','A_BAR','A_KBA',null], ['2027-01-04T19:00:00Z','A_VBC','A_RMB',null], ['2027-01-06T18:00:00Z','A_ZAR','A_KBA',null],
-    ['2027-01-08T19:00:00Z','A_BUR','A_TEN',null], ['2027-01-08T20:00:00Z','A_MAN','A_BAR',null], ['2027-01-09T18:30:00Z','A_JOV','A_LLE',null], ['2027-01-10T11:00:00Z','A_AND','A_BAR',null],
-    ['2027-01-10T11:00:00Z','A_OBR','A_ZAR',null], ['2027-01-10T11:30:00Z','A_RMB','A_GIR',null], ['2027-01-10T15:30:00Z','A_MUR','A_MAN',null], ['2027-01-10T15:30:00Z','A_VBC','A_BIL',null],
-    ['2027-01-10T17:00:00Z','A_BUR','A_COR',null], ['2027-01-10T18:00:00Z','A_TEN','A_BRE',null], ['2027-01-10T18:00:00Z','A_KBA','A_UNI',null]
+    ['2027-01-08T19:00:00Z','A_BUR','A_TEN',null], ['2027-01-08T20:00:00Z','A_MAN','A_BAR',null], ['2027-01-10T11:00:00Z','A_JOV','A_LLE',null], ['2027-01-10T18:00:00Z','A_AND','A_BAR',null],
+    ['2027-01-10T18:00:00Z','A_OBR','A_ZAR',null], ['2027-01-10T18:00:00Z','A_RMB','A_GIR',null], ['2027-01-10T18:00:00Z','A_MUR','A_MAN',null], ['2027-01-10T18:00:00Z','A_VBC','A_BIL',null],
+    ['2027-01-10T15:30:00Z','A_BUR','A_COR',null], ['2027-01-10T18:00:00Z','A_TEN','A_BRE',null], ['2027-01-10T18:00:00Z','A_KBA','A_UNI',null]
   ];
   // rangées avec l'Euroligue sans entrer dans ses listes (propriétés non énumérables)
   Object.keys(ACBT).forEach(function (k) { Object.defineProperty(ELT, 'A_' + k, { value: ACBT[k], enumerable: false }); });
