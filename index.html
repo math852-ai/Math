@@ -5551,7 +5551,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2026-12-31T17:58';
+  var BUILD = '2026-12-31T22:05';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -8105,6 +8105,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
   // NBA et NHL : garder 3 jours ; Euroligue : garder 7 jours. Tags : Résultat, Blessure, Transfert, Info.
   // Les résultats NBA et NHL s’ajoutent tout seuls : ne pas les écrire. Ceux d’Euroligue sont à écrire.
   var NEWS_NBA = [
+    { d: "31 déc.", tag: "Info", teams: ["Spurs", "Hornets"], t: "Victor Wembanyama signe 31 points, 14 rebonds et 4 contres à Charlotte (115-93) et prolonge à sept la série de victoires des Spurs ; Yahoo Sports évoque un record de franchise battu et un dunk sur le Français Tidjane Salaün.", s: "Yahoo Sports", u: "https://sports.yahoo.com/nba/breaking-news/article/victor-wembanyama-breaks-spurs-franchise-record-in-dominant-win-vs-hornets-203542022.html" },
     { d: "31 déc.", tag: "Blessure", teams: ["Hornets"], t: "Avant Hornets - Spurs, Charlotte est privé de Kon Knueppel (ischio-jambier gauche) et de Coby White (aine gauche), selon ClutchPoints.", s: "ClutchPoints", u: "https://clutchpoints.com/nba/san-antonio-spurs/spurs-vs-hornets-injury-report-victor-wembanyama-not-listed-anymore-christmas-scare" },
     { d: "31 déc.", tag: "Blessure", teams: ["Spurs"], t: "Jayden Quaintance reste absent après son opération au genou droit ; Victor Wembanyama ne figure plus sur le rapport de blessures pour le match à Charlotte, selon ClutchPoints.", s: "ClutchPoints", u: "https://clutchpoints.com/nba/san-antonio-spurs/spurs-vs-hornets-injury-report-victor-wembanyama-not-listed-anymore-christmas-scare" },
     { d: "31 déc.", tag: "Info", teams: ["Spurs", "Hornets"], t: "Selon Yahoo Sports (Gameday Carolina), les Spurs sont 8-0 en déplacement en décembre et affichent leur meilleur début de saison sur 35 matchs de l’histoire du club, à égalité avec 2010-11 et 2015-16.", s: "Yahoo Sports", u: "https://sports.yahoo.com/nba/articles/spurs-hornets-set-clash-victor-082301602.html" },
