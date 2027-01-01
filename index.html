@@ -3187,7 +3187,10 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       ["2027-01-02T18:00:00Z", "Clermont", "Pau", [32.5, 26.3, 41.2]],
       ["2027-01-02T18:00:00Z", "Dunkerque", "Boulogne", [46.2, 25.8, 28.0]],
       ["2027-01-02T18:00:00Z", "Dijon", "Nantes", [46.2, 25.8, 28.0]],
-      ["2027-01-02T18:00:00Z", "Rodez", "Red Star", [34.4, 26.3, 39.2]]
+      ["2027-01-02T18:00:00Z", "Rodez", "Red Star", [34.4, 26.3, 39.2]],
+      ["2027-01-04T19:45:00Z", "Annecy", "Saint-Étienne", null],
+      ["2027-01-04T19:45:00Z", "Reims", "Laval", null],
+      ["2027-01-04T19:45:00Z", "Metz", "Nancy", null]
     ] },
     { id: 'ed', name: 'Eredivisie', color: '#FF6B6B', m: [
       ["2027-01-08T19:00:00Z", "FC Twente", "Fortuna Sittard", [50.1, 25.2, 24.7]],
@@ -5551,7 +5554,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2027-01-01T10:16';
+  var BUILD = '2027-01-01T12:58';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
