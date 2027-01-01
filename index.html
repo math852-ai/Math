@@ -5551,7 +5551,7 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
       }).catch(function () {}).then(function () { if (--left === 0 && changed) { try { refresh(); } catch (e) {} } });
     });
   }
-  var BUILD = '2027-01-01T08:59';
+  var BUILD = '2027-01-01T10:16';
   function buildLabel(b) {
     var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(b || ''); if (!m) return '';
     var mo = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][parseInt(m[2], 10) - 1];
@@ -7734,11 +7734,11 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     ['2026-12-29T16:45:00Z','FBT','PAO',null],['2026-12-29T18:00:00Z','HTA','MTA',null],['2026-12-29T18:30:00Z','KBA','VBC',null],['2026-12-29T18:45:00Z','PAR','ZAL',null],['2026-12-29T19:00:00Z','RMB','DUB',null],
     ['2026-12-30T16:30:00Z','EFS','BAR',null],['2026-12-30T18:00:00Z','ASV','OLY',null],['2026-12-30T18:00:00Z','BAY','BJK',null],['2026-12-30T18:30:00Z','VIR','MIL',null],['2026-12-30T18:45:00Z','PBB','CZV',null]
   ];
-  // Liga ACB (Espagne) 2026-27 : bilans au 30 déc. 2026, 15e journée en cours (4 matchs à jouer du 4 au 8 janv. ; source ligabaloncesto.com). CODE: [nom, V, D, rang, matchs joués]
+  // Liga ACB (Espagne) 2026-27 : bilans au 30 déc. 2026, 15e journée en cours (4 matchs à jouer du 4 au 8 janv. ; source acb.com, vérifié le 1er janv. 2027). CODE: [nom, V, D, rang, matchs joués]
   var ACBT = {
     RMB:['Real Madrid',14,0,1,14],VBC:['Valence',10,4,2,14],KBA:['Baskonia',10,4,3,14],TEN:['Tenerife',10,4,4,14],BIL:['Bilbao',10,5,5,15],GIR:['Gérone',9,6,6,15],
     BAR:['FC Barcelone',8,6,7,14],UNI:['Unicaja Malaga',8,7,8,15],ZAR:['Saragosse',8,6,9,14],MUR:['Murcie',8,7,10,15],OBR:['Obradoiro',7,8,11,15],BRE:['Breogán',6,9,12,15],
-    JOV:['Joventut',5,10,13,15],MAN:['Manresa',5,9,14,14],COR:['La Corogne',5,10,15,15],BUR:['Burgos',3,11,16,14],LLE:['Lleida',3,12,17,15],AND:['Andorre',2,13,18,15]
+    MAN:['Manresa',5,9,13,14],JOV:['Joventut',5,10,14,15],COR:['La Corogne',5,10,15,15],BUR:['Burgos',3,11,16,14],LLE:['Lleida',3,12,17,15],AND:['Andorre',2,13,18,15]
   };
   // [coup d'envoi UTC, domicile, extérieur, null], codes d'ACBT précédés de « A_ »
   var ACB_GAMES = [
@@ -7747,7 +7747,9 @@ html:root .bi-d2 .bi-lo .rk-lg { width: 24px; height: 24px; } html:root .bi-d2 .
     ['2027-01-03T17:00:00Z','A_ZAR','A_MAN',null], ['2027-01-03T18:00:00Z','A_BAR','A_KBA',null], ['2027-01-04T19:00:00Z','A_VBC','A_RMB',null], ['2027-01-06T18:00:00Z','A_ZAR','A_KBA',null],
     ['2027-01-08T19:00:00Z','A_BUR','A_TEN',null], ['2027-01-08T20:00:00Z','A_MAN','A_BAR',null], ['2027-01-10T11:00:00Z','A_JOV','A_LLE',null], ['2027-01-10T18:00:00Z','A_AND','A_BAR',null],
     ['2027-01-10T18:00:00Z','A_OBR','A_ZAR',null], ['2027-01-10T18:00:00Z','A_RMB','A_GIR',null], ['2027-01-10T18:00:00Z','A_MUR','A_MAN',null], ['2027-01-10T18:00:00Z','A_VBC','A_BIL',null],
-    ['2027-01-10T15:30:00Z','A_BUR','A_COR',null], ['2027-01-10T18:00:00Z','A_TEN','A_BRE',null], ['2027-01-10T18:00:00Z','A_KBA','A_UNI',null]
+    ['2027-01-10T15:30:00Z','A_BUR','A_COR',null], ['2027-01-10T18:00:00Z','A_TEN','A_BRE',null], ['2027-01-10T18:00:00Z','A_KBA','A_UNI',null],
+    ['2027-01-16T17:00:00Z','A_LLE','A_OBR',null], ['2027-01-16T18:30:00Z','A_BUR','A_RMB',null], ['2027-01-16T20:00:00Z','A_ZAR','A_TEN',null], ['2027-01-17T11:00:00Z','A_GIR','A_BRE',null], ['2027-01-17T11:00:00Z','A_BIL','A_JOV',null],
+    ['2027-01-17T11:30:00Z','A_COR','A_MUR',null], ['2027-01-17T16:00:00Z','A_MAN','A_KBA',null], ['2027-01-17T17:00:00Z','A_VBC','A_AND',null], ['2027-01-17T18:00:00Z','A_BAR','A_UNI',null]
   ];
   // rangées avec l'Euroligue sans entrer dans ses listes (propriétés non énumérables)
   Object.keys(ACBT).forEach(function (k) { Object.defineProperty(ELT, 'A_' + k, { value: ACBT[k], enumerable: false }); });
